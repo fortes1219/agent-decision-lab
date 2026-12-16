@@ -1,0 +1,20 @@
+[project]
+name = "agent-decision-lab"
+version = "0.1.0"
+description = "Fine-tune a small model to output the next agent action as JSON for financial queries."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.14.4",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

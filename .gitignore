@@ -1,0 +1,23 @@
+# 內部規劃文件，不公開
+docs/experiment-design.md
+
+# Claude Code 設定與 guard（含 session id），不公開
+.claude/
+
+# 每個 session 自動載入的私人指示，不公開
+CLAUDE.local.md
+
+# 密鑰
+.env
+.env.*
+
+# Python 環境與快取
+.venv/
+__pycache__/
+.pytest_cache/
+
+# 模型權重與訓練輸出
+checkpoints/
+outputs/
+*.safetensors
+*.gguf
