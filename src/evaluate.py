@@ -76,7 +76,7 @@ def evaluate(
         }
     )
     text = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
-    (run_dir / METRICS_FILE).write_text(text, encoding="utf-8")
+    (run_dir / METRICS_FILE).write_text(text, encoding="utf-8", newline="\n")
     return result
 
 

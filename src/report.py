@@ -121,8 +121,8 @@ def main(argv: list[str] | None = None) -> None:
     markdown = render_markdown(config, report)
     out = args.results / config.name
     out.mkdir(parents=True, exist_ok=True)
-    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    (out / "report.md").write_text(markdown, encoding="utf-8")
+    (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
+    (out / "report.md").write_text(markdown, encoding="utf-8", newline="\n")
     print(markdown)
 
 

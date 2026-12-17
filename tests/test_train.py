@@ -67,3 +67,14 @@ def test_examples_concatenate_splits_before_the_limit(monkeypatch):
     monkeypatch.setattr(train, "to_training_example", lambda record: record)
     assert train.examples(["train", "train_followup"], None) == ["train-1", "train-2", "train_followup-1", "train_followup-2"]
     assert train.examples(["train", "train_followup"], 3) == ["train-1", "train-2", "train_followup-1"]
+
+
+def test_run_files_use_lf_on_every_platform(tmp_path):
+    from src.config import load_train_config
+
+    log = tmp_path / "loss.csv"
+    write_log(log, [5, 10])
+    trim_loss_log(log, 10)
+    train.write_run_files(tmp_path, load_train_config(train.Path("configs/lora-0.5b.yaml")), {"seed": 17})
+    for name in ("loss.csv", "config.yaml", "env.json"):
+        assert b"\r" not in (tmp_path / name).read_bytes(), name

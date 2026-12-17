@@ -92,7 +92,7 @@ def score_run(run_dir: Path, split: str, datasets: Path = DATASETS) -> dict:
         "metrics": {name: score_cases(cases, name) for name in METRICS},
     }
     (run_dir / DEEPEVAL_FILE).write_text(
-        json.dumps(nan_to_none(result), indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8"
+        json.dumps(nan_to_none(result), indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8", newline="\n"
     )
     return result
 

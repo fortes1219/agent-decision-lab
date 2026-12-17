@@ -110,15 +110,15 @@ def trim_loss_log(path: Path, last_step: int) -> None:
     with path.open(encoding="utf-8", newline="") as handle:
         rows = [row for row in csv.DictReader(handle) if int(row["step"]) <= last_step]
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=LOSS_COLUMNS)
+        writer = csv.DictWriter(handle, fieldnames=LOSS_COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
 
 def write_run_files(run_dir: Path, config: TrainConfig, env: dict) -> None:
     run_dir.mkdir(parents=True, exist_ok=True)
-    (run_dir / "config.yaml").write_text(yaml.safe_dump(config.model_dump(), sort_keys=False, allow_unicode=True), encoding="utf-8")
-    (run_dir / "env.json").write_text(json.dumps(env, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (run_dir / "config.yaml").write_text(yaml.safe_dump(config.model_dump(), sort_keys=False, allow_unicode=True), encoding="utf-8", newline="\n")
+    (run_dir / "env.json").write_text(json.dumps(env, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def load_base(config: TrainConfig):
@@ -161,7 +161,7 @@ def loss_logger(path: Path):
             row = {"step": state.global_step, "epoch": state.epoch, **(logs or {})}
             new = not path.exists()
             with path.open("a", encoding="utf-8", newline="") as handle:
-                writer = csv.DictWriter(handle, fieldnames=LOSS_COLUMNS, extrasaction="ignore")
+                writer = csv.DictWriter(handle, fieldnames=LOSS_COLUMNS, extrasaction="ignore", lineterminator="\n")
                 if new:
                     writer.writeheader()
                 writer.writerow(row)
