@@ -5,7 +5,9 @@ from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-Company = Annotated[str, Field(min_length=1, pattern=r"\S")]
+# One anchored pattern and no minLength: outlines-core drops "pattern" when a length bound is
+# present. First character is not whitespace; no quote, backslash or control character anywhere.
+Company = Annotated[str, Field(pattern=r'^[^\s"\\\x00-\x1f][^"\\\x00-\x1f]*$')]
 Missing = Literal["company", "time_range", "metric"]
 
 MAX_TOOL_CALLS = 8

@@ -86,7 +86,7 @@ def parse(number: int, text: str, split: str) -> Line:
 
 
 def load(path: Path, split: str) -> list[Line]:
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = path.read_text(encoding="utf-8").split("\n")
     return [parse(number, text, split) for number, text in enumerate(lines, 1) if text.strip()]
 
 

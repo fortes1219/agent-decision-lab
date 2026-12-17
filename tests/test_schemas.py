@@ -49,6 +49,10 @@ def test_valid_decisions_pass(payload):
         {"action": "market_data", "field": "price"},
         {**VOLUME, "company": ""},
         {**VOLUME, "company": "   "},
+        {**VOLUME, "company": " 台積電"},
+        {**VOLUME, "company": '台"積電'},
+        {**VOLUME, "company": "台積\\電"},
+        {**VOLUME, "company": "台積\n電"},
         {**VOLUME, "company": None},
         {"action": "retrieve", "doc_type": "news"},
         {**REPORT, "company": ""},
@@ -72,6 +76,21 @@ def test_invalid_tool_calls_fail(call):
 def test_invalid_tool_call_lists_fail(payload):
     with pytest.raises(ValidationError):
         Decision.model_validate(payload)
+
+
+def test_company_keeps_inner_spaces_and_latin_names():
+    for company in ("台 積 電", "TSMC", "Taiwan Semi ", "2330"):
+        Decision.model_validate(decision({**VOLUME, "company": company}))
+
+
+def test_company_schema_uses_one_anchored_pattern():
+    # outlines-core skips "pattern" when "minLength" is present, so only the pattern may carry the rule.
+    defs = decision_json_schema()["$defs"]
+    market = defs["MarketData"]["properties"]["company"]
+    retrieve = defs["Retrieve"]["properties"]["company"]["anyOf"][0]
+    for company in (market, retrieve):
+        assert "minLength" not in company
+        assert company["pattern"].startswith("^") and company["pattern"].endswith("$")
 
 
 def test_same_action_on_two_companies_is_not_a_duplicate():
