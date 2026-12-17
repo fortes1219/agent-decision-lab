@@ -8,9 +8,10 @@ with the lowest validation loss). Running the same command again resumes from th
 does nothing when the run has finished; delete results/<run_id>/ to train it again.
 GPU packages are imported inside functions, so this module imports without torch.
 
-Two optional environment variables share the GPU with a desktop; neither changes any result:
+Three optional environment variables share the GPU with a desktop; none changes any result:
 GPU_MEMORY_LIMIT_GB caps the memory PyTorch may allocate in this process (exceeding it is an error),
-and GPU_PAUSE_SECONDS sleeps after every training step and inference batch.
+GPU_PAUSE_SECONDS sleeps after every training step and inference batch, and GPU_TOTAL_LIMIT_MIB
+stops the process (exit code 75) once the whole card uses that much memory, so it can resume later.
 """
 
 import argparse
@@ -18,6 +19,7 @@ import csv
 import json
 import os
 import subprocess
+import sys
 import time
 from collections import Counter
 from importlib.metadata import version
@@ -54,6 +56,7 @@ def environment(seed: int | None) -> dict:
         "seed": seed,
         "gpu_memory_limit_gb": os.environ.get("GPU_MEMORY_LIMIT_GB"),
         "gpu_pause_seconds": os.environ.get("GPU_PAUSE_SECONDS"),
+        "gpu_total_limit_mib": os.environ.get("GPU_TOTAL_LIMIT_MIB"),
     }
 
 
@@ -62,8 +65,26 @@ def posix(path) -> str | None:
     return Path(path).as_posix() if path else None
 
 
+GPU_BUSY_EXIT = 75
+
+
+def gpu_memory_used_mib() -> int:
+    query = ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"]
+    return int(subprocess.run(query, capture_output=True, text=True, check=True).stdout.split()[0])
+
+
 def gpu_pause() -> None:
+    """Called after every training step and inference batch. Sleeps GPU_PAUSE_SECONDS; when the whole
+    card uses GPU_TOTAL_LIMIT_MIB or more, exits with GPU_BUSY_EXIT so the memory is given back.
+    Training resumes from its last checkpoint when the same command runs again."""
     time.sleep(float(os.environ.get("GPU_PAUSE_SECONDS") or 0))
+    limit = os.environ.get("GPU_TOTAL_LIMIT_MIB")
+    if not limit:
+        return
+    used = gpu_memory_used_mib()
+    if used >= int(limit):
+        print(f"GPU uses {used} MiB, limit {limit} MiB; stopping", flush=True)
+        sys.exit(GPU_BUSY_EXIT)
 
 
 def limit_gpu_memory() -> None:
@@ -114,8 +135,9 @@ def load_base(config: TrainConfig):
     return model, tokenizer
 
 
-def examples(split: str, limit: int | None) -> list[dict]:
-    return [to_training_example(record) for record in read_split(split)[:limit]]
+def examples(splits: list[str], limit: int | None) -> list[dict]:
+    records = [record for split in splits for record in read_split(split)]
+    return [to_training_example(record) for record in records[:limit]]
 
 
 def token_lengths(tokenizer, rows: list[dict]) -> list[tuple[int, int]]:
@@ -189,8 +211,8 @@ def train(config: TrainConfig, seed: int, run_dir: Path) -> dict:
     from transformers import AutoTokenizer
     from transformers.trainer_utils import get_last_checkpoint
 
-    train_rows = examples("train", config.training.train_limit)
-    validation_rows = examples("validation", config.training.validation_limit)
+    train_rows = examples(config.data.train, config.training.train_limit)
+    validation_rows = examples(config.data.validation, config.training.validation_limit)
     tokenizer = AutoTokenizer.from_pretrained(config.model.name, revision=config.model.revision)
     lengths = token_lengths(tokenizer, train_rows)
     max_length = max_length_for([full for _, full in lengths], config.training.max_length_cap)

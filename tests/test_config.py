@@ -102,3 +102,27 @@ def test_max_length_is_p99_capped():
     assert max_length_for([600] * 100, cap=512) == 512
     assert max_length_for([10] * 97 + [300] * 3, cap=512) == 300
     assert max_length_for([10] * 99 + [300], cap=512) == 13
+
+
+FOLLOWUP = CONFIGS / "lora-0.5b-followup.yaml"
+
+
+def test_data_defaults_to_the_e1_splits(full):
+    assert full.data.train == ["train"] and full.data.validation == ["validation"]
+
+
+def test_followup_config_differs_from_e1_only_in_data_and_batch(full):
+    followup = load_train_config(FOLLOWUP)
+    assert followup.data.train == ["train", "train_followup"]
+    assert followup.data.validation == ["validation", "validation_followup"]
+    t, e1 = followup.training, full.training
+    assert (t.batch_size, t.grad_accum, t.eval_batch_size) == (2, 4, 4)
+    assert t.batch_size * t.grad_accum == e1.batch_size * e1.grad_accum
+    same = {"data": True, "training": {"batch_size": True, "grad_accum": True, "eval_batch_size": True}}
+    assert followup.model_dump(exclude=same) == full.model_dump(exclude=same)
+
+
+@pytest.mark.parametrize("data", [{"train": ["test"]}, {"train": []}, {"validation": ["test_followup"]}])
+def test_data_accepts_only_train_and_validation_splits(full, data):
+    with pytest.raises(ValidationError):
+        TrainConfig.model_validate(full.model_dump() | {"data": data})

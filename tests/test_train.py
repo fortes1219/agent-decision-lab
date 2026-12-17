@@ -1,6 +1,9 @@
 import csv
 import json
 
+import pytest
+
+from src import train
 from src.train import LOSS_COLUMNS, finished, trim_loss_log
 
 
@@ -39,3 +42,28 @@ def test_resume_drops_rows_logged_after_the_checkpoint(tmp_path):
 def test_trim_without_a_log_does_nothing(tmp_path):
     trim_loss_log(tmp_path / "loss.csv", 20)
     assert not (tmp_path / "loss.csv").exists()
+
+
+def test_gpu_pause_stops_the_process_once_the_card_is_full(monkeypatch):
+    monkeypatch.setenv("GPU_PAUSE_SECONDS", "0")
+    monkeypatch.setenv("GPU_TOTAL_LIMIT_MIB", "4700")
+    monkeypatch.setattr(train, "gpu_memory_used_mib", lambda: 4699)
+    train.gpu_pause()
+    monkeypatch.setattr(train, "gpu_memory_used_mib", lambda: 4700)
+    with pytest.raises(SystemExit) as stopped:
+        train.gpu_pause()
+    assert stopped.value.code == train.GPU_BUSY_EXIT
+
+
+def test_gpu_pause_without_a_limit_never_queries_the_card(monkeypatch):
+    monkeypatch.setenv("GPU_PAUSE_SECONDS", "0")
+    monkeypatch.delenv("GPU_TOTAL_LIMIT_MIB", raising=False)
+    monkeypatch.setattr(train, "gpu_memory_used_mib", lambda: 1 / 0)
+    train.gpu_pause()
+
+
+def test_examples_concatenate_splits_before_the_limit(monkeypatch):
+    monkeypatch.setattr(train, "read_split", lambda name: [name + "-1", name + "-2"])
+    monkeypatch.setattr(train, "to_training_example", lambda record: record)
+    assert train.examples(["train", "train_followup"], None) == ["train-1", "train-2", "train_followup-1", "train_followup-2"]
+    assert train.examples(["train", "train_followup"], 3) == ["train-1", "train-2", "train_followup-1"]

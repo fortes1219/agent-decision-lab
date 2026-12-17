@@ -23,7 +23,7 @@ END = "<|im_end|>"
 
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
-    rows = examples("train", 8)
+    rows = examples(["train"], 8)
     trainer = build_trainer(CONFIG, 17, tmp_path_factory.mktemp("mask"), rows, rows[:2], CONFIG.training.max_length_cap)
     return trainer, rows
 

@@ -1,0 +1,27 @@
+# Follow-up: does training on answers to a clarify help? Scored on the frozen test_followup split.
+# Everything here is fixed before any result exists.
+#
+# Main metric: tool_call_set_exact_match. Improvement means the 95% CI of new - old excludes 0
+# and is above it. Constrained decoding is on in every run.
+name: followup
+split: test_followup
+
+metrics:
+  - tool_call_set_exact_match
+  - action_accuracy
+  - argument_exact_match
+  - macro_f1
+  - clarify_recall
+  - json_validity
+  - false_tool_call_rate
+
+# old: the E1 adapters (results/train-s*). new: adapters trained with the follow-up data
+# (results/train-fu-s*). Same seeds 17, 42, 1234 on both sides.
+cells:
+  old: {label: "E1 LoRA, CD on", runs: [fu-old-s17, fu-old-s42, fu-old-s1234]}
+  new: {label: "Follow-up LoRA, CD on", runs: [fu-new-s17, fu-new-s42, fu-new-s1234]}
+
+comparisons:
+  - {baseline: old, candidate: new}
+
+bootstrap: {resamples: 1000, seed: 0}

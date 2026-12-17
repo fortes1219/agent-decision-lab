@@ -54,3 +54,22 @@ def test_refuses_test_without_hash_file(tmp_path):
 def test_unknown_split_fails(tmp_path):
     with pytest.raises(KeyError):
         read_split("dev", tmp_path)
+
+
+def test_reads_test_followup_only_when_its_own_hash_matches(tmp_path):
+    write(tmp_path / "test_followup.jsonl", record("te-0001", "te-joke"))
+    with pytest.raises(HashMismatchError):
+        read_split("test_followup", tmp_path)
+    digest = hashlib.sha256((tmp_path / "test_followup.jsonl").read_bytes()).hexdigest()
+    (tmp_path / "test.sha256").write_text(f"{digest}  test_followup.jsonl\n", encoding="utf-8")
+    with pytest.raises(HashMismatchError):
+        read_split("test_followup", tmp_path)
+    (tmp_path / "test_followup.sha256").write_text(f"{digest}  test_followup.jsonl\n", encoding="utf-8")
+    assert [r.id for r in read_split("test_followup", tmp_path)] == ["te-0001"]
+
+
+@pytest.mark.parametrize("name", ["train_followup", "validation_followup"])
+def test_followup_train_and_validation_need_no_hash(tmp_path, name):
+    prefix = name[:2]
+    write(tmp_path / f"{name}.jsonl", record(f"{prefix}-0501", f"{prefix}-fu-joke"))
+    assert [r.id for r in read_split(name, tmp_path)] == [f"{prefix}-0501"]

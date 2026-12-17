@@ -57,5 +57,12 @@
   - 用處：同一份預測可以接進 DeepEval 的指標介面，並且確認逐筆分數與 `metrics.json` 一致。
   - 檔案：`src/deepeval_metrics.py`（命令列入口，直接呼叫 `DecisionMetric.measure()`，不呼叫 `deepeval.evaluate()`，寫出 `results/<run_id>/deepeval.json`）、`src/evaluate.py`（`load_pairs` 供兩邊共用）、`tests/test_deepeval_metrics.py`。
   - 驗收：`uv run python -m src.deepeval_metrics --split test --run results/e1-a ...` 結束碼 0；`deepeval.json` 的 `telemetry_opt_out` 為 `YES`；逐筆計算的指標，`mean_score` 等於 `metrics.json` 的值。
+- [x] T013 補「反問後補充答案」的訓練資料，重訓一輪並評測。
+  - 用處：agent 反問之後，模型看到「原問題＋補充」時能做出完整決策，而不是再反問一次。
+  - 資料：`datasets/generation/train/followup.yaml` 產生 `train_followup.jsonl`（120 筆，tr-0501 起）與 `validation_followup.jsonl`（24 筆，va-0101 起）；`train.jsonl`、`validation.jsonl` 不變。`datasets/LABELING.md` 新增「反問後的補充」。
+  - 程式：`src/build_dataset.py`（兩組輸出）、`src/split.py`（`train_followup`、`validation_followup`、`test_followup`，後者讀取前比對 `test_followup.sha256`）、`src/config.py`（`data` 欄位，預設等於 E1；實驗設定接受 `test_followup`）、`src/train.py`（`GPU_TOTAL_LIMIT_MIB`：整張卡達到上限就以結束碼 75 結束，之後從 checkpoint 接續）、`scripts/check_test_freeze.py`（參考資料含四個檔，`--test test_followup`）。
+  - 設定：`configs/lora-0.5b-followup.yaml`（資料加上 followup；batch 2、grad_accum 4、eval batch 4，有效 batch 仍是 8）、`configs/experiments/followup.yaml`、`configs/experiments/followup-regression.yaml`。
+  - 判準（看結果前寫定）：主要指標 `tool_call_set_exact_match`。test_followup 上「新 − 舊」的 95% CI 不含 0 且為正，算有改善；原 test 上 CI 整個低於 0，算退步。不論結果都照實寫，看到結果後不改資料、設定或題目，不訓練第二輪。
+  - 驗收：`uv run pytest` 全部通過；凍結前檢查對 test 與 test_followup 都是 `RESULT PASS`；`results/followup/report.md` 與 `results/followup-regression/report.md` 產生；整張卡的顯示記憶體紀錄附在回報裡。
 
 ## 之後再說

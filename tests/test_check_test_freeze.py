@@ -53,8 +53,9 @@ def write(path, rows):
 @pytest.fixture
 def run(tmp_path, capsys):
     def go(train=TRAIN, validation=VALIDATION, test=TEST, argv=("--min-per-action", "1")):
-        splits = Splits(tmp_path / "train.jsonl", tmp_path / "validation.jsonl", tmp_path / "test.jsonl")
-        for path, rows in zip(splits, (train, validation, test)):
+        paths = (tmp_path / "train.jsonl", tmp_path / "validation.jsonl", tmp_path / "test.jsonl")
+        splits = Splits((paths[0],), (paths[1],), paths[2])
+        for path, rows in zip(paths, (train, validation, test)):
             if rows is not None:
                 write(path, rows)
         code = main(list(argv), splits)
@@ -80,6 +81,18 @@ def assert_no_leak(output, tmp_path, train, validation, test):
                     secrets.add(call["company"])
     leaked = sorted(secret for secret in secrets if secret in output)
     assert leaked == []
+
+
+def test_every_reference_file_is_compared(tmp_path, capsys):
+    paths = [tmp_path / name for name in ("train.jsonl", "train_followup.jsonl", "validation.jsonl", "test.jsonl")]
+    followup = [rec("tr-0501", "tr-fu-ask", "今天晚餐要吃什麼好呢？", OUT)]
+    for path, rows in zip(paths, (TRAIN, followup, VALIDATION, TEST)):
+        write(path, rows)
+    code = main(["--min-per-action", "1"], Splits((paths[0], paths[1]), (paths[2],), paths[3]))
+    lines = capsys.readouterr().out.splitlines()
+    assert code == 1
+    assert any(line.startswith("te-0004 NEAR_DUP") for line in lines)
+    assert "compared: 4 test x 7 reference (5 train + 2 validation)" in lines
 
 
 def test_clean_data_passes(run):

@@ -1,13 +1,17 @@
-"""Expand the train templates into datasets/train.jsonl and datasets/validation.jsonl.
+"""Expand the train templates into the train and validation files under datasets/.
 
 Run from the repository root: uv run python -m src.build_dataset
+
+templates.yaml gives train.jsonl and validation.jsonl, the E1 data. followup.yaml gives
+train_followup.jsonl and validation_followup.jsonl: questions followed by the user's answers to a
+clarify, numbered after the E1 records so ids stay unique across both builds.
 """
 
 import json
 import random
 import string
 from pathlib import Path
-from typing import Literal
+from typing import Literal, NamedTuple
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -17,9 +21,21 @@ from src.split import DATASETS, write_split
 
 GENERATION = DATASETS / "generation" / "train"
 TEMPLATES = GENERATION / "templates.yaml"
+FOLLOWUP_TEMPLATES = GENERATION / "followup.yaml"
 SLOTS = GENERATION / "companies.yaml"
-OUTPUTS = {"train": DATASETS / "train.jsonl", "validation": DATASETS / "validation.jsonl"}
 SPLIT_PREFIX = {"train": "tr", "validation": "va"}
+
+
+class Output(NamedTuple):
+    name: str
+    first_number: int
+
+
+BASE_OUTPUTS = {"train": Output("train.jsonl", 1), "validation": Output("validation.jsonl", 1)}
+FOLLOWUP_OUTPUTS = {"train": Output("train_followup.jsonl", 501), "validation": Output("validation_followup.jsonl", 101)}
+BUILDS = ((TEMPLATES, BASE_OUTPUTS), (FOLLOWUP_TEMPLATES, FOLLOWUP_OUTPUTS))
+OUTPUTS = {split: DATASETS / output.name for split, output in BASE_OUTPUTS.items()}
+FOLLOWUP_FILES = {split: DATASETS / output.name for split, output in FOLLOWUP_OUTPUTS.items()}
 SOURCE = "opus-5.5"
 ATTEMPTS_PER_SAMPLE = 50
 FORMATTER = string.Formatter()
@@ -56,6 +72,7 @@ class Templates(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     seed: int
+    slots: dict[str, list[str]] = {}
     groups: list[Group]
 
     @model_validator(mode="after")
@@ -98,9 +115,10 @@ def completion_text(decision: Decision) -> str:
     return json.dumps(decision.model_dump(mode="json"), ensure_ascii=False, separators=(",", ":"))
 
 
-def build(templates_path: Path, slots_path: Path, out_dir: Path) -> None:
+def build(templates_path: Path, slots_path: Path, out_dir: Path, outputs: dict[str, Output] = BASE_OUTPUTS) -> None:
+    """Slot values come from slots_path, plus the templates file's own `slots` for pools only it uses."""
     templates = Templates.model_validate(yaml.safe_load(templates_path.read_text(encoding="utf-8")))
-    slots = yaml.safe_load(slots_path.read_text(encoding="utf-8"))
+    slots = yaml.safe_load(slots_path.read_text(encoding="utf-8")) | templates.slots
     splits: dict[str, list[Record]] = {split: [] for split in SPLIT_PREFIX}
     for group in templates.groups:
         rows = splits[group.split]
@@ -111,7 +129,7 @@ def build(templates_path: Path, slots_path: Path, out_dir: Path) -> None:
                 raise ValueError(f"group {group.name}: prompt repeats another group in {group.split}")
             rows.append(
                 Record(
-                    id=f"{prefix}-{len(rows) + 1:04d}",
+                    id=f"{prefix}-{outputs[group.split].first_number + len(rows):04d}",
                     group_id=f"{prefix}-{group.name}",
                     source=SOURCE,
                     prompt=prompt,
@@ -119,8 +137,9 @@ def build(templates_path: Path, slots_path: Path, out_dir: Path) -> None:
                 )
             )
     for split, rows in splits.items():
-        write_split(rows, out_dir / OUTPUTS[split].name)
+        write_split(rows, out_dir / outputs[split].name)
 
 
 if __name__ == "__main__":
-    build(TEMPLATES, SLOTS, DATASETS)
+    for templates_path, outputs in BUILDS:
+        build(templates_path, SLOTS, DATASETS, outputs)

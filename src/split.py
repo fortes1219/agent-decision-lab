@@ -1,4 +1,4 @@
-"""Read dataset splits. The test split is read only after its SHA-256 matches datasets/test.sha256."""
+"""Read dataset splits. A test split is read only after its SHA-256 matches its frozen .sha256 file."""
 
 import hashlib
 from pathlib import Path
@@ -6,8 +6,15 @@ from pathlib import Path
 from src.schemas import Record
 
 DATASETS = Path(__file__).resolve().parent.parent / "datasets"
-SPLIT_FILES = {"train": "train.jsonl", "validation": "validation.jsonl", "test": "test.jsonl"}
-HASHED_SPLITS = {"test": "test.sha256"}
+SPLIT_FILES = {
+    "train": "train.jsonl",
+    "validation": "validation.jsonl",
+    "test": "test.jsonl",
+    "train_followup": "train_followup.jsonl",
+    "validation_followup": "validation_followup.jsonl",
+    "test_followup": "test_followup.jsonl",
+}
+HASHED_SPLITS = {"test": "test.sha256", "test_followup": "test_followup.sha256"}
 
 
 class HashMismatchError(Exception):

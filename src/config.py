@@ -57,7 +57,7 @@ class ExperimentConfig(BaseModel):
 
     model_config = Strict
     name: str
-    split: Literal["train", "validation", "test"]
+    split: Literal["train", "validation", "test", "test_followup"]
     metrics: Annotated[list[str], Field(min_length=1)]
     cells: Annotated[dict[str, Cell], Field(min_length=1)]
     comparisons: list[Comparison]
@@ -123,11 +123,20 @@ class InferenceSettings(BaseModel):
     batch_size: Positive
 
 
+class DataSettings(BaseModel):
+    """Split files concatenated for training and for checkpoint selection. The default is E1's data."""
+
+    model_config = Strict
+    train: Annotated[list[Literal["train", "train_followup"]], Field(min_length=1)] = ["train"]
+    validation: Annotated[list[Literal["validation", "validation_followup"]], Field(min_length=1)] = ["validation"]
+
+
 class TrainConfig(BaseModel):
     """configs/lora-0.5b.yaml, optionally with configs/smoke.yaml merged over it."""
 
     model_config = Strict
     model: ModelSettings
+    data: DataSettings = DataSettings()
     lora: LoraSettings
     training: TrainingSettings
     inference: InferenceSettings

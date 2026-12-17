@@ -7,7 +7,15 @@ from pathlib import Path
 import pytest
 import yaml
 
-from src.build_dataset import OUTPUTS, SLOTS, TEMPLATES, build
+from src.build_dataset import (
+    FOLLOWUP_FILES,
+    FOLLOWUP_OUTPUTS,
+    FOLLOWUP_TEMPLATES,
+    OUTPUTS,
+    SLOTS,
+    TEMPLATES,
+    build,
+)
 from src.schemas import ACTION_MODELS, Decision, Record
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -137,6 +145,62 @@ def test_duplicate_group_names_fail(tmp_path):
     templates, slots = write_templates(tmp_path, [group("a", ["講個笑話"], [out]), group("a", ["唱首歌"], [out])])
     with pytest.raises(ValueError):
         build(templates, slots, tmp_path)
+
+
+FOLLOWUP_SIZE = {"train": 120, "validation": 24}
+FOLLOWUP_KINDS = {"co", "mt", "tm", "many", "cmp", "still", "two"}
+
+
+@pytest.fixture(scope="module")
+def followup(tmp_path_factory):
+    out = tmp_path_factory.mktemp("followup")
+    build(FOLLOWUP_TEMPLATES, SLOTS, out, FOLLOWUP_OUTPUTS)
+    return {split: records(out, Path(output.name).stem) for split, output in FOLLOWUP_OUTPUTS.items()}
+
+
+@pytest.mark.parametrize("split", ["train", "validation"])
+def test_followup_size_ids_and_prompts(followup, split):
+    rows = followup[split]
+    prefix = {"train": "tr", "validation": "va"}[split]
+    first = FOLLOWUP_OUTPUTS[split].first_number
+    assert first > EXPECTED_SIZE[split], "ids must not overlap the E1 records"
+    assert [r.id for r in rows] == [f"{prefix}-{n:04d}" for n in range(first, first + FOLLOWUP_SIZE[split])]
+    assert all(r.group_id.startswith(f"{prefix}-fu-") for r in rows)
+    assert all("\n補充：" in r.prompt for r in rows)
+    assert len({r.prompt for r in rows}) == len(rows)
+
+
+@pytest.mark.parametrize("split", ["train", "validation"])
+def test_followup_gold_company_is_copied_from_the_prompt(followup, split):
+    for r in followup[split]:
+        for call in calls(r):
+            company = getattr(call, "company", None)
+            assert company is None or company in r.prompt, r.id
+
+
+def test_followup_groups_do_not_cross_splits(followup):
+    def slugs(split):
+        return {r.group_id.split("-", 1)[1] for r in followup[split]}
+
+    assert slugs("train").isdisjoint(slugs("validation"))
+
+
+def test_followup_train_covers_every_kind(followup):
+    rows = followup["train"]
+    kinds = Counter(r.group_id.split("-")[2] for r in rows)
+    assert set(kinds) == FOLLOWUP_KINDS
+    assert min(kinds.values()) >= 10, kinds
+    assert 0.12 <= kinds["still"] / len(rows) <= 0.18
+    still = [r for r in rows if r.group_id.split("-")[2] == "still"]
+    assert all({call.action for call in calls(r)} == {"clarify"} for r in still)
+    assert any(len(calls(r)) > 1 for r in rows if r.group_id.split("-")[2] == "mt"), "several items in one answer"
+
+
+def test_committed_followup_files_match_a_fresh_build(tmp_path):
+    build(FOLLOWUP_TEMPLATES, SLOTS, tmp_path, FOLLOWUP_OUTPUTS)
+    for split, path in FOLLOWUP_FILES.items():
+        fresh = hashlib.sha256((tmp_path / FOLLOWUP_OUTPUTS[split].name).read_bytes()).hexdigest()
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == fresh, split
 
 
 def test_completion_is_compact_json(tmp_path):

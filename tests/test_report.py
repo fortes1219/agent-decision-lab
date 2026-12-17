@@ -129,3 +129,20 @@ def test_report_needs_every_run(toy):
     (results / "c2" / "metrics.json").unlink()
     with pytest.raises(FileNotFoundError):
         build_report(config(), results, data)
+
+
+@pytest.mark.parametrize(
+    ("name", "split", "old_runs"),
+    [
+        ("followup.yaml", "test_followup", ["fu-old-s17", "fu-old-s42", "fu-old-s1234"]),
+        ("followup-regression.yaml", "test", ["e1-d-s17", "e1-d-s42", "e1-d-s1234"]),
+    ],
+)
+def test_followup_configs_compare_old_and_new_adapters(name, split, old_runs):
+    e1 = load_config(E1, ExperimentConfig)
+    followup = load_config(E1.parent / name, ExperimentConfig)
+    assert followup.split == split
+    assert followup.cells["old"].runs == old_runs
+    assert [run.rsplit("-", 1)[1] for run in followup.cells["new"].runs] == ["s17", "s42", "s1234"]
+    assert [(c.baseline, c.candidate) for c in followup.comparisons] == [("old", "new")]
+    assert followup.metrics == e1.metrics and followup.bootstrap == e1.bootstrap
