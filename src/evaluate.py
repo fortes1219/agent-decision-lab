@@ -13,6 +13,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict
 
 from src.metrics import METRICS, Sample, compute, interval, per_class
+from src.schemas import Record
 from src.split import DATASETS, SPLIT_FILES, read_split
 
 PREDICTIONS = "predictions.jsonl"
@@ -38,14 +39,18 @@ def write_predictions(predictions: list[Prediction], path: Path) -> None:
         handle.write("".join(p.model_dump_json() + "\n" for p in predictions))
 
 
-def load_samples(run_dir: Path, split: str, datasets: Path = DATASETS) -> list[Sample]:
-    """Pair each gold record with its prediction, in gold order."""
+def load_pairs(run_dir: Path, split: str, datasets: Path = DATASETS) -> list[tuple[Record, str]]:
+    """Pair each gold record with its raw prediction, in gold order."""
     gold = read_split(split, datasets)
     predictions = read_predictions(run_dir / PREDICTIONS)
     outputs = {p.id: p.output for p in predictions}
     if len(outputs) != len(predictions) or outputs.keys() != {r.id for r in gold}:
         raise ValueError(f"{run_dir.name}: predictions must have exactly one row per {split} record")
-    return [Sample.from_texts(record.completion, outputs[record.id]) for record in gold]
+    return [(record, outputs[record.id]) for record in gold]
+
+
+def load_samples(run_dir: Path, split: str, datasets: Path = DATASETS) -> list[Sample]:
+    return [Sample.from_texts(record.completion, output) for record, output in load_pairs(run_dir, split, datasets)]
 
 
 def nan_to_none(value):

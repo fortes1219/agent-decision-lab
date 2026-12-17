@@ -1,0 +1,57 @@
+{
+  "split": "test",
+  "count": 300,
+  "deepeval": "2.9.3",
+  "telemetry_opt_out": "YES",
+  "metrics": {
+    "json_validity": {
+      "scored": 300,
+      "skipped": 0,
+      "pass_rate": 0.9933333333333333,
+      "mean_score": 0.9933333333333333,
+      "threshold": 1.0
+    },
+    "tool_call_set_exact_match": {
+      "scored": 300,
+      "skipped": 0,
+      "pass_rate": 0.8033333333333333,
+      "mean_score": 0.8033333333333333,
+      "threshold": 1.0
+    },
+    "action_accuracy": {
+      "scored": 300,
+      "skipped": 0,
+      "pass_rate": 0.8833333333333333,
+      "mean_score": 0.9105555555555557,
+      "threshold": 1.0
+    },
+    "argument_exact_match": {
+      "scored": 281,
+      "skipped": 19,
+      "pass_rate": 0.9110320284697508,
+      "mean_score": 0.928232502965599,
+      "threshold": 1.0
+    },
+    "macro_f1": {
+      "scored": 300,
+      "skipped": 0,
+      "pass_rate": 0.0,
+      "mean_score": 0.27555555555555555,
+      "threshold": 1.0
+    },
+    "clarify_recall": {
+      "scored": 80,
+      "skipped": 220,
+      "pass_rate": 0.85,
+      "mean_score": 0.85,
+      "threshold": 1.0
+    },
+    "false_tool_call_rate": {
+      "scored": 102,
+      "skipped": 198,
+      "pass_rate": 0.9313725490196079,
+      "mean_score": 0.06862745098039216,
+      "threshold": 0.0
+    }
+  }
+}

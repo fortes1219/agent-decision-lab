@@ -47,4 +47,15 @@
 - [x] T010 跑全部測試與 `uv lock --check`；寫 `specs/002-data-train-eval/quickstart.md`（本機查核步驟與 Colab 執行步驟，列出本機沒驗證過的項目）；備妥檔案清單與 commit 訊息。
   - 驗收：維護者照 quickstart 核對。
 
+## Phase 7: 在 Windows 的 CUDA GPU 上執行
+
+- [x] T011 在 Windows 上改用 CUDA 版 torch，並以共用桌面的顯示卡跑 E1。
+  - 用處：沒有 Colab 時，也能在一張 8 GB 的筆電顯示卡上重現 E1。
+  - 檔案：`pyproject.toml`（Windows 從 PyTorch 的 cu132 index 取得 torch 2.15.0，Linux 照舊從 PyPI）、`uv.lock`、`.gitignore`（排除 `results/*/adapter/` 與 `results/smoke-*/`）、`src/train.py`、`src/infer.py`、`src/report.py`（結果路徑改為相對路徑；選用的環境變數 `GPU_MEMORY_LIMIT_GB` 限制顯示記憶體，`GPU_PAUSE_SECONDS` 在每個訓練步與推論批次之後暫停）。
+  - 驗收：`uv sync --extra train` 之後 `torch.cuda.is_available()` 為 True；`uv run pytest` 全部通過，沒有 skipped；快速試跑期間顯示記憶體用量（以 nvidia-smi 為準）低於 5 GB；`results/` 的 `env.json` 與 `config.yaml` 不含絕對路徑。
+- [x] T012 用 DeepEval 逐筆評分 E1 的每個 run。
+  - 用處：同一份預測可以接進 DeepEval 的指標介面，並且確認逐筆分數與 `metrics.json` 一致。
+  - 檔案：`src/deepeval_metrics.py`（命令列入口，直接呼叫 `DecisionMetric.measure()`，不呼叫 `deepeval.evaluate()`，寫出 `results/<run_id>/deepeval.json`）、`src/evaluate.py`（`load_pairs` 供兩邊共用）、`tests/test_deepeval_metrics.py`。
+  - 驗收：`uv run python -m src.deepeval_metrics --split test --run results/e1-a ...` 結束碼 0；`deepeval.json` 的 `telemetry_opt_out` 為 `YES`；逐筆計算的指標，`mean_score` 等於 `metrics.json` 的值。
+
 ## 之後再說

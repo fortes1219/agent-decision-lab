@@ -16,7 +16,7 @@ from src.evaluate import METRICS_FILE, load_samples, nan_to_none
 from src.metrics import METRICS, bootstrap
 from src.split import DATASETS
 
-RESULTS = Path(__file__).resolve().parent.parent / "results"
+RESULTS = Path("results")
 
 NOTES = (
     "Cells with several runs show mean ± sample standard deviation over training seeds.",

@@ -20,7 +20,7 @@ from src.evaluate import PREDICTIONS, Prediction, write_predictions
 from src.prompts import prompt_messages
 from src.schemas import decision_json_schema
 from src.split import SPLIT_FILES, read_split
-from src.train import RESULTS, environment, finished, load_base, write_run_files
+from src.train import RESULTS, environment, finished, gpu_pause, load_base, posix, write_run_files
 
 
 def greedy_model(config: TrainConfig, adapter: Path | None):
@@ -64,7 +64,10 @@ def chat(prompt: str):
 def generate(run, prompts: list[str], batch_size: int) -> list[str]:
     outputs = []
     for start in range(0, len(prompts), batch_size):
+        began = time.perf_counter()
         outputs += run.batch([chat(prompt) for prompt in prompts[start : start + batch_size]])
+        print(f"batch {start // batch_size + 1}: {time.perf_counter() - began:.1f}s", flush=True)
+        gpu_pause()
     return outputs
 
 
@@ -79,7 +82,7 @@ def infer(config: TrainConfig, split: str, adapter: Path | None, constrained: bo
     outputs = generate(run, [record.prompt for record in records], config.inference.batch_size)
     summary = {
         "split": split,
-        "adapter": str(adapter) if adapter else None,
+        "adapter": posix(adapter),
         "constrained": constrained,
         "count": len(records),
         "seconds": round(time.perf_counter() - started, 1),

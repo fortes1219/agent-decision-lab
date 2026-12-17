@@ -21,3 +21,13 @@ checkpoints/
 outputs/
 *.safetensors
 *.gguf
+
+# 每個 run 的 adapter（權重與 tokenizer 檔）與快速試跑；其餘結果檔要進 git
+results/*/adapter/
+results/smoke-*/
+
+# DeepEval 匯入時建立的資料夾
+.deepeval/
+
+# Agent 的對話紀錄（LangGraph checkpoint）
+*.sqlite

@@ -7,12 +7,18 @@ Writes results/<run_id>/: config.yaml, env.json, loss.csv, checkpoints/, and ada
 with the lowest validation loss). Running the same command again resumes from the last checkpoint, or
 does nothing when the run has finished; delete results/<run_id>/ to train it again.
 GPU packages are imported inside functions, so this module imports without torch.
+
+Two optional environment variables share the GPU with a desktop; neither changes any result:
+GPU_MEMORY_LIMIT_GB caps the memory PyTorch may allocate in this process (exceeding it is an error),
+and GPU_PAUSE_SECONDS sleeps after every training step and inference batch.
 """
 
 import argparse
 import csv
 import json
+import os
 import subprocess
+import time
 from collections import Counter
 from importlib.metadata import version
 from pathlib import Path
@@ -23,7 +29,7 @@ from src.config import TrainConfig, load_train_config, max_length_for
 from src.prompts import to_training_example
 from src.split import read_split
 
-RESULTS = Path(__file__).resolve().parent.parent / "results"
+RESULTS = Path("results")
 PACKAGES = ("torch", "transformers", "trl", "peft", "outlines", "datasets", "accelerate")
 LOSS_COLUMNS = ("step", "epoch", "loss", "eval_loss", "grad_norm", "learning_rate")
 
@@ -46,7 +52,28 @@ def environment(seed: int | None) -> dict:
         "cuda": torch.version.cuda,
         "packages": {name: version(name) for name in PACKAGES},
         "seed": seed,
+        "gpu_memory_limit_gb": os.environ.get("GPU_MEMORY_LIMIT_GB"),
+        "gpu_pause_seconds": os.environ.get("GPU_PAUSE_SECONDS"),
     }
+
+
+def posix(path) -> str | None:
+    """Paths in public run files use forward slashes on every platform."""
+    return Path(path).as_posix() if path else None
+
+
+def gpu_pause() -> None:
+    time.sleep(float(os.environ.get("GPU_PAUSE_SECONDS") or 0))
+
+
+def limit_gpu_memory() -> None:
+    limit = os.environ.get("GPU_MEMORY_LIMIT_GB")
+    if not limit:
+        return
+    import torch
+
+    total = torch.cuda.get_device_properties(0).total_memory
+    torch.cuda.set_per_process_memory_fraction(float(limit) * 2**30 / total)
 
 
 def finished(run_dir: Path, stage: str) -> bool:
@@ -78,9 +105,12 @@ def load_base(config: TrainConfig):
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    limit_gpu_memory()
     source = {"pretrained_model_name_or_path": config.model.name, "revision": config.model.revision}
     tokenizer = AutoTokenizer.from_pretrained(**source)
-    model = AutoModelForCausalLM.from_pretrained(**source, dtype=torch.float16, device_map="cuda")
+    # transformers 5 replaces layers with kernels downloaded from the Hub unless told not to
+    # (modeling_utils.py:4416-4424); keep the stock layers on every platform.
+    model = AutoModelForCausalLM.from_pretrained(**source, dtype=torch.float16, device_map="cuda", use_kernels=False)
     return model, tokenizer
 
 
@@ -113,6 +143,9 @@ def loss_logger(path: Path):
                 if new:
                     writer.writeheader()
                 writer.writerow(row)
+
+        def on_step_end(self, args, state, control, **kwargs):
+            gpu_pause()
 
     return LossLogger()
 
@@ -182,8 +215,8 @@ def train(config: TrainConfig, seed: int, run_dir: Path) -> dict:
         "validation_examples": len(validation_rows),
         "truncated_train_examples": truncated,
         "trainable_parameter_dtypes": sorted({str(p.dtype) for p in trainer.model.parameters() if p.requires_grad}),
-        "resumed_from": last,
-        "best_checkpoint": trainer.state.best_model_checkpoint,
+        "resumed_from": posix(last),
+        "best_checkpoint": posix(trainer.state.best_model_checkpoint),
         "best_eval_loss": trainer.state.best_metric,
         "global_step": trainer.state.global_step,
         "peak_vram_bytes": torch.cuda.max_memory_allocated(),
