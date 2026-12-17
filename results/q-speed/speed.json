@@ -1,0 +1,45 @@
+{
+  "requests": 50,
+  "threads": 2,
+  "parallel": 1,
+  "context": 2048,
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "llama_cpp": "b13368",
+  "sampling": {
+    "temperature": 0,
+    "top_k": 1,
+    "repeat_penalty": 1.0,
+    "max_tokens": 64,
+    "seed": 0
+  },
+  "models": [
+    {
+      "gguf": "base-q4_k_m.gguf",
+      "gguf_bytes": 397813184,
+      "requests": 50,
+      "first_latency_s": 2.066,
+      "median_latency_s": 0.529,
+      "p95_latency_s": 1.042,
+      "prompt_tokens_per_s": 158.6,
+      "output_tokens_per_s": 53.3,
+      "prompt_tokens": 915,
+      "output_tokens": 1347,
+      "peak_memory_bytes": 585150464,
+      "gguf_sha256": "02bcac4382000487c6bfb21b77fac2af0c936b62ac4350c35b8c1488dc5ffd75"
+    },
+    {
+      "gguf": "ft-q4_k_m.gguf",
+      "gguf_bytes": 397813184,
+      "requests": 50,
+      "first_latency_s": 2.045,
+      "median_latency_s": 0.456,
+      "p95_latency_s": 0.506,
+      "prompt_tokens_per_s": 158.4,
+      "output_tokens_per_s": 56.5,
+      "prompt_tokens": 915,
+      "output_tokens": 1029,
+      "peak_memory_bytes": 561754112,
+      "gguf_sha256": "049cfc8e7a5120555f7f39c27383d8d1650d798a4c5d601b0e97f03b83ca1e3d"
+    }
+  ]
+}

@@ -31,3 +31,7 @@ results/smoke-*/
 
 # Agent 的對話紀錄（LangGraph checkpoint）
 *.sqlite
+
+# CPU 量化：GGUF 模型檔與 llama.cpp 執行檔、原始碼
+models/
+tools/

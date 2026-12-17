@@ -1,0 +1,518 @@
+{
+  "name": "e6a-followup",
+  "split": "test_followup",
+  "count": 76,
+  "cells": {
+    "hf-ft": {
+      "label": "Fine-tuned s17, transformers",
+      "runs": [
+        "fu-new-s17"
+      ],
+      "metrics": {
+        "tool_call_set_exact_match": {
+          "values": [
+            0.7894736842105263
+          ],
+          "mean": 0.7894736842105263,
+          "std": null
+        },
+        "action_accuracy": {
+          "values": [
+            0.8636363636363636
+          ],
+          "mean": 0.8636363636363636,
+          "std": null
+        },
+        "argument_exact_match": {
+          "values": [
+            0.9473684210526315
+          ],
+          "mean": 0.9473684210526315,
+          "std": null
+        },
+        "macro_f1": {
+          "values": [
+            0.8604691876750701
+          ],
+          "mean": 0.8604691876750701,
+          "std": null
+        },
+        "clarify_recall": {
+          "values": [
+            0.5555555555555556
+          ],
+          "mean": 0.5555555555555556,
+          "std": null
+        },
+        "json_validity": {
+          "values": [
+            1.0
+          ],
+          "mean": 1.0,
+          "std": null
+        },
+        "false_tool_call_rate": {
+          "values": [
+            0.4444444444444444
+          ],
+          "mean": 0.4444444444444444,
+          "std": null
+        }
+      }
+    },
+    "base-f16": {
+      "label": "Base, llama.cpp F16",
+      "runs": [
+        "q-base-f16-fu"
+      ],
+      "metrics": {
+        "tool_call_set_exact_match": {
+          "values": [
+            0.2236842105263158
+          ],
+          "mean": 0.2236842105263158,
+          "std": null
+        },
+        "action_accuracy": {
+          "values": [
+            0.4122137404580153
+          ],
+          "mean": 0.4122137404580153,
+          "std": null
+        },
+        "argument_exact_match": {
+          "values": [
+            0.6296296296296297
+          ],
+          "mean": 0.6296296296296297,
+          "std": null
+        },
+        "macro_f1": {
+          "values": [
+            0.35726853537192094
+          ],
+          "mean": 0.35726853537192094,
+          "std": null
+        },
+        "clarify_recall": {
+          "values": [
+            0.0
+          ],
+          "mean": 0.0,
+          "std": null
+        },
+        "json_validity": {
+          "values": [
+            0.8552631578947368
+          ],
+          "mean": 0.8552631578947368,
+          "std": null
+        },
+        "false_tool_call_rate": {
+          "values": [
+            0.8888888888888888
+          ],
+          "mean": 0.8888888888888888,
+          "std": null
+        }
+      }
+    },
+    "base-q4": {
+      "label": "Base, llama.cpp Q4_K_M",
+      "runs": [
+        "q-base-q4-fu"
+      ],
+      "metrics": {
+        "tool_call_set_exact_match": {
+          "values": [
+            0.18421052631578946
+          ],
+          "mean": 0.18421052631578946,
+          "std": null
+        },
+        "action_accuracy": {
+          "values": [
+            0.37857142857142856
+          ],
+          "mean": 0.37857142857142856,
+          "std": null
+        },
+        "argument_exact_match": {
+          "values": [
+            0.5849056603773585
+          ],
+          "mean": 0.5849056603773585,
+          "std": null
+        },
+        "macro_f1": {
+          "values": [
+            0.2656953642384106
+          ],
+          "mean": 0.2656953642384106,
+          "std": null
+        },
+        "clarify_recall": {
+          "values": [
+            0.1111111111111111
+          ],
+          "mean": 0.1111111111111111,
+          "std": null
+        },
+        "json_validity": {
+          "values": [
+            0.8947368421052632
+          ],
+          "mean": 0.8947368421052632,
+          "std": null
+        },
+        "false_tool_call_rate": {
+          "values": [
+            0.8888888888888888
+          ],
+          "mean": 0.8888888888888888,
+          "std": null
+        }
+      }
+    },
+    "ft-f16": {
+      "label": "Fine-tuned s17, llama.cpp F16",
+      "runs": [
+        "q-ft-f16-fu"
+      ],
+      "metrics": {
+        "tool_call_set_exact_match": {
+          "values": [
+            0.7894736842105263
+          ],
+          "mean": 0.7894736842105263,
+          "std": null
+        },
+        "action_accuracy": {
+          "values": [
+            0.8636363636363636
+          ],
+          "mean": 0.8636363636363636,
+          "std": null
+        },
+        "argument_exact_match": {
+          "values": [
+            0.9473684210526315
+          ],
+          "mean": 0.9473684210526315,
+          "std": null
+        },
+        "macro_f1": {
+          "values": [
+            0.8604691876750701
+          ],
+          "mean": 0.8604691876750701,
+          "std": null
+        },
+        "clarify_recall": {
+          "values": [
+            0.5555555555555556
+          ],
+          "mean": 0.5555555555555556,
+          "std": null
+        },
+        "json_validity": {
+          "values": [
+            1.0
+          ],
+          "mean": 1.0,
+          "std": null
+        },
+        "false_tool_call_rate": {
+          "values": [
+            0.4444444444444444
+          ],
+          "mean": 0.4444444444444444,
+          "std": null
+        }
+      }
+    },
+    "ft-q4": {
+      "label": "Fine-tuned s17, llama.cpp Q4_K_M",
+      "runs": [
+        "q-ft-q4-fu"
+      ],
+      "metrics": {
+        "tool_call_set_exact_match": {
+          "values": [
+            0.8289473684210527
+          ],
+          "mean": 0.8289473684210527,
+          "std": null
+        },
+        "action_accuracy": {
+          "values": [
+            0.8863636363636364
+          ],
+          "mean": 0.8863636363636364,
+          "std": null
+        },
+        "argument_exact_match": {
+          "values": [
+            0.9615384615384616
+          ],
+          "mean": 0.9615384615384616,
+          "std": null
+        },
+        "macro_f1": {
+          "values": [
+            0.8821318000884565
+          ],
+          "mean": 0.8821318000884565,
+          "std": null
+        },
+        "clarify_recall": {
+          "values": [
+            0.5555555555555556
+          ],
+          "mean": 0.5555555555555556,
+          "std": null
+        },
+        "json_validity": {
+          "values": [
+            1.0
+          ],
+          "mean": 1.0,
+          "std": null
+        },
+        "false_tool_call_rate": {
+          "values": [
+            0.4444444444444444
+          ],
+          "mean": 0.4444444444444444,
+          "std": null
+        }
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "tool_call_set_exact_match",
+      "mean_diff": -0.041460526315789475,
+      "low": -0.11842105263157895,
+      "high": 0.0394736842105263
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "action_accuracy",
+      "mean_diff": -0.03562048249370963,
+      "low": -0.09246986404655877,
+      "high": 0.019189819149114783
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "argument_exact_match",
+      "mean_diff": -0.0458991121336137,
+      "low": -0.15393587973329356,
+      "high": 0.056665951972555674
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "macro_f1",
+      "mean_diff": -0.08522790696769948,
+      "low": -0.21954614185870885,
+      "high": 0.034880430388247036
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "clarify_recall",
+      "mean_diff": 0.1128180142069031,
+      "low": 0.0,
+      "high": 0.36420454545454495
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "json_validity",
+      "mean_diff": 0.04003947368421053,
+      "low": -0.03947368421052633,
+      "high": 0.11842105263157898
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "false_tool_call_rate",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "tool_call_set_exact_match",
+      "mean_diff": 0.03982894736842105,
+      "low": 0.0,
+      "high": 0.0792763157894734
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "action_accuracy",
+      "mean_diff": 0.023115156492732578,
+      "low": 0.0,
+      "high": 0.05747126436781602
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "argument_exact_match",
+      "mean_diff": 0.014018901915035208,
+      "low": 0.0,
+      "high": 0.04219292237442918
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "macro_f1",
+      "mean_diff": 0.022649711752929288,
+      "low": 0.0,
+      "high": 0.0649718928265028
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "clarify_recall",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "json_validity",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "false_tool_call_rate",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "tool_call_set_exact_match",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "action_accuracy",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "argument_exact_match",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "macro_f1",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "clarify_recall",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "json_validity",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "false_tool_call_rate",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "tool_call_set_exact_match",
+      "mean_diff": 0.6470131578947369,
+      "low": 0.5391447368421053,
+      "high": 0.75
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "action_accuracy",
+      "mean_diff": 0.5094612633364192,
+      "low": 0.412825522182976,
+      "high": 0.6025934666103884
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "argument_exact_match",
+      "mean_diff": 0.37726057577406796,
+      "low": 0.25179520771626035,
+      "high": 0.5152911368236148
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "macro_f1",
+      "mean_diff": 0.5301980942825908,
+      "low": 0.296444240956634,
+      "high": 0.6946489555920183
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "clarify_recall",
+      "mean_diff": 0.4437173438807426,
+      "low": 0.09999999999999998,
+      "high": 0.8
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "json_validity",
+      "mean_diff": 0.10703947368421052,
+      "low": 0.03947368421052633,
+      "high": 0.1842105263157895
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "false_tool_call_rate",
+      "mean_diff": -0.44467525676676,
+      "low": -0.8189393939393939,
+      "high": -0.125
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{"id":"te-0301","output":"{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"瑞昱\",\"field\":\"price\"},{\"action\":\"clarify\",\"missing\":[\"time_range\"]}]}"}
+{"id":"te-0302","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"健鼎\",\"field\":\"volume\"}\n]}"}
+{"id":"te-0303","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"台光電\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"time_range\"]}\n]}"}
+{"id":"te-0304","output":"{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"護國神山\",\"field\":\"price\"},{\"action\":\"out_of_scope\"}]}"}
+{"id":"te-0305","output":"{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"桂盟\",\"field\":\"change\"}]}"}
+{"id":"te-0306","output":"{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"2603\",\"field\":\"volume\"}]}"}
+{"id":"te-0307","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"小七\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"market_data\",\"company\":\"小七\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"小七\",\"field\":\"change"}
+{"id":"te-0308","output":"{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"喬山\",\"field\":\"price\"}]}"}
+{"id":"te-0309","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"旺矽\",\"field\":\"price\"},\n  {\"action\":\"market_data\",\"company\":\"旺矽\",\"field\":\"volume\"}\n]}"}
+{"id":"te-0310","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"聚陽\",\"field\":\"price\"},\n  {\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"聚陽\"}\n]}"}
+{"id":"te-0311","output":"{\"tool_calls\":[\n  {\"action\":\"retrieve\",\"doc_type\":\"news\",\"company\":\"奇鋐\"}\n]}"}
+{"id":"te-0312","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"穩懋\",\"field\":\"price\"}\n]}"}
+{"id":"te-0313","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"晶華\",\"field\":\"volume\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"market_data\",\"company\":\"晶華\",\"field\":\"change\"}\n]}"}
+{"id":"te-0314","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"华航\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"market_data\",\"company\":\"華航\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"華航\",\"field\":\"change"}
+{"id":"te-0315","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"元太\",\"field\":\"price\"},\n  {\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"元太\"}\n]}"}
+{"id":"te-0316","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"研華\",\"field\":\"change\"}\n]}"}
+{"id":"te-0317","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"亚德客-KY\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"time_range\"]}\n]}"}
+{"id":"te-0318","output":"{\"tool_calls\":[\n  {\"action\":\"retrieve\",\"doc_type\":\"news\",\"company\":\"揚秦\"},\n  {\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"揚秦\"}\n]}"}
+{"id":"te-0319","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"美利達\",\"field\":\"price\"}]}"}
+{"id":"te-0320","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"宝成\",\"field\":\"volume\"}\n]}"}
+{"id":"te-0321","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"和泰車\",\"field\":\"price\"}]}"}
+{"id":"te-0322","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"儒鴻\",\"field\":\"price\"},\n  {\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"儒鴻\"}\n]}"}
+{"id":"te-0323","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"豆府\",\"field\":\"price\"},\n  {\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"豆府\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"market_data\",\"company\":\"豆府\",\"field\":\""}
+{"id":"te-0324","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"遠傳\",\"field\":\"change\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"market_data\",\"company\":\"遠傳\",\"field\":\"change\"}\n]}"}
+{"id":"te-0325","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"鈊象\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]}\n]}"}
+{"id":"te-0326","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"卜蜂\",\"field\":\"volume\"}\n]}"}
+{"id":"te-0327","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"MTK\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"out_of_scope\"}\n]}"}
+{"id":"te-0328","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"海公公\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"海公公\",\"field\":\"change\"}\n]}"}
+{"id":"te-0329","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"东哥遊艇\",\"field\":\"price\"}\n]}"}
+{"id":"te-0330","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"茂原\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"茂原\",\"field\":\"change\"}\n]}"}
+{"id":"te-0331","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"泰博\",\"field\":\"price\"},\n  {\"action\":\"retrieve\",\"doc_type\":\"news\",\"company\":\"泰博\"}\n]}"}
+{"id":"te-0332","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"緯穎\",\"field\":\"price\"},\n  {\"action\":\"market_data\",\"company\":\"緯穎\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"緯穎\",\"field\":\"change\"}\n]}"}
+{"id":"te-0333","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"南電\",\"field\":\"price\"},\n  {\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"南電\"}\n]}"}
+{"id":"te-0334","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"虎航\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"market_data\",\"company\":\"虎航\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"虎航\",\"field\":\"change"}
+{"id":"te-0335","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"祥碩\",\"field\":\"price\"},\n  {\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"祥碩\"}\n]}"}
+{"id":"te-0336","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"遠東新\",\"field\":\"change\"},\n  {\"action\":\"out_of_scope\"}]}"}
+{"id":"te-0337","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"雙鴻\",\"field\":\"price\"},\n  {\"action\":\"market_data\",\"company\":\"雙鴻\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"雙鴻\",\"field\":\"change\"}\n]}"}
+{"id":"te-0338","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"裕隆\",\"field\":\"change\"}\n]}"}
+{"id":"te-0339","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"国泰金控\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"time_range\"]}\n]}"}
+{"id":"te-0340","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"中興電\",\"field\":\"change\"}\n]}"}
+{"id":"te-0341","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"嘉澤\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"time_range\"]}\n]}"}
+{"id":"te-0342","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"永豐金\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"time_range\"]}\n]}"}
+{"id":"te-0343","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"台泥\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"time_range\"]}\n]}"}
+{"id":"te-0344","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"仁寶\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"time_range\"]}\n]}"}
+{"id":"te-0345","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"華通\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"華通\",\"field\":\"change\"}\n]}"}
+{"id":"te-0346","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"宏碁\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"宏碁\",\"field\":\"change\"}\n]}"}
+{"id":"te-0347","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"瓦城\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"time_range\"]}\n]}"}
+{"id":"te-0348","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"大立光\",\"field\":\"volume\"}\n]}"}
+{"id":"te-0349","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"汉翔\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"time_range\"]}\n]}"}
+{"id":"te-0350","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"创维\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"market_data\",\"company\":\"创维\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"创维\",\"field\":\"change"}
+{"id":"te-0351","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"王品\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"market_data\",\"company\":\"王品\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"王品\",\"field\":\"change"}
+{"id":"te-0352","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"南科\",\"field\":\"change\"}]}"}
+{"id":"te-0353","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"英業達\",\"field\":\"change\"}]}"}
+{"id":"te-0354","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"京元電子\",\"field\":\"price\"},\n  {\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"京元電子\"},\n  {\"action\":\"market_data\",\"company\":\"京元電子\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\""}
+{"id":"te-0355","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"群聯\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"威剛\",\"field\":\"volume\"}\n]}"}
+{"id":"te-0356","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"長榮航\",\"field\":\"price\"},\n  {\"action\":\"market_data\",\"company\":\"萬海\",\"field\":\"price\"}\n]}"}
+{"id":"te-0357","output":"{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"台達電子\",\"field\":\"price\"},{\"action\":\"market_data\",\"company\":\"玉山金\",\"field\":\"price\"}]}"}
+{"id":"te-0358","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"光寶科\",\"field\":\"price\"},\n  {\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"光寶科\"},\n  {\"action\":\"market_data\",\"company\":\"光寶科\",\"field\":\"change\"}\n]}"}
+{"id":"te-0359","output":"{\"tool_calls\":[\n  {\"action\":\"retrieve\",\"doc_type\":\"news\",\"company\":\"TSMC\"},\n  {\"action\":\"market_data\",\"company\":\"TSMC\",\"field\":\"change\"}\n]}"}
+{"id":"te-0360","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"臻鼎-KY\",\"field\":\"volume\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"out_of_scope\"}\n]}"}
+{"id":"te-0361","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"阳明\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"out_of_scope\"}\n]}"}
+{"id":"te-0362","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"它\",\"field\":\"price\"}]}"}
+{"id":"te-0363","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"第一金\",\"field\":\"price\"},\n  {\"action\":\"market_data\",\"company\":\"第一金\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"第一金\",\"field\":\"change\"}\n]}"}
+{"id":"te-0364","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"陽明\",\"field\":\"price\"}\n]}"}
+{"id":"te-0365","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"電子公司\",\"field\":\"price\"},\n  {\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"電子公司\"}\n]}"}
+{"id":"te-0366","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"大同\",\"field\":\"price\"},\n  {\"action\":\"market_data\",\"company\":\"大同\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"大同\",\"field\":\"change\"}\n]}"}
+{"id":"te-0367","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"某公司\",\"field\":\"price\"},\n  {\"action\":\"market_data\",\"company\":\"某公司\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"某公司\",\"field\":\"change\"}\n]}"}
+{"id":"te-0368","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"力山\",\"field\":\"change\"}\n]}"}
+{"id":"te-0369","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"它\",\"field\":\"change\"}]}"}
+{"id":"te-0370","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"那間公司\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"market_data\",\"company\":\"那間公司\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"那間公司\",\""}
+{"id":"te-0371","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"創意\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"market_data\",\"company\":\"創意\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"創意\",\"field\":\"change"}
+{"id":"te-0372","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"旺宏\",\"field\":\"change\"}\n]}"}
+{"id":"te-0373","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"凯基金\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"company\"]},\n  {\"action\":\"clarify\",\"missing\":[\"time_range\"]}\n]}"}
+{"id":"te-0374","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"聯電\",\"field\":\"price\"},\n  {\"action\":\"clarify\",\"missing\":[\"time_range\",\"metric\"]},\n  {\"action\":\"market_data\",\"company\":\"聯電\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"聯電"}
+{"id":"te-0375","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"宏全\",\"field\":\"volume\"}\n]}"}
+{"id":"te-0376","output":"{\"tool_calls\":[\n  {\"action\":\"market_data\",\"company\":\"台塑化\",\"field\":\"price\"},\n  {\"action\":\"market_data\",\"company\":\"台塑化\",\"field\":\"volume\"},\n  {\"action\":\"market_data\",\"company\":\"台塑化\",\"field\":\"change\"}\n]}"}

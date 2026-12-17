@@ -64,5 +64,13 @@
   - 設定：`configs/lora-0.5b-followup.yaml`（資料加上 followup；batch 2、grad_accum 4、eval batch 4，有效 batch 仍是 8）、`configs/experiments/followup.yaml`、`configs/experiments/followup-regression.yaml`。
   - 判準（看結果前寫定）：主要指標 `tool_call_set_exact_match`。test_followup 上「新 − 舊」的 95% CI 不含 0 且為正，算有改善；原 test 上 CI 整個低於 0，算退步。不論結果都照實寫，看到結果後不改資料、設定或題目，不訓練第二輪。
   - 驗收：`uv run pytest` 全部通過；凍結前檢查對 test 與 test_followup 都是 `RESULT PASS`；`results/followup/report.md` 與 `results/followup-regression/report.md` 產生；整張卡的顯示記憶體紀錄附在回報裡。
+- [x] T014 E6a：把微調前後的模型轉成 GGUF（F16 與 Q4_K_M），用 llama.cpp 在 CPU 上重跑考題，量分數與速度。
+  - 用處：知道模型在沒有顯示卡的機器上跑得多快、量化掉多少分，決定部署用哪個格式。
+  - 工具：llama.cpp 官方 release v1.2.0（build b13368，commit 7b923e60）的 Windows CPU 版執行檔，與同一個 commit 的 `convert_hf_to_gguf.py`、`gguf-py`，放在 `tools/`；GGUF 放在 `models/`，兩者都不進 git。轉檔時以 `uv run --with sentencepiece==0.2.3` 臨時帶入套件，不改 `pyproject.toml`。
+  - 程式：`scripts/to_gguf.py`（base 與 base＋`results/train-fu-s17/adapter`，CPU float32 合併後轉 F16，再量化成 Q4_K_M，輸出 SHA-256）、`src/infer_llama.py`（`predict`、`speed`、`check-template`；llama-server 只綁 127.0.0.1、離線、低優先權；每次請求帶 temperature 0、top_k 1、repeat_penalty 1.0、最多 64 token）、`tests/test_infer_llama.py`。
+  - 設定：`configs/experiments/e6a.yaml`（test）、`configs/experiments/e6a-followup.yaml`（test_followup）。
+  - 判準（看結果前寫定）：主要指標 `tool_call_set_exact_match`。ft-q4 − ft-f16 的 95% CI 整個低於 0，寫「量化造成可測量的退步」；含 0，寫「看不出差異」，都附點估計與 CI。看到結果後不改模型、參數、schema 或題目。
+  - 限制：只量化一個訓練 seed（17）；送給 llama.cpp 的 schema 拿掉 company 的 pattern（llama.cpp 不支援字元集合裡的 `\s`），`uniqueItems` 也不強制；速度是筆電 CPU 的數字。
+  - 驗收：`uv run pytest` 全部通過；4 個 GGUF 的 chat template 檢查通過；`results/e6a/report.md`、`results/e6a-followup/report.md`、`results/q-speed/speed.md` 產生；結果檔不含絕對路徑與使用者名稱。
 
 ## 之後再說
