@@ -1,8 +1,8 @@
 """The dashboard's data contract: one Pydantic model per exported JSON file.
 
-The exporter builds these models and writes them; the frontend's TypeScript types are generated from
-the JSON Schema of `Documents`. A number the exporter could not fill is an `Absent` with the reason,
-never zero.
+The exporter builds these models and writes them; the frontend checks each file against its own Zod
+schema, and its tests check the exported files against those schemas. A number the exporter could not
+fill is an `Absent` with the reason, never zero.
 """
 
 from typing import Literal
@@ -539,8 +539,6 @@ class Findings(Strict):
 # --- traces/{trace_id}.json ------------------------------------------------------------------------
 
 
-
-
 class TraceEvent(Strict):
     seq: int
     type: EventType
@@ -571,20 +569,3 @@ class Recording(Strict):
 class Trace(Strict):
     recording: Recording
     events: list[TraceEvent]
-
-
-# --- all documents, for the JSON Schema --------------------------------------------------------------
-
-
-class Documents(Strict):
-    manifest: Manifest
-    findings: Findings
-    experiments: Experiments
-    format_errors: FormatErrorsFile
-    confusion: Confusion
-    training: Training
-    resources: Resources
-    case_index: CaseIndex
-    case_detail: CaseDetail
-    runs: Runs
-    trace: Trace

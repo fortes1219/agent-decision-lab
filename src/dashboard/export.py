@@ -2,13 +2,12 @@
 
     uv run --no-sync python -m src.dashboard.export
     uv run --no-sync python -m src.dashboard.export --check
-    uv run --no-sync python -m src.dashboard.export schema
 
 Writes dashboard/public/data/: every file in BUILDERS, one cases/<split>/<item_id>.json per item,
-one traces/<trace_id>.json per recorded agent run, and manifest.json last. The same inputs give the same bytes: keys keep a fixed order, nothing records
-the time or an absolute path. Any missing or inconsistent source stops the export before anything is
-written. --check builds into memory and compares with what is on disk. `schema` writes the JSON
-Schema the frontend's TypeScript types are generated from.
+one traces/<trace_id>.json per recorded agent run, and manifest.json last. The same inputs give the
+same bytes: keys keep a fixed order, nothing records the time or an absolute path. Any missing or
+inconsistent source stops the export before anything is written. --check builds into memory and
+compares with what is on disk.
 """
 
 import argparse
@@ -45,7 +44,6 @@ from src.dashboard.sources import (
 from src.dashboard.traces import trace_documents
 
 OUT = Path("dashboard/public/data")
-SCHEMA = Path("dashboard/contract.schema.json")
 
 BUILDERS: dict[str, Callable[[Context], BaseModel]] = {
     "experiments.json": experiments,
@@ -112,20 +110,12 @@ def on_disk(out: Path) -> dict[str, bytes]:
     return {path.relative_to(out).as_posix(): path.read_bytes() for path in sorted(out.rglob("*")) if path.is_file()}
 
 
-def schema_text() -> str:
-    return json.dumps(K.Documents.model_json_schema(), ensure_ascii=False, indent=2) + "\n"
-
-
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", nargs="?", choices=["export", "schema"], default="export")
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--out", type=Path, default=None, help="default: dashboard/public/data under --root")
     parser.add_argument("--check", action="store_true", help="compare with the files on disk instead of writing")
     args = parser.parse_args(argv)
-    if args.command == "schema":
-        (args.root / SCHEMA).write_text(schema_text(), encoding="utf-8", newline="\n")
-        return
     out = args.out or args.root / OUT
     try:
         files = build_all(Reader(args.root))

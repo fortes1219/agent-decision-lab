@@ -19,9 +19,9 @@
 
 ## Phase 2: 靜態儀表板
 
-- [ ] T005 前端骨架與資料邊界：先刪掉舊前端的全部檔案（`dashboard/` 的 `src/`、`tests/`、`scripts/`、設定檔與 `contract.schema.json`，`public/data/` 保留）。再建 `package.json`（`engines` 照 plan）、Vite、Vitest、TypeScript、ESLint（含 `complexity` 上限）、Prettier 設定；`src/service/`（每份 JSON 的 schema、合約、api、request、error）、`src/queries/`、`src/router/`、`src/App.vue` 的頂列與側欄；`scripts/check-hardcode.mjs`、建置時禁止載入 `tests/`。刪除匯出程式的 `schema` 子指令與 `.gitignore` 的 `dashboard/src/contract.ts`。
+- [ ] T005 前端骨架與資料邊界：先刪掉舊前端的全部檔案（`dashboard/` 的 `src/`、`tests/`、`scripts/`、設定檔與 `contract.schema.json`；`public/data/` 是舊匯出程式帶著未提交變更寫的，也從工作目錄移走，T009 再重新匯出）。再建 `package.json`（`engines` 照 plan）、Vite、Vitest、TypeScript、ESLint（含 `complexity` 上限）、Prettier 設定；`src/service/`（每份 JSON 的 schema、合約、api、request、error）、`src/queries/`、`src/router/`、`src/App.vue` 的頂列與側欄；`scripts/check-hardcode.mjs`、建置時禁止載入 `tests/`。刪除匯出程式的 `schema` 子指令與 `.gitignore` 的 `dashboard/src/contract.ts`。
   - 用處：每份匯出檔讀進來先驗證，合約錯誤不會畫成數字；Pydantic 與 Zod 漂移時測試會紅。
-  - 測試：正式匯出檔與兩批合成資料都通過 Zod；多一個欄位、少一個欄位、型別不對都是合約錯誤；網路錯誤與 5xx 重試、合約錯誤不重試。
+  - 測試：兩批合成資料都通過 Zod（正式匯出檔在 T009 commit 時加進來）；多一個欄位、少一個欄位、型別不對都是合約錯誤；網路錯誤與 5xx 重試、合約錯誤不重試。
   - 驗收：`npm audit` 結果記在回報；`npm run build` 結束碼 0；`uv run pytest tests/dashboard` 通過。
 - [ ] T006 研究摘要與對照實驗：`src/composables/useSelection.ts`、`src/components/SourceValue.vue`、`src/format/`；`views/overview`、`views/comparison`（2×2、差值圖、實驗對照）。
   - 用處：讀者 30 秒內看到主要比較與代價，點結論或差值會帶著條件往下找證據。
@@ -35,9 +35,9 @@
   - 用處：九個區塊都在，訓練、資源、設定可以追到來源 run，沒有邀請或服務離線時其他區塊照常可讀。
   - 測試：資料替換、缺值文字、對數軸遇到零或負值的提示、兩個 run 只顯示不同欄位、複製重現指令。
   - 驗收：`npm run build` 結束碼 0；把摘要分數改成固定值時 `npm run build` 失敗（scratch 腳本改一份複本驗證）。
-- [ ] T009 重新匯出 `dashboard/public/data/`：匯出程式與 results 的改動都 commit 之後，在乾淨的工作目錄執行 `uv run python -m src.dashboard.export`，這個資料夾單獨一次 commit。
+- [ ] T009 重新匯出 `dashboard/public/data/`：匯出程式與 results 的改動都 commit 之後，在乾淨的工作目錄執行 `uv run python -m src.dashboard.export`，`tests/service/schema.spec.ts` 的漂移測試加上這個資料夾，兩者一次 commit。
   - 用處：`manifest.json` 記的是已 commit 的匯出程式，`uncommitted_changes` 為 false，「設定與重現」區寫的版本可以追查。
-  - 驗收：`manifest.json` 的 `exporter_commit` 等於當下的 HEAD、`uncommitted_changes` 為 false；`--check` 結束碼 0。
+  - 驗收：`manifest.json` 的 `exporter_commit` 等於當下的 HEAD、`uncommitted_changes` 為 false；`--check` 結束碼 0；`npm run build` 結束碼 0。
 
 ## Phase 3: 執行紀錄
 

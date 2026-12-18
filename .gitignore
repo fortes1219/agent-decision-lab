@@ -36,10 +36,11 @@ results/smoke-*/
 models/
 tools/
 
-# 儀表板：安裝的套件、建置輸出、由 JSON Schema 產生的型別
+# 儀表板：安裝的套件、建置輸出、Nuxt UI 產生的型別宣告
 dashboard/node_modules/
 dashboard/dist/
-dashboard/src/contract.ts
+dashboard/auto-imports.d.ts
+dashboard/components.d.ts
 
 # 其他暫存或生成的檔案
 docs/frontend-playbook.md

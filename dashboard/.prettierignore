@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/data/
+tests/fixtures/
+package-lock.json
+auto-imports.d.ts
+components.d.ts

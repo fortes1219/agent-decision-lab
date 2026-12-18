@@ -1,0 +1,49 @@
+import { fileURLToPath, URL } from 'node:url';
+import { defineConfig, type Plugin } from 'vite';
+import vue from '@vitejs/plugin-vue';
+import ui from '@nuxt/ui/vite';
+
+const TESTS = fileURLToPath(new URL('./tests/', import.meta.url)).replaceAll('\\', '/');
+
+/**
+ * Fails the production build when anything under tests/ is bundled, so test data can never ship
+ * as if it were results (spec 5.5).
+ */
+function refuseTestModules(): Plugin {
+  return {
+    name: 'refuse-test-modules',
+    apply: 'build',
+    load(id) {
+      if (id.replaceAll('\\', '/').startsWith(TESTS)) {
+        this.error(`the production build imports a test file: ${id}`);
+      }
+      return null;
+    }
+  };
+}
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    ui({
+      ui: {
+        colors: { primary: 'teal', neutral: 'zinc' }
+      },
+      // Every icon the page names is built into it. Nuxt UI still asks the Iconify API for an icon
+      // that is not, so the scan also reads .ts files, where icon names in lookup tables live.
+      icon: {
+        clientBundle: {
+          scan: {
+            globInclude: ['**/*.{vue,ts}']
+          }
+        }
+      }
+    }),
+    refuseTestModules()
+  ],
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url))
+    }
+  }
+});
