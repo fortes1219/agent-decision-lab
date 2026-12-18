@@ -296,7 +296,8 @@
       "metric": "tool_call_set_exact_match",
       "mean_diff": -0.041460526315789475,
       "low": -0.11842105263157895,
-      "high": 0.0394736842105263
+      "high": 0.0394736842105263,
+      "valid_resamples": 1000
     },
     {
       "baseline": "base-f16",
@@ -304,7 +305,8 @@
       "metric": "action_accuracy",
       "mean_diff": -0.03562048249370963,
       "low": -0.09246986404655877,
-      "high": 0.019189819149114783
+      "high": 0.019189819149114783,
+      "valid_resamples": 1000
     },
     {
       "baseline": "base-f16",
@@ -312,7 +314,8 @@
       "metric": "argument_exact_match",
       "mean_diff": -0.0458991121336137,
       "low": -0.15393587973329356,
-      "high": 0.056665951972555674
+      "high": 0.056665951972555674,
+      "valid_resamples": 1000
     },
     {
       "baseline": "base-f16",
@@ -320,7 +323,8 @@
       "metric": "macro_f1",
       "mean_diff": -0.08522790696769948,
       "low": -0.21954614185870885,
-      "high": 0.034880430388247036
+      "high": 0.034880430388247036,
+      "valid_resamples": 1000
     },
     {
       "baseline": "base-f16",
@@ -328,7 +332,8 @@
       "metric": "clarify_recall",
       "mean_diff": 0.1128180142069031,
       "low": 0.0,
-      "high": 0.36420454545454495
+      "high": 0.36420454545454495,
+      "valid_resamples": 999
     },
     {
       "baseline": "base-f16",
@@ -336,7 +341,8 @@
       "metric": "json_validity",
       "mean_diff": 0.04003947368421053,
       "low": -0.03947368421052633,
-      "high": 0.11842105263157898
+      "high": 0.11842105263157898,
+      "valid_resamples": 1000
     },
     {
       "baseline": "base-f16",
@@ -344,7 +350,8 @@
       "metric": "false_tool_call_rate",
       "mean_diff": 0.0,
       "low": 0.0,
-      "high": 0.0
+      "high": 0.0,
+      "valid_resamples": 999
     },
     {
       "baseline": "ft-f16",
@@ -352,7 +359,8 @@
       "metric": "tool_call_set_exact_match",
       "mean_diff": 0.03982894736842105,
       "low": 0.0,
-      "high": 0.0792763157894734
+      "high": 0.0792763157894734,
+      "valid_resamples": 1000
     },
     {
       "baseline": "ft-f16",
@@ -360,7 +368,8 @@
       "metric": "action_accuracy",
       "mean_diff": 0.023115156492732578,
       "low": 0.0,
-      "high": 0.05747126436781602
+      "high": 0.05747126436781602,
+      "valid_resamples": 1000
     },
     {
       "baseline": "ft-f16",
@@ -368,7 +377,8 @@
       "metric": "argument_exact_match",
       "mean_diff": 0.014018901915035208,
       "low": 0.0,
-      "high": 0.04219292237442918
+      "high": 0.04219292237442918,
+      "valid_resamples": 1000
     },
     {
       "baseline": "ft-f16",
@@ -376,7 +386,8 @@
       "metric": "macro_f1",
       "mean_diff": 0.022649711752929288,
       "low": 0.0,
-      "high": 0.0649718928265028
+      "high": 0.0649718928265028,
+      "valid_resamples": 1000
     },
     {
       "baseline": "ft-f16",
@@ -384,7 +395,8 @@
       "metric": "clarify_recall",
       "mean_diff": 0.0,
       "low": 0.0,
-      "high": 0.0
+      "high": 0.0,
+      "valid_resamples": 999
     },
     {
       "baseline": "ft-f16",
@@ -392,7 +404,8 @@
       "metric": "json_validity",
       "mean_diff": 0.0,
       "low": 0.0,
-      "high": 0.0
+      "high": 0.0,
+      "valid_resamples": 1000
     },
     {
       "baseline": "ft-f16",
@@ -400,7 +413,8 @@
       "metric": "false_tool_call_rate",
       "mean_diff": 0.0,
       "low": 0.0,
-      "high": 0.0
+      "high": 0.0,
+      "valid_resamples": 999
     },
     {
       "baseline": "hf-ft",
@@ -408,7 +422,8 @@
       "metric": "tool_call_set_exact_match",
       "mean_diff": 0.0,
       "low": 0.0,
-      "high": 0.0
+      "high": 0.0,
+      "valid_resamples": 1000
     },
     {
       "baseline": "hf-ft",
@@ -416,7 +431,8 @@
       "metric": "action_accuracy",
       "mean_diff": 0.0,
       "low": 0.0,
-      "high": 0.0
+      "high": 0.0,
+      "valid_resamples": 1000
     },
     {
       "baseline": "hf-ft",
@@ -424,7 +440,8 @@
       "metric": "argument_exact_match",
       "mean_diff": 0.0,
       "low": 0.0,
-      "high": 0.0
+      "high": 0.0,
+      "valid_resamples": 1000
     },
     {
       "baseline": "hf-ft",
@@ -432,7 +449,8 @@
       "metric": "macro_f1",
       "mean_diff": 0.0,
       "low": 0.0,
-      "high": 0.0
+      "high": 0.0,
+      "valid_resamples": 1000
     },
     {
       "baseline": "hf-ft",
@@ -440,7 +458,8 @@
       "metric": "clarify_recall",
       "mean_diff": 0.0,
       "low": 0.0,
-      "high": 0.0
+      "high": 0.0,
+      "valid_resamples": 999
     },
     {
       "baseline": "hf-ft",
@@ -448,7 +467,8 @@
       "metric": "json_validity",
       "mean_diff": 0.0,
       "low": 0.0,
-      "high": 0.0
+      "high": 0.0,
+      "valid_resamples": 1000
     },
     {
       "baseline": "hf-ft",
@@ -456,7 +476,8 @@
       "metric": "false_tool_call_rate",
       "mean_diff": 0.0,
       "low": 0.0,
-      "high": 0.0
+      "high": 0.0,
+      "valid_resamples": 999
     },
     {
       "baseline": "base-q4",
@@ -464,7 +485,8 @@
       "metric": "tool_call_set_exact_match",
       "mean_diff": 0.6470131578947369,
       "low": 0.5391447368421053,
-      "high": 0.75
+      "high": 0.75,
+      "valid_resamples": 1000
     },
     {
       "baseline": "base-q4",
@@ -472,7 +494,8 @@
       "metric": "action_accuracy",
       "mean_diff": 0.5094612633364192,
       "low": 0.412825522182976,
-      "high": 0.6025934666103884
+      "high": 0.6025934666103884,
+      "valid_resamples": 1000
     },
     {
       "baseline": "base-q4",
@@ -480,7 +503,8 @@
       "metric": "argument_exact_match",
       "mean_diff": 0.37726057577406796,
       "low": 0.25179520771626035,
-      "high": 0.5152911368236148
+      "high": 0.5152911368236148,
+      "valid_resamples": 1000
     },
     {
       "baseline": "base-q4",
@@ -488,7 +512,8 @@
       "metric": "macro_f1",
       "mean_diff": 0.5301980942825908,
       "low": 0.296444240956634,
-      "high": 0.6946489555920183
+      "high": 0.6946489555920183,
+      "valid_resamples": 1000
     },
     {
       "baseline": "base-q4",
@@ -496,7 +521,8 @@
       "metric": "clarify_recall",
       "mean_diff": 0.4437173438807426,
       "low": 0.09999999999999998,
-      "high": 0.8
+      "high": 0.8,
+      "valid_resamples": 999
     },
     {
       "baseline": "base-q4",
@@ -504,7 +530,8 @@
       "metric": "json_validity",
       "mean_diff": 0.10703947368421052,
       "low": 0.03947368421052633,
-      "high": 0.1842105263157895
+      "high": 0.1842105263157895,
+      "valid_resamples": 1000
     },
     {
       "baseline": "base-q4",
@@ -512,7 +539,8 @@
       "metric": "false_tool_call_rate",
       "mean_diff": -0.44467525676676,
       "low": -0.8189393939393939,
-      "high": -0.125
+      "high": -0.125,
+      "valid_resamples": 999
     }
   ]
 }

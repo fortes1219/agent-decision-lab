@@ -35,3 +35,11 @@ results/smoke-*/
 # CPU 量化：GGUF 模型檔與 llama.cpp 執行檔、原始碼
 models/
 tools/
+
+# 儀表板：安裝的套件、建置輸出、由 JSON Schema 產生的型別
+dashboard/node_modules/
+dashboard/dist/
+dashboard/src/contract.ts
+
+# 其他暫存或生成的檔案
+docs/frontend-playbook.md

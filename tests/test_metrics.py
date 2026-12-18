@@ -3,7 +3,17 @@ import math
 
 import pytest
 
-from src.metrics import METRICS, Sample, bootstrap, compute, interval, per_class
+from src.metrics import (
+    METRICS,
+    Sample,
+    bootstrap,
+    compute,
+    interval,
+    key,
+    pair,
+    pairing,
+    per_class,
+)
 
 
 def mkt(company, field="price"):
@@ -101,7 +111,7 @@ def test_compute_returns_every_registered_metric():
 
 def test_bootstrap_of_identical_runs_is_zero():
     result = bootstrap([SIX], [SIX], METRICS["tool_call_set_exact_match"], resamples=200, seed=7)
-    assert result == {"mean_diff": 0.0, "low": 0.0, "high": 0.0}
+    assert result == {"mean_diff": 0.0, "low": 0.0, "high": 0.0, "valid_resamples": 200}
 
 
 def test_bootstrap_is_reproducible_and_signed():
@@ -109,19 +119,27 @@ def test_bootstrap_is_reproducible_and_signed():
     wrong = [sample([mkt("台積電")], "x")] * 10 + [sample([OUT], text(mkt("台積電")))] * 10
     first = bootstrap([wrong], [right], METRICS["tool_call_set_exact_match"], resamples=200, seed=7)
     assert first == bootstrap([wrong], [right], METRICS["tool_call_set_exact_match"], resamples=200, seed=7)
-    assert first == {"mean_diff": 1.0, "low": 1.0, "high": 1.0}
+    assert first == {"mean_diff": 1.0, "low": 1.0, "high": 1.0, "valid_resamples": 200}
     mixed = right[:10] + wrong[10:]
     halves = bootstrap([wrong], [mixed], METRICS["tool_call_set_exact_match"], resamples=500, seed=7)
     assert 0.0 < halves["low"] < halves["mean_diff"] < halves["high"] < 1.0
     seeds = bootstrap([wrong], [right, wrong], METRICS["tool_call_set_exact_match"], resamples=50, seed=7)
-    assert seeds == {"mean_diff": 0.5, "low": 0.5, "high": 0.5}
+    assert seeds == {"mean_diff": 0.5, "low": 0.5, "high": 0.5, "valid_resamples": 50}
 
 
 def test_bootstrap_without_any_defined_resample_is_nan():
     fenced = [sample([mkt("台積電")], "```json\n" + text(mkt("台積電")) + "\n```")] * 5
     result = bootstrap([fenced], [fenced], METRICS["argument_exact_match"], resamples=20, seed=7)
+    assert result.pop("valid_resamples") == 0
     assert set(result) == {"mean_diff", "low", "high"}
     assert all(math.isnan(value) for value in result.values())
+
+
+def test_bootstrap_counts_only_resamples_with_a_denominator():
+    # clarify_recall has no denominator in a resample that draws only the out_of_scope item.
+    items = [sample([OUT], text(OUT)), sample([ask("company")], text(ask("company")))]
+    result = bootstrap([items], [items], METRICS["clarify_recall"], resamples=400, seed=7)
+    assert 0 < result["valid_resamples"] < 400
 
 
 def test_interval_brackets_the_metric():
@@ -132,6 +150,19 @@ def test_interval_brackets_the_metric():
     assert 0.0 < mixed["low"] < 0.5 < mixed["high"] < 1.0
     fenced = interval(wrong, METRICS["argument_exact_match"], resamples=20, seed=7)
     assert math.isnan(fenced["low"]) and math.isnan(fenced["high"])
+
+
+def test_pairing_names_the_rule_behind_each_pair_and_keeps_the_leftovers():
+    gold = B.gold + (key(ask("company")),)
+    predicted = (key(report("台積電")), key(mkt("鴻海")), key(OUT), key(ask("metric")))
+    result = pairing(gold, predicted)
+    # clarify has no company on either side, so it pairs under the first rule.
+    assert result.rules == ["action_and_company", "action_and_company", "action"]
+    assert result.pairs == pair(gold, predicted)
+    assert result.missed == [] and result.extra == [key(OUT)]
+    leftover = pairing((key(mkt("台積電")), key(OUT)), (key(report("鴻海")),))
+    assert leftover.rules == ["position"] and leftover.missed == [key(OUT)]
+    assert pairing(gold, ()).missed == list(gold)
 
 
 def test_bootstrap_needs_aligned_runs():

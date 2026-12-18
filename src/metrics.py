@@ -93,18 +93,43 @@ PAIRING_RULES: tuple[Callable[[Key, Key], bool], ...] = (
 )
 
 
-def pair(gold: Sequence[Key], prediction: Sequence[Key]) -> list[tuple[Key, Key]]:
+PAIRING_RULE_NAMES = ("action_and_company", "action", "company", "position")
+
+
+@dataclass(frozen=True)
+class Pairing:
+    """Pairs in the order they were made, the name of the rule behind each, and what is left over."""
+
+    pairs: list[tuple[Key, Key]]
+    rules: list[str]
+    missed: list[Key]
+    extra: list[Key]
+
+
+def pairing(gold: Sequence[Key], prediction: Sequence[Key]) -> Pairing:
     gold_left, predicted_left = list(gold), list(prediction)
-    pairs = []
-    for rule in PAIRING_RULES:
+    pairs, rules = [], []
+    for name, rule in zip(PAIRING_RULE_NAMES, PAIRING_RULES):
         for g in list(gold_left):
             match = next((p for p in predicted_left if rule(g, p)), None)
             if match is None:
                 continue
             pairs.append((g, match))
+            rules.append(name)
             gold_left.remove(g)
             predicted_left.remove(match)
-    return pairs + list(zip(gold_left, predicted_left))
+    by_position = list(zip(gold_left, predicted_left))
+    left = len(by_position)
+    return Pairing(
+        pairs=pairs + by_position,
+        rules=rules + ["position"] * left,
+        missed=gold_left[left:],
+        extra=predicted_left[left:],
+    )
+
+
+def pair(gold: Sequence[Key], prediction: Sequence[Key]) -> list[tuple[Key, Key]]:
+    return pairing(gold, prediction).pairs
 
 
 def actions(calls: Sequence[Key]) -> Counter:
@@ -219,7 +244,7 @@ def bootstrap(
     Each side is one or more runs (for example one per training seed) over the same items in the
     same order. Every resample draws one set of item indices and applies it to every run; a side's
     value is the mean of the metric over its runs. Resamples where the metric has no denominator
-    are skipped; if none is left, all three values are NaN.
+    are skipped and valid_resamples counts the rest; if none is left, the three values are NaN.
     """
     count = len(baseline_runs[0])
     if any(len(run) != count for run in [*baseline_runs, *candidate_runs]):
@@ -230,4 +255,5 @@ def bootstrap(
         for picks in resampled_indices(count, resamples, seed)
     ]
     mean_diff, low, high = spread(diffs)
-    return {"mean_diff": mean_diff, "low": low, "high": high}
+    valid = sum(not math.isnan(diff) for diff in diffs)
+    return {"mean_diff": mean_diff, "low": low, "high": high, "valid_resamples": valid}

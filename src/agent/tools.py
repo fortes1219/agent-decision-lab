@@ -1,6 +1,7 @@
 """Tools that return made-up data. Every item they return is labeled as demo data."""
 
 import threading
+import time
 import zlib
 from collections import Counter
 
@@ -44,11 +45,14 @@ class FakeTools:
     """Fake market data and document search.
 
     failures maps a tool name to the exceptions its next calls raise, one per call, in order;
-    once the list is used up the tool succeeds. calls counts every call, failed ones included.
+    once the list is used up the tool succeeds. delays maps a tool name to seconds every call of it
+    waits first: a simulated latency that makes parallel calls visible, not a measured one. calls
+    counts every call, failed ones included.
     """
 
-    def __init__(self, failures: dict[str, list[Exception]] | None = None):
+    def __init__(self, failures: dict[str, list[Exception]] | None = None, delays: dict[str, float] | None = None):
         self.failures = {name: list(errors) for name, errors in (failures or {}).items()}
+        self.delays = dict(delays or {})
         self.calls: Counter[str] = Counter()
         self.lock = threading.Lock()
 
@@ -57,6 +61,7 @@ class FakeTools:
             self.calls[name] += 1
             pending = self.failures.get(name, [])
             error = pending.pop(0) if pending else None
+        time.sleep(self.delays.get(name, 0))
         if error is not None:
             raise error
 

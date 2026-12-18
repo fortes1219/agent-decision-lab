@@ -1,7 +1,8 @@
 """Deciders: functions from a question to the raw decision text, which the graph then validates.
 
 RuleDecider is a keyword demo that runs without a GPU; it is not the model. ModelDecider runs the
-fine-tuned model through src.infer, with constrained decoding on by default.
+fine-tuned model through src.infer, with constrained decoding on by default. LlamaDecider asks a
+running llama-server, with the inference settings and schema of src.infer_llama.
 """
 
 import json
@@ -52,3 +53,19 @@ class ModelDecider:
         from src.infer import chat
 
         return self.run(chat(question))
+
+
+class LlamaDecider:
+    """A GGUF model on llama.cpp (CPU), constrained to the Decision schema as in src.infer_llama."""
+
+    def __init__(self, server):
+        from src.infer_llama import llama_schema
+
+        self.server = server
+        self.schema = llama_schema()
+
+    def __call__(self, question: str) -> str:
+        from src.infer_llama import decide
+
+        raw, _, _ = decide(self.server, question, self.schema)
+        return raw

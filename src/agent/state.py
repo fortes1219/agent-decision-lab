@@ -52,3 +52,8 @@ def new_turn(question: str) -> dict:
 def call_key(call: dict) -> str:
     """Identifies a tool call, so a call already run this turn is not run again."""
     return json.dumps(call, sort_keys=True, ensure_ascii=False)
+
+
+def with_supplement(question: str, answer: str) -> str:
+    """The question the decider sees after the user answers a clarifying question."""
+    return f"{question}\n補充：{answer}"

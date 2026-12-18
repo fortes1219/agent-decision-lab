@@ -1,0 +1,240 @@
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from src.dashboard import contract as K
+from src.dashboard.build import check_cases, verdict
+from src.dashboard.sources import SourceError
+from tests.dashboard.fixture import export, make_root
+
+
+@pytest.fixture(scope="module")
+def built(tmp_path_factory):
+    root = make_root(tmp_path_factory.mktemp("a"), "a")
+    return root, export(root)
+
+
+def doc(files: dict[str, bytes], name: str) -> dict:
+    return json.loads(files[name])
+
+
+@pytest.fixture
+def root(tmp_path, built):
+    """A writable copy of the built tree, for tests that break a source file."""
+    copy = tmp_path / "root"
+    shutil.copytree(built[0], copy)
+    return copy
+
+
+def test_same_inputs_give_the_same_bytes(built):
+    root, files = built
+    assert export(root) == files
+
+
+def test_outputs_hold_no_absolute_path(built):
+    root, files = built
+    marks = [str(root), root.as_posix(), str(Path.home())]
+    assert not [name for name, data in files.items() if any(m.encode() in data for m in marks)]
+
+
+def test_every_document_matches_the_contract(built):
+    _, files = built
+    models = {
+        "manifest.json": K.Manifest,
+        "findings.json": K.Findings,
+        "experiments.json": K.Experiments,
+        "format_errors.json": K.FormatErrorsFile,
+        "confusion.json": K.Confusion,
+        "training.json": K.Training,
+        "resources.json": K.Resources,
+        "cases/index.json": K.CaseIndex,
+        "runs.json": K.Runs,
+    }
+    for name, model in models.items():
+        model.model_validate_json(files[name])
+    details = [name for name in files if name.startswith("cases/") and name != "cases/index.json"]
+    assert details
+    for name in details:
+        K.CaseDetail.model_validate_json(files[name])
+
+
+def test_manifest_lists_every_output_with_its_hash(built):
+    _, files = built
+    manifest = doc(files, "manifest.json")
+    import hashlib
+
+    listed = {entry["path"]: entry["sha256"] for entry in manifest["outputs"]}
+    assert set(listed) == set(files) - {"manifest.json"}
+    assert all(hashlib.sha256(files[name]).hexdigest() == sha for name, sha in listed.items())
+    assert {entry["path"] for entry in manifest["sources"]} >= {"datasets/test.jsonl", "results/e1/report.json"}
+
+
+def test_observed_diff_is_the_difference_of_cell_means(built):
+    _, files = built
+    data = doc(files, "experiments.json")
+    e1 = next(e for e in data["experiments"] if e["id"] == "e1")
+    cells = {c["id"]: c for c in e1["cells"]}
+    row = next(c for c in data["comparisons"] if c["id"] == "e1-B..e1-D")
+    exact = next(m for m in row["metrics"] if m["metric"] == "tool_call_set_exact_match")
+    means = [cells[x]["metrics"]["tool_call_set_exact_match"]["mean"] for x in "BD"]
+    assert exact["observed_diff"] == pytest.approx(means[1] - means[0])
+    assert exact["verdict"] == "improved"
+
+
+def test_findings_read_their_numbers_from_the_documents(built):
+    _, files = built
+    data = doc(files, "experiments.json")
+    e1 = next(e for e in data["experiments"] if e["id"] == "e1")
+    b = next(c for c in e1["cells"] if c["id"] == "B")["metrics"]["tool_call_set_exact_match"]["mean"]
+    headline = next(f for f in doc(files, "findings.json")["findings"] if f["id"] == "headline")
+    values = [s["value"] for s in headline["title"] if "ref" in s]
+    assert values[0] == pytest.approx(b)
+
+
+def test_status_groups_add_up_and_keys_separate_splits(built):
+    _, files = built
+    index = doc(files, "cases/index.json")
+    keys = [item["key"] for item in index["items"]]
+    assert len(keys) == len(set(keys))
+    ids = [item["item_id"] for item in index["items"]]
+    assert len(ids) > len(set(ids)), "the fixture reuses item ids across splits"
+    data = doc(files, "experiments.json")
+    for comparison in data["comparisons"]:
+        for counts in comparison["counts"]:
+            total = sum(counts[k] for k in ("regressed", "improved", "both_right", "both_wrong"))
+            assert total == comparison["count"]
+
+
+def test_invalid_output_is_a_format_error_not_a_missed_call(built):
+    _, files = built
+    index = doc(files, "cases/index.json")
+    for item in index["items"]:
+        for outcome in item["runs"].values():
+            if not outcome["valid"]:
+                assert outcome["tags"] == ["format"]
+                assert {column for _, column in outcome["cells"]} == {"format_error"}
+
+
+def test_matrix_counts_every_gold_and_extra_decision(built):
+    _, files = built
+    index = doc(files, "cases/index.json")
+    for matrix in doc(files, "confusion.json")["matrices"]:
+        run = matrix["run"]
+        rows = [item["runs"][run] for item in index["items"] if run in item["runs"]]
+        gold = sum(len(item["gold_actions"]) for item in index["items"] if run in item["runs"])
+        extra = sum(cell["decisions"] for cell in matrix["cells"] if cell["row"] == "extra")
+        assert sum(cell["decisions"] for cell in matrix["cells"]) == gold + extra
+        assert sum(len(r["cells"]) for r in rows) == gold + extra
+
+
+def test_matrix_writes_empty_cells_as_zero_and_leaves_out_impossible_ones(built):
+    _, files = built
+    for matrix in doc(files, "confusion.json")["matrices"]:
+        keys = [cell["key"] for cell in matrix["cells"]]
+        # 5 gold rows (4 actions + extra) x 6 columns (4 actions + missed + format_error), less the
+        # 2 places an extra call cannot reach.
+        assert len(keys) == len(set(keys)) == 28
+        assert "extra|missed" not in keys and "extra|format_error" not in keys
+        assert any(cell["decisions"] == 0 and cell["items"] == [] for cell in matrix["cells"])
+
+
+def test_values_never_kept_are_marked_not_recorded(built):
+    _, files = built
+    assert all(r["truncated"] == {"missing": "not_recorded"} for r in doc(files, "format_errors.json")["runs"])
+    tab = doc(files, "training.json")["tabs"][0]
+    assert tab["runs"][0]["longest_example"] == {"missing": "not_recorded"}
+
+
+@pytest.mark.parametrize(
+    ("low", "high", "direction", "expected"),
+    [
+        (0.01, 0.2, "higher", "improved"),
+        (-0.2, -0.01, "higher", "regressed"),
+        (0.0, 0.2, "higher", "unconfirmed"),
+        (-0.1, 0.1, "higher", "unconfirmed"),
+        (-0.2, -0.01, "lower", "improved"),
+        (0.01, 0.2, "lower", "regressed"),
+        (None, None, "higher", "not_applicable"),
+    ],
+)
+def test_verdict_reads_the_interval_at_full_precision(low, high, direction, expected):
+    assert verdict(low, high, direction) == expected
+
+
+def test_missing_prediction_stops_the_export(root):
+    path = root / "results" / "e1-b" / "predictions.jsonl"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    path.write_text("\n".join(lines[1:]) + "\n", encoding="utf-8")
+    with pytest.raises(SourceError, match="e1-b"):
+        export(root)
+
+
+def test_repeated_prediction_stops_the_export(root):
+    path = root / "results" / "e1-b" / "predictions.jsonl"
+    lines = path.read_text(encoding="utf-8").splitlines()
+    path.write_text("\n".join([*lines, lines[0]]) + "\n", encoding="utf-8")
+    with pytest.raises(SourceError, match="repeated item id"):
+        export(root)
+
+
+def test_changed_test_split_stops_the_export(root):
+    path = root / "datasets" / "test.jsonl"
+    path.write_bytes(path.read_bytes() + b"\n")
+    with pytest.raises(SourceError, match="test.jsonl"):
+        export(root)
+
+
+def test_metrics_that_do_not_recompute_stop_the_export(root):
+    path = root / "results" / "e1-d-s17" / "metrics.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["metrics"]["tool_call_set_exact_match"] += 0.01
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(SourceError, match="differs when recomputed"):
+        export(root)
+
+
+def test_missing_required_file_stops_the_export(root):
+    (root / "results" / "e6a" / "report.json").unlink()
+    with pytest.raises(SourceError, match="missing"):
+        export(root)
+
+
+def edit_findings(root: Path, old: str, new: str) -> None:
+    path = root / "configs" / "dashboard" / "findings.yaml"
+    text = path.read_text(encoding="utf-8")
+    assert old in text
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+
+
+def test_a_number_typed_into_a_finding_stops_the_export(root):
+    edit_findings(root, "提高至 {d_exact}", "提高至 81.89%")
+    with pytest.raises(SourceError, match="number typed"):
+        export(root)
+
+
+def test_a_direction_the_interval_contradicts_stops_the_export(root):
+    edit_findings(root, "direction: unconfirmed", "direction: improved")
+    with pytest.raises(SourceError, match="the interval says unconfirmed"):
+        export(root)
+
+
+def test_an_unknown_reference_stops_the_export(root):
+    edit_findings(root, "{b_exact} 提高", "{nothing} 提高")
+    with pytest.raises(SourceError, match="no entry under refs"):
+        export(root)
+
+
+def test_index_and_details_must_agree(built):
+    _, files = built
+    index = K.CaseIndex.model_validate_json(files["cases/index.json"])
+    with pytest.raises(SourceError, match="disagree"):
+        check_cases(index, {}, [])
+
+
+def test_the_two_fixture_variants_differ_in_their_numbers(built, tmp_path):
+    _, a = built
+    b = export(make_root(tmp_path, "b"))
+    mean = lambda files: next(c for c in doc(files, "experiments.json")["experiments"][0]["cells"] if c["id"] == "D")["metrics"]["tool_call_set_exact_match"]["mean"]
+    assert mean(a) != mean(b)
