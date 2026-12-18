@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { getCaseDetail, getManifest } from '@/service/api/data';
 import { request } from '@/service/request';
-import { readFixture } from '../helpers/fixtures';
+import { fixtureData } from '../helpers/fixtures';
 
 vi.mock('@/service/request', () => ({ request: vi.fn() }));
 
 const requestMock = vi.mocked(request);
-const manifest = readFixture('a', 'manifest.json');
+const { manifest } = fixtureData('a');
 
 describe('reading an exported file', () => {
   it('returns the file when it matches its schema', async () => {

@@ -1,12 +1,12 @@
 import type { AnyContractProcedure, InferContractRouterInputs, InferContractRouterOutputs } from '@orpc/contract';
-import type { ZodType } from 'zod';
+import type { z, ZodType } from 'zod';
 import { contract } from '@/service/contract';
 import { parseContract, parseInput, type AppError } from '@/service/error';
 import { request } from '@/service/request';
 import { CaseDetailInputSchema, CaseDetailSchema, CaseIndexSchema } from '@/service/schema/cases';
 import { ConfusionSchema } from '@/service/schema/confusion';
 import { ExperimentsSchema, FormatErrorsFileSchema } from '@/service/schema/experiments';
-import { FindingsSchema } from '@/service/schema/findings';
+import { FindingsSchema, type RefSegmentSchema } from '@/service/schema/findings';
 import { ManifestSchema } from '@/service/schema/manifest';
 import { ResourcesSchema } from '@/service/schema/resources';
 import { RunsSchema } from '@/service/schema/runs';
@@ -29,6 +29,21 @@ export type CaseDetail = Outputs['caseDetail'];
 export type CaseDetailInput = Inputs['caseDetail'];
 export type Trace = Outputs['trace'];
 export type TraceInput = Inputs['trace'];
+
+export type Finding = Findings['findings'][number];
+export type Evidence = NonNullable<Finding['evidence']>;
+export type Segment = Finding['title'][number];
+export type RefSegment = z.infer<typeof RefSegmentSchema>;
+export type Experiment = Experiments['experiments'][number];
+export type Cell = Experiment['cells'][number];
+export type CellMetric = Cell['metrics'][keyof Cell['metrics']];
+export type RunValue = CellMetric['runs'][number];
+export type Comparison = Experiments['comparisons'][number];
+export type ComparisonMetric = Comparison['metrics'][number];
+export type SeedCounts = Comparison['counts'][number];
+export type Ablation = Experiments['ablations'][number];
+export type FormatErrors = FormatErrorsFile['runs'][number];
+export type RunRecord = Runs['runs'][number];
 
 /** A route's path with its `{name}` parts filled in; every route in the contract names a path. */
 function urlOf(procedure: AnyContractProcedure, params: Record<string, string>): string {

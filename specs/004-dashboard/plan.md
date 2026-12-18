@@ -71,7 +71,7 @@ dashboard/
 │   └── check-hardcode.mjs  # 規格 5.5 的靜態檢查
 ├── src/
 │   ├── main.ts
-│   ├── App.vue             # 頂列、側欄、手機章節選單，依序放九個區塊
+│   ├── App.vue             # Nuxt UI 的 UApp 與路由出口
 │   ├── assets/css/main.css
 │   ├── router/index.ts     # 只有一條路由，選取狀態在 query
 │   ├── service/
@@ -79,12 +79,13 @@ dashboard/
 │   │   ├── contract/       # 每份 JSON 一條 GET 路由，只當型別來源
 │   │   ├── api/            # 讀取函式；其他層的型別都從這裡 import
 │   │   ├── request.ts      # 唯一的 axios
+│   │   ├── ref.ts          # 數值在匯出檔裡的位置（file:path），寫法與摘要的欄位參照相同
 │   │   └── error.ts        # AppError
 │   ├── queries/            # keys.ts、query-client.ts、一個 hook 一個檔
 │   ├── composables/        # useSelection：網址 query 的選取狀態，多個區塊共用
-│   ├── components/         # SourceValue：數值與它的來源，多個區塊共用
+│   ├── components/         # SourceValue：數值與它的來源；LoadError：區塊讀不到檔時的說明
 │   ├── format/             # 百分比、pp、缺值文字；顯示精度與單位換算常數只放這裡
-│   └── views/              # overview、comparison、confusion、training、resources、cases、playground、config
+│   └── views/              # dashboard（頂列、側欄、手機章節選單，依序放九個區塊）、overview、comparison、confusion、training、resources、cases、playground、config
 │       └── <feature>/      # XxxSection.vue、components/、composables/、constants.ts
 ├── public/data/            # 匯出結果（進 git，讓 Docker 只靠 repo 就能建置）
 └── tests/                  # 鏡射 src/；fixtures/a、fixtures/b 由 tests/dashboard/fixture.py 產生，進 git，不進正式版

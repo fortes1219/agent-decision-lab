@@ -10,13 +10,14 @@ comparison it cites.
 import re
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, TypeAdapter
 
 from src.dashboard import contract as K
 from src.dashboard.sources import SourceError
 
 PLACEHOLDER = re.compile(r"\{([a-z0-9_]+)\}")
 STEP = re.compile(r"^([^\[\]]+)(?:\[(\*|[^=\]]+=[^\]]+)\])?$")
+REF_SEGMENT = TypeAdapter(K.RefSegment)
 
 
 class Strict(BaseModel):
@@ -109,7 +110,7 @@ def segments(text: str, refs: dict[str, RefConfig], documents: dict) -> list[K.T
         value = FORMATS[ref.format](resolve(documents, ref.path))
         if value is None:
             raise SourceError(f"configs/dashboard/findings.yaml: {name} is missing or not a {ref.format} value")
-        parts.append(K.RefSegment(ref=ref.path, format=ref.format, value=value))
+        parts.append(REF_SEGMENT.validate_python({"ref": ref.path, "format": ref.format, "value": value}))
         cursor = match.end()
     if cursor < len(text):
         parts.append(K.TextSegment(text=text[cursor:]))

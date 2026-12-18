@@ -1,20 +1,24 @@
 import { z } from 'zod';
 import { MetricSchema, SplitSchema, StatusSchema, VerdictSchema } from '@/service/schema/common';
 
-/** How a referenced value is written on screen. */
-export const FormatSchema = z.enum(['percent', 'pp', 'count', 'mib', 'seconds', 'text', 'range']);
+/** How a referenced number is written on screen. */
+export const NumberFormatSchema = z.enum(['percent', 'pp', 'count', 'mib', 'seconds']);
+export type NumberFormat = z.infer<typeof NumberFormatSchema>;
+
+export const FormatSchema = z.enum([...NumberFormatSchema.options, 'text', 'range']);
 export type Format = z.infer<typeof FormatSchema>;
 
 export const TextSegmentSchema = z.object({ text: z.string() }).strict();
 
-/** A number in a finding: the exported field it was read from, its value and its format. */
-export const RefSegmentSchema = z
-  .object({
-    ref: z.string(),
-    format: FormatSchema,
-    value: z.union([z.number(), z.string(), z.number().array()])
-  })
+/** A value in a finding: the exported field it was read from, and the value in the form its format takes. */
+export const NumberRefSchema = z.object({ ref: z.string(), format: NumberFormatSchema, value: z.number() }).strict();
+export const TextRefSchema = z.object({ ref: z.string(), format: z.literal('text'), value: z.string() }).strict();
+/** The smallest and largest of the referenced values, such as a count over seeds. */
+export const RangeRefSchema = z
+  .object({ ref: z.string(), format: z.literal('range'), value: z.tuple([z.number(), z.number()]) })
   .strict();
+
+export const RefSegmentSchema = z.discriminatedUnion('format', [NumberRefSchema, TextRefSchema, RangeRefSchema]);
 
 export const SegmentSchema = z.union([TextSegmentSchema, RefSegmentSchema]);
 

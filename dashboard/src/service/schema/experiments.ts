@@ -46,7 +46,7 @@ export const CellSchema = z
     id: z.string(),
     label: z.string(),
     runs: z.string().array(),
-    metrics: z.record(z.string(), CellMetricSchema),
+    metrics: z.record(MetricSchema, CellMetricSchema),
     per_class: PerClassSchema.array()
   })
   .strict();
@@ -143,7 +143,7 @@ export const AblationSchema = z
 /** `experiments.json`: every cell, comparison and ablation the grid and the ablation table show. */
 export const ExperimentsSchema = z
   .object({
-    metric_directions: z.record(z.string(), DirectionSchema),
+    metric_directions: z.record(MetricSchema, DirectionSchema),
     experiments: ExperimentSchema.array(),
     comparisons: ComparisonSchema.array(),
     primary: z.object({ comparison: z.string(), metric: MetricSchema }).strict(),

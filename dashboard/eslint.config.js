@@ -20,6 +20,8 @@ export default defineConfigWithVueTs(
       // A chain of branches is written as a lookup table, or as predicates joined with every or
       // some; early returns only stop invalid input at the top of a function.
       complexity: ['error', 5],
+      // A value that may be missing is checked, not asserted present with `!`.
+      '@typescript-eslint/no-non-null-assertion': 'error',
       // Every request goes through src/service/request.ts.
       'no-restricted-imports': [
         'error',

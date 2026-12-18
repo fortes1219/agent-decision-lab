@@ -5,9 +5,9 @@ schema, and its tests check the exported files against those schemas. A number t
 fill is an `Absent` with the reason, never zero.
 """
 
-from typing import Literal
+from typing import Annotated, Literal, get_args
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from src.agent.trace import Behavior, EventType
 
@@ -41,6 +41,16 @@ MetricName = Literal[
     "json_validity",
 ]
 Direction = Literal["higher", "lower"]
+
+
+def every_metric(table: dict) -> dict:
+    """A table keyed by metric holds every metric, so the page can look any of them up."""
+    missing = sorted(set(get_args(MetricName)) - table.keys())
+    if missing:
+        raise ValueError(f"no entry for {', '.join(missing)}")
+    return table
+
+
 Verdict = Literal["improved", "regressed", "unconfirmed", "not_applicable"]
 Status = Literal["regressed", "improved", "both_right", "both_wrong"]
 ErrorTag = Literal["format", "clarify_timing", "action", "company", "other_params", "missed", "extra"]
@@ -123,7 +133,7 @@ class Cell(Strict):
     id: str
     label: str
     runs: list[str]
-    metrics: dict[str, CellMetric]
+    metrics: Annotated[dict[MetricName, CellMetric], AfterValidator(every_metric)]
     per_class: list[PerClass]
 
 
@@ -212,7 +222,7 @@ class Primary(Strict):
 
 
 class Experiments(Strict):
-    metric_directions: dict[str, Direction]
+    metric_directions: Annotated[dict[MetricName, Direction], AfterValidator(every_metric)]
     experiments: list[Experiment]
     comparisons: list[Comparison]
     primary: Primary
@@ -500,17 +510,35 @@ class Runs(Strict):
 # --- findings.json ---------------------------------------------------------------------------------
 
 
-Format = Literal["percent", "pp", "count", "mib", "seconds", "text", "range"]
+NumberFormat = Literal["percent", "pp", "count", "mib", "seconds"]
+Format = NumberFormat | Literal["text", "range"]
 
 
 class TextSegment(Strict):
     text: str
 
 
-class RefSegment(Strict):
+class NumberRef(Strict):
     ref: str
-    format: Format
-    value: float | str | list[float]
+    format: NumberFormat
+    value: float
+
+
+class TextRef(Strict):
+    ref: str
+    format: Literal["text"]
+    value: str
+
+
+class RangeRef(Strict):
+    """The smallest and largest of the referenced values, such as a count over seeds."""
+
+    ref: str
+    format: Literal["range"]
+    value: tuple[float, float]
+
+
+RefSegment = Annotated[NumberRef | TextRef | RangeRef, Field(discriminator="format")]
 
 
 class Evidence(Strict):

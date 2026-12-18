@@ -3,6 +3,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from src.dashboard import contract as K
 from src.dashboard import export as E
@@ -240,6 +241,22 @@ def test_a_metric_the_comparison_lacks_stops_the_export():
     )
     with pytest.raises(SourceError, match="f cites metric macro_f1"):
         check_direction(finding, {"comparisons": [{"id": "c", "metrics": []}]})
+
+
+def test_a_table_keyed_by_metric_holds_every_metric(built):
+    _, files = built
+    cell = doc(files, "experiments.json")["experiments"][0]["cells"][0]
+    del cell["metrics"]["macro_f1"]
+    with pytest.raises(ValidationError, match="no entry for macro_f1"):
+        K.Cell.model_validate(cell)
+
+
+@pytest.mark.parametrize(("fmt", "value"), [("percent", "Qwen"), ("text", 0.5), ("range", [1.0])])
+def test_a_reference_value_fits_its_format(fmt, value):
+    segment = {"ref": "experiments.json:count", "format": fmt, "value": value}
+    finding = {"id": "f", "kind": "finding", "title": [segment], "body": [], "evidence": None, "direction": None}
+    with pytest.raises(ValidationError):
+        K.Finding.model_validate(finding)
 
 
 def test_a_folder_outside_git_stops_the_export_with_a_message(tmp_path, monkeypatch):

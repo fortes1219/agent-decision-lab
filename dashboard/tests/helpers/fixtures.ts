@@ -1,12 +1,42 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { ManifestSchema } from '@/service/schema/manifest';
+import { FindingsSchema } from '@/service/schema/findings';
+import { ExperimentsSchema, FormatErrorsFileSchema } from '@/service/schema/experiments';
+import { RunsSchema } from '@/service/schema/runs';
 
 /** The dashboard folder: Vitest runs from it. */
 export const DASHBOARD = process.cwd();
 
-/** Where the two synthetic exports are, written by `python -m tests.dashboard.fixture`. */
-export const fixtureRoot = (variant: 'a' | 'b') => resolve(DASHBOARD, 'tests/fixtures', variant);
+export type Variant = 'a' | 'b';
 
-/** One file of a synthetic export, parsed. */
-export const readFixture = (variant: 'a' | 'b', file: string) =>
+/** Where the two synthetic exports are, written by `python -m tests.dashboard.fixture`. */
+export const fixtureRoot = (variant: Variant) => resolve(DASHBOARD, 'tests/fixtures', variant);
+
+/** One file of a synthetic export, parsed but not yet checked: pass it through its schema to read fields. */
+export const readFixture = (variant: Variant, file: string): unknown =>
   JSON.parse(readFileSync(resolve(fixtureRoot(variant), file), 'utf8'));
+
+/** The files the built sections read, each through its schema, as the api layer hands them out. */
+export const fixtureData = (variant: Variant) => ({
+  manifest: ManifestSchema.parse(readFixture(variant, 'manifest.json')),
+  findings: FindingsSchema.parse(readFixture(variant, 'findings.json')),
+  experiments: ExperimentsSchema.parse(readFixture(variant, 'experiments.json')),
+  formatErrors: FormatErrorsFileSchema.parse(readFixture(variant, 'format_errors.json')),
+  runs: RunsSchema.parse(readFixture(variant, 'runs.json'))
+});
+export type FixtureData = ReturnType<typeof fixtureData>;
+
+/**
+ * Every file a `data-ref` on the page can point into, by its name in the export: the served (maybe
+ * edited) files, and the others as written.
+ */
+export const documentsOf = (variant: Variant, data: FixtureData): Record<string, unknown> => ({
+  'resources.json': readFixture(variant, 'resources.json'),
+  'cases/index.json': readFixture(variant, 'cases/index.json'),
+  'manifest.json': data.manifest,
+  'findings.json': data.findings,
+  'experiments.json': data.experiments,
+  'format_errors.json': data.formatErrors,
+  'runs.json': data.runs
+});

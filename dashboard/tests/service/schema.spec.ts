@@ -35,12 +35,11 @@ const routes: Route[] = Object.entries(contract)
     )
   }));
 
-function jsonFiles(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
-    const path = join(directory, entry.name);
-    return entry.isDirectory() ? jsonFiles(path) : entry.name.endsWith('.json') ? [path] : [];
-  });
-}
+/** Every JSON file under a folder. */
+const jsonFiles = (directory: string): string[] =>
+  readdirSync(directory, { recursive: true, encoding: 'utf8' })
+    .map(name => join(directory, name))
+    .filter(path => path.endsWith('.json'));
 
 /** What is wrong with one file: no route, several routes, no schema, or the schema's issues by field path. */
 function problemsOf(root: string, path: string): string[] {
