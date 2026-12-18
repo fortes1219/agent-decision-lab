@@ -19,7 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from src.config import ExperimentConfig, TrainConfig
 from src.evaluate import Prediction
 from src.schemas import Record
-from src.split import DATASETS, SPLIT_FILES, HashMismatchError, read_split
+from src.split import SPLIT_FILES, HashMismatchError, read_split
 
 M = TypeVar("M", bound=BaseModel)
 
@@ -143,10 +143,13 @@ def sha256_bytes(data: bytes) -> str:
 
 def git_head(root: Path) -> tuple[str, bool]:
     """The commit checked out, and whether tracked files have changes not yet committed."""
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True)
-    status = subprocess.run(
-        ["git", "status", "--porcelain", "--untracked-files=no"], cwd=root, capture_output=True, text=True, check=True
-    )
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=True)
+        status = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=no"], cwd=root, capture_output=True, text=True, check=True
+        )
+    except subprocess.CalledProcessError:
+        raise SourceError("--root is not a git checkout with a commit; the manifest records the exporter's commit") from None
     return head.stdout.strip(), bool(status.stdout.strip())
 
 
@@ -168,9 +171,12 @@ class Reader:
     """Reads source files relative to root and logs each one's repo-relative path and SHA-256."""
 
     root: Path
-    datasets: Path = DATASETS
     hashes: dict[str, str] = field(default_factory=dict)
     splits: dict[str, list[Record]] = field(default_factory=dict)
+
+    @property
+    def datasets(self) -> Path:
+        return self.root / "datasets"
 
     def relative(self, path: Path) -> str:
         return path.resolve().relative_to(self.root.resolve()).as_posix()

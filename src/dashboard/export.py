@@ -89,7 +89,10 @@ def build_all(reader: Reader, head: tuple[str, bool] | None = None) -> dict[str,
 
 
 def write(files: dict[str, bytes], out: Path) -> None:
-    """Replaces out with exactly these files; a failed write leaves the old directory in place."""
+    """Replaces out with exactly these files; a failed write leaves the old directory in place.
+    Only a directory holding a previous export's manifest.json is replaced."""
+    if out.exists() and not (out / "manifest.json").is_file():
+        raise SourceError(f"{out.as_posix()} exists and is not a previous export (no manifest.json); not replacing it")
     out.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix="dashboard-data-", dir=out.parent))
     try:
@@ -126,14 +129,14 @@ def main(argv: list[str] | None = None) -> None:
     out = args.out or args.root / OUT
     try:
         files = build_all(Reader(args.root))
+        if args.check:
+            existing = on_disk(out)
+            differ = sorted(set(files) ^ set(existing) | {n for n, d in files.items() if existing.get(n) != d})
+            print(f"{len(files)} files; {len(differ)} differ from {out.as_posix()}")
+            sys.exit(1 if differ else 0)
+        write(files, out)
     except SourceError as error:
         sys.exit(f"export stopped: {error}")
-    if args.check:
-        existing = on_disk(out)
-        differ = sorted(set(files) ^ set(existing) | {n for n, d in files.items() if existing.get(n) != d})
-        print(f"{len(files)} files; {len(differ)} differ from {out.as_posix()}")
-        sys.exit(1 if differ else 0)
-    write(files, out)
     print(f"{len(files)} files written to {out.as_posix()}")
 
 

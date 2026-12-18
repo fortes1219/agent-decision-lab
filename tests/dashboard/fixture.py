@@ -235,7 +235,7 @@ def make_root(root: Path, variant: str) -> Path:
 
 
 def export(root: Path) -> dict[str, bytes]:
-    return build_all(Reader(root, datasets=root / "datasets"), head=HEAD)
+    return build_all(Reader(root), head=HEAD)
 
 
 def main(argv: list[str] | None = None) -> None:

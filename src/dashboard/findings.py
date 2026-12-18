@@ -133,7 +133,11 @@ def check_direction(finding: FindingConfig, experiments: dict) -> None:
     comparison = next((c for c in experiments["comparisons"] if c["id"] == evidence.comparison), None)
     if comparison is None:
         raise SourceError(f"configs/dashboard/findings.yaml: {finding.id} cites unknown comparison {evidence.comparison}")
-    metric = next(m for m in comparison["metrics"] if m["metric"] == evidence.metric)
+    metric = next((m for m in comparison["metrics"] if m["metric"] == evidence.metric), None)
+    if metric is None:
+        raise SourceError(
+            f"configs/dashboard/findings.yaml: {finding.id} cites metric {evidence.metric}, which {evidence.comparison} does not compare"
+        )
     if metric["verdict"] != finding.direction:
         raise SourceError(
             f"configs/dashboard/findings.yaml: {finding.id} says {finding.direction}, the interval says {metric['verdict']}"

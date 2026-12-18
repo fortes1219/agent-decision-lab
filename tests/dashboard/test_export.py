@@ -5,9 +5,11 @@ from pathlib import Path
 import pytest
 
 from src.dashboard import contract as K
+from src.dashboard import export as E
 from src.dashboard.build import check_cases, verdict
-from src.dashboard.sources import SourceError
-from tests.dashboard.fixture import export, make_root
+from src.dashboard.findings import FindingConfig, check_direction
+from src.dashboard.sources import SourceError, git_head
+from tests.dashboard.fixture import HEAD, export, make_root
 
 
 @pytest.fixture(scope="module")
@@ -224,6 +226,47 @@ def test_an_unknown_reference_stops_the_export(root):
     edit_findings(root, "{b_exact} 提高", "{nothing} 提高")
     with pytest.raises(SourceError, match="no entry under refs"):
         export(root)
+
+
+def test_a_metric_the_comparison_lacks_stops_the_export():
+    finding = FindingConfig.model_validate(
+        {
+            "id": "f",
+            "kind": "finding",
+            "title": "t",
+            "evidence": {"section": "grid", "comparison": "c", "metric": "macro_f1"},
+            "direction": "improved",
+        }
+    )
+    with pytest.raises(SourceError, match="f cites metric macro_f1"):
+        check_direction(finding, {"comparisons": [{"id": "c", "metrics": []}]})
+
+
+def test_a_folder_outside_git_stops_the_export_with_a_message(tmp_path, monkeypatch):
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
+    with pytest.raises(SourceError, match="not a git checkout"):
+        git_head(tmp_path)
+
+
+def test_export_reads_the_datasets_under_root(built, tmp_path, monkeypatch):
+    root, files = built
+    monkeypatch.setattr(E, "git_head", lambda _: HEAD)
+    E.main(["--root", str(root), "--out", str(tmp_path / "out")])
+    assert E.on_disk(tmp_path / "out") == files
+
+
+def test_export_refuses_to_replace_a_folder_that_is_not_an_export(built, tmp_path, monkeypatch):
+    root, files = built
+    monkeypatch.setattr(E, "git_head", lambda _: HEAD)
+    other = tmp_path / "other"
+    other.mkdir()
+    (other / "keep.txt").write_text("keep", encoding="utf-8")
+    with pytest.raises(SystemExit, match="not a previous export"):
+        E.main(["--root", str(root), "--out", str(other)])
+    assert E.on_disk(other) == {"keep.txt": b"keep"}
+    E.main(["--root", str(root), "--out", str(tmp_path / "out")])
+    E.main(["--root", str(root), "--out", str(tmp_path / "out")])
+    assert E.on_disk(tmp_path / "out") == files
 
 
 def test_index_and_details_must_agree(built):
