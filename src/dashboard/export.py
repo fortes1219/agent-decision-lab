@@ -7,7 +7,7 @@ Writes dashboard/public/data/: every file in BUILDERS, one cases/<split>/<item_i
 one traces/<trace_id>.json per recorded agent run, and manifest.json last. The same inputs give the
 same bytes: keys keep a fixed order, nothing records the time or an absolute path. Any missing or
 inconsistent source stops the export before anything is written. --check builds into memory and
-compares with what is on disk.
+compares with what is on disk, taking the commit fields from the manifest on disk.
 """
 
 import argparse
@@ -18,7 +18,7 @@ import tempfile
 from collections.abc import Callable
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from src.dashboard import contract as K
 from src.dashboard.build import (
@@ -110,6 +110,16 @@ def on_disk(out: Path) -> dict[str, bytes]:
     return {path.relative_to(out).as_posix(): path.read_bytes() for path in sorted(out.rglob("*")) if path.is_file()}
 
 
+def recorded_head(existing: dict[str, bytes]) -> tuple[str, bool] | None:
+    """The commit fields of the manifest on disk. Committing the export moves HEAD, so --check takes
+    them from there; a missing or broken manifest leaves git's, and the manifest then differs."""
+    try:
+        manifest = K.Manifest.model_validate_json(existing["manifest.json"])
+    except (KeyError, ValidationError):
+        return None
+    return manifest.exporter_commit, manifest.uncommitted_changes
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=ROOT)
@@ -118,12 +128,13 @@ def main(argv: list[str] | None = None) -> None:
     args = parser.parse_args(argv)
     out = args.out or args.root / OUT
     try:
-        files = build_all(Reader(args.root))
         if args.check:
             existing = on_disk(out)
+            files = build_all(Reader(args.root), recorded_head(existing))
             differ = sorted(set(files) ^ set(existing) | {n for n, d in files.items() if existing.get(n) != d})
             print(f"{len(files)} files; {len(differ)} differ from {out.as_posix()}")
             sys.exit(1 if differ else 0)
+        files = build_all(Reader(args.root))
         write(files, out)
     except SourceError as error:
         sys.exit(f"export stopped: {error}")

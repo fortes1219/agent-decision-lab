@@ -286,6 +286,32 @@ def test_export_refuses_to_replace_a_folder_that_is_not_an_export(built, tmp_pat
     assert E.on_disk(tmp_path / "out") == files
 
 
+def check(root: Path, out: Path) -> int:
+    with pytest.raises(SystemExit) as stop:
+        E.main(["--root", str(root), "--out", str(out), "--check"])
+    return stop.value.code
+
+
+def test_check_still_passes_after_the_export_is_committed(built, tmp_path, monkeypatch):
+    root, _ = built
+    out = tmp_path / "out"
+    monkeypatch.setattr(E, "git_head", lambda _: ("0" * 40, True))
+    E.main(["--root", str(root), "--out", str(out)])
+    monkeypatch.setattr(E, "git_head", lambda _: ("1" * 40, False))
+    assert check(root, out) == 0
+
+
+def test_check_fails_when_a_file_differs_from_its_sources(built, tmp_path, monkeypatch):
+    root, _ = built
+    out = tmp_path / "out"
+    monkeypatch.setattr(E, "git_head", lambda _: HEAD)
+    E.main(["--root", str(root), "--out", str(out)])
+    (out / "experiments.json").write_bytes(b"{}\n")
+    assert check(root, out) == 1
+    (out / "manifest.json").write_bytes(b"{}\n")
+    assert check(root, out) == 1
+
+
 def test_index_and_details_must_agree(built):
     _, files = built
     index = K.CaseIndex.model_validate_json(files["cases/index.json"])
