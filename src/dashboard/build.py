@@ -195,6 +195,18 @@ def cell(ctx: Context, experiment: str, cell_id: str) -> K.Cell:
         runs=report["runs"],
         metrics=metrics,
         per_class=[row for run in report["runs"] for row in per_class(ctx, run)],
+        counts=[run_counts(ctx, run) for run in report["runs"]],
+    )
+
+
+def run_counts(ctx: Context, run: str) -> K.RunCounts:
+    scored = ctx.scored[run]
+    return K.RunCounts(
+        run=run,
+        total=len(scored),
+        exact=sum(s.exact for s in scored),
+        valid=sum(s.valid for s in scored),
+        valid_not_exact=sum(s.valid and not s.exact for s in scored),
     )
 
 
@@ -638,12 +650,34 @@ def case_documents(ctx: Context) -> dict[str, K.CaseIndex | K.CaseDetail]:
         )
     index = K.CaseIndex(
         defaults=K.CaseDefaults(comparison=default_id, split=ctx.experiments[d.experiment].split, seed=d.seed, status=d.status),
+        showcase=showcase(ctx, items),
         items=items,
         subsets=[subset(ctx, s) for s in ctx.config.cases.subsets],
         all_seeds_regressed=everywhere,
     )
     check_cases(index, details, comparisons_)
     return {"cases/index.json": index, **details}
+
+
+def showcase(ctx: Context, items: list[K.IndexItem]) -> K.Showcase:
+    """The first screen's two items, each an item of the comparison at its seed; the second regressed."""
+    cfg = ctx.config.showcase
+    cid = comparison_id(cfg.experiment, *cfg.pair)
+    split = ctx.experiments[cfg.experiment].split
+    status = {
+        (row.seed, item.item_id): row.status for item in items if item.split == split for row in item.comparisons if row.comparison == cid
+    }
+    picks = {"featured": cfg.featured, "regressed": cfg.regressed}
+    for name, pick in picks.items():
+        if (pick.seed, pick.item) not in status:
+            raise SourceError(f"configs/dashboard/dashboard.yaml: showcase {name} {pick.item} is not an item of {cid} at seed {pick.seed}")
+    if status[(cfg.regressed.seed, cfg.regressed.item)] != "regressed":
+        raise SourceError(f"configs/dashboard/dashboard.yaml: showcase regressed {cfg.regressed.item} did not regress in {cid}")
+    return K.Showcase(
+        comparison=cid,
+        split=split,
+        **{name: K.ShowcaseItem(seed=pick.seed, item_id=pick.item) for name, pick in picks.items()},
+    )
 
 
 def check_cases(index: K.CaseIndex, details: dict, comparisons_: list) -> None:

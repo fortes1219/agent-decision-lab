@@ -37,7 +37,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 驗收：`uv run pytest tests/dashboard` 通過，新測試在修正前是紅的。
 - [ ] T020 匯出首屏預選與題數：`configs/dashboard/dashboard.yaml` 加 `showcase`；`src/dashboard/contract.py`、`build.py`、`cases.py` 匯出 `cases/index.json` 的 `showcase` 與 `experiments.json` 每格的 `counts`；`tests/dashboard/fixture.py` 的合成資料補齊雙方皆對、皆錯、語法錯誤、Schema 失敗、重複呼叫，以及改善與退化的展示題。只改 Python 與設定，不改 `dashboard/`。
   - 用處：首屏的展示題與題數都有匯出欄位可追，不從四捨五入的比率回推。
-  - 測試：兩筆預選任一筆不在索引裡就停止；退化案例那筆的狀態不是退化就停止；題數與 `metrics.json` 的比率乘回題數一致，不一致就停止；`valid_not_exact` 由逐題旗標計算；兩批合成資料的題數不同。
+  - 測試：兩筆預選任一筆不在索引裡就停止；退化案例那筆的狀態不是退化就停止；題數與 `metrics.json` 的比率乘回題數一致；`valid_not_exact` 由逐題旗標計算；兩批合成資料的題數不同。
   - 驗收：`uv run pytest tests/dashboard` 通過。
 - [ ] T009 重新匯出 `dashboard/public/data/`：T019、T020 都 commit 之後，先確認被追蹤的檔都沒有修改（`uncommitted_changes` 取自 `git status --porcelain --untracked-files=no`，工作目錄裡改過的 `schema.spec.ts` 要先回到 HEAD 的內容），執行 `uv run python -m src.dashboard.export`；匯出完才改下面這些檔：重新產生 `dashboard/tests/fixtures/a`、`b`；前端 Zod schema 加上 `showcase` 與 `counts`；`tests/service/schema.spec.ts` 的漂移測試加上這個資料夾；新增 `dashboard/README.md` 寫出打開頁面與更新資料的指令。一次 commit。
   - 用處：`manifest.json` 記的是已 commit 的匯出程式，`uncommitted_changes` 為 false，「設定與重現」區寫的版本可以追查；人照 README 就能自己打開頁面。

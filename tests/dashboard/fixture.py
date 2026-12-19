@@ -13,6 +13,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import yaml
+
 from src.config import ExperimentConfig, load_config
 from src.dashboard.export import build_all, write
 from src.dashboard.sources import Reader
@@ -82,7 +84,35 @@ ACCURACY = {
     "a": {"e1-a": 0.0, "e1-b": 0.25, "e1-c": 0.8, "e1-d": 0.9, "fu-test": 0.85, "fu-old": 0.0, "fu-new": 1.0, "q-base": 0.25, "q-ft": 0.85},
     "b": {"e1-a": 0.1, "e1-b": 0.15, "e1-c": 0.7, "e1-d": 0.75, "fu-test": 0.75, "fu-old": 0.0, "fu-new": 1.0, "q-base": 0.35, "q-ft": 0.7},
 }
-WRONG = ["not json", '{"tool_calls": []}', call_text(OUT), call_text(ask("company")), call_text(market("錯公司"))]
+SYNTAX_ERROR = "not json"
+EMPTY = '{"tool_calls": []}'
+REPEATED = call_text(market("甲公司"), market("甲公司"))
+WRONG = [SYNTAX_ERROR, EMPTY, call_text(OUT), call_text(ask("company")), call_text(market("錯公司")), REPEATED]
+
+# Fixed outputs on the test split for the first screen's comparison, e1 B -> D. GOLD stands for the
+# item's own gold answer. Variant a covers both right, both wrong, a syntax error, a schema failure,
+# repeated calls, and an improved and a regressed item; variant b shows other items at another seed.
+GOLD = None
+D_SEEDS = ("e1-d-s17", "e1-d-s42", "e1-d-s1234")
+SCENARIOS = {
+    "a": {
+        "showcase": {"featured": {"seed": 17, "item": "te-0003"}, "regressed": {"seed": 17, "item": "te-0005"}},
+        "outputs": {
+            "te-0001": {"e1-b": GOLD, "e1-d-s17": GOLD},
+            "te-0002": {"e1-b": SYNTAX_ERROR, "e1-d-s17": EMPTY},
+            "te-0003": {"e1-b": call_text(market("那家公司", "change")), **dict.fromkeys(D_SEEDS, GOLD)},
+            "te-0004": {"e1-b": REPEATED, "e1-d-s17": GOLD},
+            "te-0005": {"e1-b": GOLD, "e1-d-s17": call_text(ask("time_range"))},
+        },
+    },
+    "b": {
+        "showcase": {"featured": {"seed": 42, "item": "te-0004"}, "regressed": {"seed": 42, "item": "te-0006"}},
+        "outputs": {
+            "te-0004": {"e1-b": call_text(market("明天")), **dict.fromkeys(D_SEEDS, GOLD)},
+            "te-0006": {"e1-b": GOLD, "e1-d-s42": call_text(market("戊公司", "change"))},
+        },
+    },
+}
 
 
 def family(run: str) -> str:
@@ -93,12 +123,24 @@ def rank(*parts: str) -> str:
     return hashlib.sha256("/".join(parts).encode()).hexdigest()
 
 
-def outputs(variant: str, run: str, rows: list[Record]) -> list[str]:
+def outputs(variant: str, run: str, split: str, rows: list[Record]) -> list[str]:
     fam = family(run)
     shared = run if not fam.startswith("q-") else fam + ("-fu" if run.endswith("-fu") else "")
     order = sorted(range(len(rows)), key=lambda i: rank(variant, shared, rows[i].id))
     right = set(order[: round(ACCURACY[variant][fam] * len(rows))])
-    return [rows[i].completion if i in right else WRONG[i % len(WRONG)] for i in range(len(rows))]
+    texts = [rows[i].completion if i in right else WRONG[i % len(WRONG)] for i in range(len(rows))]
+    fixed = SCENARIOS[variant]["outputs"] if split == "test" else {}
+    for i, row in enumerate(rows):
+        if run in fixed.get(row.id, {}):
+            texts[i] = fixed[row.id][run] or row.completion
+    return texts
+
+
+def write_showcase(configs: Path, variant: str) -> None:
+    path = configs / "dashboard" / "dashboard.yaml"
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    config["showcase"] |= SCENARIOS[variant]["showcase"]
+    path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8", newline="\n")
 
 
 def write_json(path: Path, data: dict) -> None:
@@ -177,6 +219,7 @@ def make_root(root: Path, variant: str) -> Path:
         (datasets / f"{split}.sha256").write_text(f"{digest}  {split}.jsonl\n", encoding="utf-8", newline="\n")
     configs = root / "configs"
     shutil.copytree(REPO / "configs" / "dashboard", configs / "dashboard")
+    write_showcase(configs, variant)
     (configs / "experiments").mkdir(parents=True)
     for path in (REPO / "configs" / "experiments").glob("*.yaml"):
         text = path.read_text(encoding="utf-8").replace("resamples: 1000", "resamples: 100")
@@ -197,7 +240,7 @@ def make_root(root: Path, variant: str) -> Path:
                 done.add(run)
                 run_dir = results / run
                 run_dir.mkdir(parents=True, exist_ok=True)
-                texts = outputs(variant, run, rows)
+                texts = outputs(variant, run, experiment.split, rows)
                 write_predictions([Prediction(id=r.id, output=t) for r, t in zip(rows, texts)], run_dir / "predictions.jsonl")
                 write_inference_env(root, variant, run, experiment.split, len(rows))
                 evaluate(run_dir, experiment.split, datasets, resamples=20)

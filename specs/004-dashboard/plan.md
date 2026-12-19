@@ -126,7 +126,7 @@ tests/dashboard/            # 匯出的 pytest
 - 混淆矩陣沿用 `src.metrics.pair` 的配對順序。列是標準動作加「多出」，欄是預測動作加「漏掉」「格式錯誤」；不合法輸出的標準動作全部算「格式錯誤」，不再算漏掉。每格記決策次數、涉及的題號；對角線另記參數不符次數。
 - 匯出時逐題核對索引與明細：鍵唯一、路徑不衝突、四類題數合計等於配對題數，否則停止。
 - 首屏預選：`dashboard.yaml` 的 `showcase` 有 `experiment`、`pair`（寫法同 `cases.default`），以及 `featured`、`regressed` 兩筆，各自是 `{seed, item}`（`featured` 是 te-0121 seed 17，`regressed` 是 te-0243 seed 17）。匯出成 `cases/index.json` 的 `showcase`：比較 ID、split，與兩筆 `{seed, item_id}`。任一筆不在索引裡，或 `regressed` 那筆在該比較組與 seed 的狀態不是 `regressed`，就停止。
-- 題數：`experiments.json` 每格加 `counts`，每個 run 一筆：`run`、`total`、`exact`、`valid`、`valid_not_exact`。由逐題的 `exact` 與 `valid` 旗標計數，與 `metrics.json` 的比率乘回題數一致，否則停止。
+- 題數：`experiments.json` 每格加 `counts`，每個 run 一筆：`run`、`total`、`exact`、`valid`、`valid_not_exact`。由逐題的 `exact` 與 `valid` 旗標計數。比率由同一批逐題結果重算並與 `metrics.json` 比對，不一致時匯出已經停止，所以題數不另設停止條件，由測試確認題數與比率乘回題數一致。
 
 **摘要**
 

@@ -129,12 +129,23 @@ class PerClass(Strict):
     support: int
 
 
+class RunCounts(Strict):
+    """Item counts behind a run's rates, counted item by item."""
+
+    run: str
+    total: int
+    exact: int
+    valid: int
+    valid_not_exact: int
+
+
 class Cell(Strict):
     id: str
     label: str
     runs: list[str]
     metrics: Annotated[dict[MetricName, CellMetric], AfterValidator(every_metric)]
     per_class: list[PerClass]
+    counts: list[RunCounts]
 
 
 class SeedCounts(Strict):
@@ -425,8 +436,23 @@ class CaseDefaults(Strict):
     status: Status
 
 
+class ShowcaseItem(Strict):
+    seed: int
+    item_id: str
+
+
+class Showcase(Strict):
+    """The first screen's comparison, the item it opens on, and the regressed item shown below it."""
+
+    comparison: str
+    split: Split
+    featured: ShowcaseItem
+    regressed: ShowcaseItem
+
+
 class CaseIndex(Strict):
     defaults: CaseDefaults
+    showcase: Showcase
     items: list[IndexItem]
     subsets: list[Subset]
     all_seeds_regressed: dict[str, list[str]]

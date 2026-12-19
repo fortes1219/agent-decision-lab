@@ -3,6 +3,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+import yaml
 from pydantic import ValidationError
 
 from src.dashboard import contract as K
@@ -310,6 +311,72 @@ def test_check_fails_when_a_file_differs_from_its_sources(built, tmp_path, monke
     assert check(root, out) == 1
     (out / "manifest.json").write_bytes(b"{}\n")
     assert check(root, out) == 1
+
+
+def status_of(files: dict[str, bytes], comparison: str, seed: int, item_id: str) -> str:
+    item = next(i for i in doc(files, "cases/index.json")["items"] if i["split"] == "test" and i["item_id"] == item_id)
+    return next(c["status"] for c in item["comparisons"] if c["comparison"] == comparison and c["seed"] == seed)
+
+
+def test_showcase_names_an_improved_and_a_regressed_item(built):
+    _, files = built
+    show = doc(files, "cases/index.json")["showcase"]
+    assert (show["comparison"], show["split"]) == ("e1-B..e1-D", "test")
+    assert status_of(files, show["comparison"], show["featured"]["seed"], show["featured"]["item_id"]) == "improved"
+    assert status_of(files, show["comparison"], show["regressed"]["seed"], show["regressed"]["item_id"]) == "regressed"
+
+
+def edit_showcase(root: Path, name: str, item: str) -> None:
+    path = root / "configs" / "dashboard" / "dashboard.yaml"
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    config["showcase"][name]["item"] = item
+    path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+
+def test_a_showcase_item_outside_the_comparison_stops_the_export(root):
+    edit_showcase(root, "featured", "te-9999")
+    with pytest.raises(SourceError, match="showcase featured te-9999 is not an item"):
+        export(root)
+
+
+def test_a_showcase_regressed_item_that_did_not_regress_stops_the_export(root):
+    edit_showcase(root, "regressed", "te-0001")
+    with pytest.raises(SourceError, match="showcase regressed te-0001 did not regress"):
+        export(root)
+
+
+def test_counts_are_counted_item_by_item(built):
+    _, files = built
+    items = doc(files, "cases/index.json")["items"]
+    for experiment in doc(files, "experiments.json")["experiments"]:
+        for cell in experiment["cells"]:
+            for row in cell["counts"]:
+                outcomes = [i["runs"][row["run"]] for i in items if row["run"] in i["runs"]]
+                assert row["total"] == len(outcomes)
+                assert row["exact"] == sum(o["exact"] for o in outcomes)
+                assert row["valid"] == sum(o["valid"] for o in outcomes)
+                assert row["valid_not_exact"] == sum(o["valid"] and not o["exact"] for o in outcomes)
+                rates = {v["run"]: v["value"] for v in cell["metrics"]["tool_call_set_exact_match"]["runs"]}
+                assert row["exact"] == round(rates[row["run"]] * row["total"])
+
+
+def test_the_fixture_covers_the_first_screen_cases(built):
+    _, files = built
+    cmp = "e1-B..e1-D"
+    statuses = {status_of(files, cmp, 17, f"te-{n:04d}") for n in range(1, 13)}
+    assert {"improved", "regressed", "both_right", "both_wrong"} <= statuses
+    runs = lambda item_id: doc(files, f"cases/test/{item_id}.json")["runs"]
+    assert not runs("te-0002")["e1-b"]["json_syntax_ok"]
+    assert runs("te-0002")["e1-d-s17"]["json_syntax_ok"] and not runs("te-0002")["e1-d-s17"]["schema_ok"]
+    assert runs("te-0004")["e1-b"]["json_syntax_ok"] and not runs("te-0004")["e1-b"]["schema_ok"]
+
+
+def test_the_two_variants_differ_in_their_counts_and_showcase(built, tmp_path):
+    _, a = built
+    b = export(make_root(tmp_path, "b"))
+    counts = lambda files: next(c for c in doc(files, "experiments.json")["experiments"][0]["cells"] if c["id"] == "D")["counts"]
+    assert counts(a) != counts(b)
+    assert doc(a, "cases/index.json")["showcase"] != doc(b, "cases/index.json")["showcase"]
 
 
 def test_index_and_details_must_agree(built):

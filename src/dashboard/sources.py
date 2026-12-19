@@ -75,6 +75,18 @@ class SubsetConfig(Strict):
     pair: Pair
 
 
+class ShowcaseItemConfig(Strict):
+    seed: int
+    item: str
+
+
+class ShowcaseConfig(Strict):
+    experiment: str
+    pair: Pair
+    featured: ShowcaseItemConfig
+    regressed: ShowcaseItemConfig
+
+
 class CasesConfig(Strict):
     default: CaseDefaultConfig
     all_seeds_regressed: list[tuple[str, str, str]]
@@ -125,6 +137,7 @@ class DashboardConfig(Strict):
     ablations: list[AblationConfig]
     raw_output_agreement: list[tuple[str, str, str]]
     not_run: list[str]
+    showcase: ShowcaseConfig
     cases: CasesConfig
     confusion: ConfusionConfig
     training: list[TrainingTabConfig]

@@ -93,6 +93,14 @@ raw_output_agreement:
 
 not_run: [資料配比, 學習率, 提示詞壓縮, 並行壓測]
 
+# The first screen: the item it opens on, and the regressed item shown below it, in one comparison.
+# The export stops when either is not an item of the comparison at that seed, or the second did not regress.
+showcase:
+  experiment: e1
+  pair: [B, D]
+  featured: {seed: 17, item: te-0121}
+  regressed: {seed: 17, item: te-0243}
+
 cases:
   default: {experiment: followup-regression, pair: [old, new], seed: 17, status: regressed}
   # Items regressed under every training seed of this comparison.
