@@ -41,13 +41,25 @@ export const PerClassSchema = z
   })
   .strict();
 
+/** Item counts behind a run's rates, counted item by item by the exporter. */
+export const RunCountsSchema = z
+  .object({
+    run: z.string(),
+    total: z.number().int(),
+    exact: z.number().int(),
+    valid: z.number().int(),
+    valid_not_exact: z.number().int()
+  })
+  .strict();
+
 export const CellSchema = z
   .object({
     id: z.string(),
     label: z.string(),
     runs: z.string().array(),
     metrics: z.record(MetricSchema, CellMetricSchema),
-    per_class: PerClassSchema.array()
+    per_class: PerClassSchema.array(),
+    counts: RunCountsSchema.array()
   })
   .strict();
 

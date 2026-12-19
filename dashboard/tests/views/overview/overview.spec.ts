@@ -38,8 +38,8 @@ describe('the summary', () => {
   });
 
   it.each([
-    ['a', '33.33%', '91.67%'],
-    ['b', '25.00%', '75.00%']
+    ['a', '25.00%', '86.11%'],
+    ['b', '25.00%', '72.22%']
   ] as const)('writes the headline rates of fixture %s', async (variant, before, after) => {
     const { host } = await overviewOf(variant);
     const headline = byTest(host, 'finding-headline')?.textContent ?? '';

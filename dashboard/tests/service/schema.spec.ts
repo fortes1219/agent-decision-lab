@@ -4,7 +4,7 @@ import { isContractProcedure } from '@orpc/contract';
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { contract } from '@/service/contract';
-import { fixtureRoot } from '../helpers/fixtures';
+import { DASHBOARD, fixtureRoot } from '../helpers/fixtures';
 
 /**
  * The exporter's Pydantic models and the page's Zod schemas are two copies of one contract. Every
@@ -12,6 +12,7 @@ import { fixtureRoot } from '../helpers/fixtures';
  * side added or dropped turns this red. Failures name the file and the field path, never a value.
  */
 const ROOTS = {
+  export: join(DASHBOARD, 'public/data'),
   'fixture a': fixtureRoot('a'),
   'fixture b': fixtureRoot('b')
 };

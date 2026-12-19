@@ -77,10 +77,28 @@ export const CaseDefaultsSchema = z
   })
   .strict();
 
+export const ShowcaseItemSchema = z
+  .object({
+    seed: z.number().int(),
+    item_id: z.string()
+  })
+  .strict();
+
+/** The first screen's comparison, the item it opens on, and the regressed item shown below it. */
+export const ShowcaseSchema = z
+  .object({
+    comparison: z.string(),
+    split: SplitSchema,
+    featured: ShowcaseItemSchema,
+    regressed: ShowcaseItemSchema
+  })
+  .strict();
+
 /** `cases/index.json`: one row per item; the list, filters and counts read only this file. */
 export const CaseIndexSchema = z
   .object({
     defaults: CaseDefaultsSchema,
+    showcase: ShowcaseSchema,
     items: IndexItemSchema.array(),
     subsets: SubsetSchema.array(),
     all_seeds_regressed: z.record(z.string(), z.string().array())
