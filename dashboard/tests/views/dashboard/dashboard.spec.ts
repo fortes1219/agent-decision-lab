@@ -18,7 +18,7 @@ vi.mock('@/service/api/data', () => ({
 }));
 
 /** The sections built so far, in the spec order; each card that builds one adds it here. */
-const BUILT = ['overview', 'grid', 'ablation'];
+const BUILT = ['overview', 'grid', 'ablation', 'cases'];
 
 const contractError = { source: 'contract', message: 'response did not match contract' };
 

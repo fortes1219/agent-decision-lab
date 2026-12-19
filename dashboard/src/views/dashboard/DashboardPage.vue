@@ -2,12 +2,14 @@
 import type { Component } from 'vue';
 import LoadError from '@/components/LoadError.vue';
 import { SECTION_LABELS, type ShownSection } from '@/constants';
+import CasesSection from '@/views/cases/CasesSection.vue';
 import AblationSection from '@/views/comparison/AblationSection.vue';
 import GridSection from '@/views/comparison/GridSection.vue';
 import OverviewSection from '@/views/overview/OverviewSection.vue';
 import ResultVersion from './components/ResultVersion.vue';
 import { CONTENT_WIDTH } from './constants';
 import SelectionAlert from './components/SelectionAlert.vue';
+import { useHashScroll } from './composables/useHashScroll';
 import { useResultVersion } from './composables/useResultVersion';
 import { useSectionMenu } from './composables/useSectionMenu';
 import { useSelectionProblems } from './composables/useSelectionProblems';
@@ -16,10 +18,12 @@ import { useSelectionProblems } from './composables/useSelectionProblems';
 const SECTION_VIEWS: Record<ShownSection, Component> = {
   overview: OverviewSection,
   grid: GridSection,
-  ablation: AblationSection
+  ablation: AblationSection,
+  cases: CasesSection
 };
 
 const { version, error } = useResultVersion();
+useHashScroll();
 const { sections, items } = useSectionMenu();
 const { problems, reset } = useSelectionProblems();
 </script>

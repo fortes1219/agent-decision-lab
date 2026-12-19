@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { WrittenCall } from '../composables/decision';
+import type { WrittenCall } from '@/composables/decision';
 
 /** A call written as a function; an argument that differs from the gold answer is marked in red. */
 defineProps<{ call: WrittenCall }>();

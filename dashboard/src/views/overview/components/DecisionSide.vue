@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import WrittenCall from '@/components/WrittenCall.vue';
+import type { DecisionSide } from '@/composables/decision';
 import { OVERVIEW_TEXT, SIDE_CLASS } from '../constants';
-import type { DecisionSide } from '../composables/decision';
-import WrittenCall from './WrittenCall.vue';
 
 /**
  * One model's decision on the item: its verdict at once, then once the detail is read, what it decided

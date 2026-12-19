@@ -83,8 +83,8 @@ dashboard/
 │   │   ├── ref.ts          # 數值在匯出檔裡的位置（file:path），寫法與摘要的欄位參照相同
 │   │   └── error.ts        # AppError
 │   ├── queries/            # keys.ts、query-client.ts、一個 hook 一個檔
-│   ├── composables/        # useSelection：網址 query 的選取狀態，多個區塊共用
-│   ├── components/         # SourceValue：數值與它的來源；LoadError：區塊讀不到檔時的說明
+│   ├── composables/        # useSelection：網址 query 的選取狀態；decision：一次決策的白話、函式寫法與判決；useReturnPoint：從評分返回的位置。首屏與評分共用
+│   ├── components/         # SourceValue：數值與它的來源；LoadError：區塊讀不到檔時的說明；WrittenCall、ItemSwitcher：首屏與評分共用
 │   ├── format/             # 百分比、pp、缺值文字；顯示精度與單位換算常數只放這裡
 │   └── views/              # dashboard（頂列、側欄、手機章節選單，依序放九個區塊）、overview、comparison、confusion、training、resources、cases、playground、config
 │       └── <feature>/      # XxxSection.vue、components/、composables/、constants.ts
@@ -198,7 +198,9 @@ flowchart LR
 - 即時判斷區在這一段只做「沒有邀請」「推論服務離線」兩種狀態；執行紀錄區在第三段接上資料。
 - 已完成的區塊只列在 `src/constants.ts` 的 `ShownSectionSchema` 一處；`DashboardPage` 的 `SECTION_VIEWS` 以它為 key，少一個元件型別檢查就失敗。側欄與頁面只列這些區塊；連到其他區塊的按鈕，經 `useSelection` 的 `canShow` 判斷目標不在清單裡就不顯示。
 - 首屏（`views/overview`）：`useShowcase` 一律用 `cases/index.json` 的 `showcase.comparison`。網址沒有 `cmp` 或 `cmp` 等於它時，才讀網址的 `seed`、`item`，沒給時用 `showcase` 的預選；網址的 `cmp` 是別組比較時，首屏顯示預選題、不提示。網址指定的題目在該 seed 不屬於這組比較時，說明原因並給換題選單。換題選單第一組是 `showcase` 的兩題，其餘依所選 seed 的狀態分成改善、退化、都對、都錯，每項列出題號與摘要。單題明細用既有的明細 query，key 含資料集雜湊與題號，換題時舊回應不會蓋過新的。首屏已說過的摘要（headline 以 kind、其他以 `overview/constants.ts` 列的 id）不在下方重複；限制列寫單輪測試集、標註未經人工複核、區間只反映抽樣三件事，沒放進限制列的 limitation 留在下方清單。決策的白話說明與函式寫法由 `Call` 經以 action 為 key 的對照表產生；標題以 `kind` 為 key 查表，查不到用通用問句。判決的評語、顏色與分數以 `exact` 為 key 查表。全測試集的長條與題數讀 `experiments.json` 的格與 `counts`。
-- 逐題評分（`views/cases`）：同一個 `#cases` 區塊，題目由網址的 `item` 決定。檢查列寫成一張表，每列一個從 `CaseDetail` 取值的函式；語法失敗時後面的列回「未能判定」。原始 JSON 以文字插值呈現，不用 `v-html`。「回到實驗總覽」用 `router.back()`，沒有上一頁時改成 `router.push` 到首屏，焦點回到原按鈕。
+- 逐題評分（`views/cases`）：同一個 `#cases` 區塊，題目由網址的 `item` 決定。比較組與 seed 取網址的 `cmp`、`seed`，沒給時用 `cases/index.json` 的 `defaults`。網址指定的題目不受篩選影響；沒指定時，取通過 `status`、`subset`、`seed=all` 篩選的第一題，依退化、改善、都錯、都對排序，換題選單也只列通過篩選的題目。有篩選時顯示篩選條件、符合題數與清除按鈕；沒有題目通過時保留篩選並說明。檢查列寫成一張表，每列一個從 `RunDetail` 取值的函式：語法失敗時，Schema、動作、參數三列回「未能判定」；Schema 失敗時，動作與參數兩列寫「無效輸出，視為零次呼叫」；整題完全命中列一律取索引的 `exact`。參數列只在動作相同的配對上判定。原始 JSON 以文字插值呈現，不用 `v-html`。首屏與評分共用的呼叫寫法、判決與格子名稱放在 `src/composables/decision.ts`。
+- 進入與返回：「查看這題怎麼評分」把比較組、split、seed、狀態與題號寫進網址，並記下當時的網址、捲動位置與按鈕（`useReturnPoint`）。「回到實驗總覽」`router.push` 回記下的網址，還原捲動並把焦點放回原按鈕。不用 `router.back()`：在評分裡換過 seed 後，上一頁不是首屏。沒有記錄時（直接開分享連結）捲到首屏，焦點放在首屏的評分按鈕。退化案例列在首屏已顯示同一題時以 `v-show` 隱藏，保留展開狀態與按鈕。
+- 網址的 hash 記住目前的區塊：`show` 寫入 `#區塊`，`select` 與 `reset` 保留 hash。開啟帶 hash 的網址時，等所有資料檔讀完再捲到該區塊。
 - 版面寬度、首屏與評分的顏色 class 放在各自的 `constants.ts`。
 
 ### 3. 防止硬編碼（規格 5.5）

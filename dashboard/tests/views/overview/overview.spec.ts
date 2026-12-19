@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getCaseDetail, type CaseDetail, type CaseDetailInput } from '@/service/api/data';
 import { FindingsSchema } from '@/service/schema/findings';
 import DashboardPage from '@/views/dashboard/DashboardPage.vue';
-import { FIRST_SCREEN_FINDING_IDS, FORMAT_FAILURES, KIND_TITLES, LIMITS } from '@/views/overview/constants';
+import { FORMAT_FAILURES } from '@/constants';
+import { FIRST_SCREEN_FINDING_IDS, KIND_TITLES, LIMITS } from '@/views/overview/constants';
 import { serveFixture } from '../../helpers/api';
 import {
   DASHBOARD,
@@ -251,6 +252,25 @@ describe('the verdicts', () => {
     expect(byTest(host, 'decision-status')?.className).toContain('warning');
   });
 
+  it('quotes both model names in the outcome, so a Chinese and an English name both read', async () => {
+    const { data, host } = await overviewOf('a');
+    const { regressed } = data.caseIndex.showcase;
+    const names = (outcome: string) => [...outcome.matchAll(/「([^」]+)」/g)].map(match => match[1]);
+    expect(names(textOf(host, 'decision-outcome'))).toHaveLength(1);
+    await mounted?.router.push(`/?item=${regressed.item_id}&seed=${regressed.seed}`);
+    await vi.waitFor(() => expect(byTest(host, 'decision-card')?.dataset.item).toBe(regressed.item_id));
+    expect(names(textOf(host, 'decision-outcome'))).toHaveLength(2);
+  });
+
+  it('leaves out the regressed case below while the first screen shows that item at that seed', async () => {
+    const { data, host } = await overviewOf('a');
+    const { regressed } = data.caseIndex.showcase;
+    expect(byTest(host, 'regressed-case')?.style.display).toBe('');
+    await mounted?.router.push(`/?item=${regressed.item_id}&seed=${regressed.seed}`);
+    await vi.waitFor(() => expect(byTest(host, 'decision-card')?.dataset.item).toBe(regressed.item_id));
+    expect(byTest(host, 'regressed-case')?.style.display).toBe('none');
+  });
+
   it("never shows the previous item's words after a quick switch", async () => {
     const data = serveFixture('a');
     const { featured, regressed } = data.caseIndex.showcase;
@@ -399,7 +419,7 @@ describe('the summary under the first screen', () => {
 
   it.each([
     ['followup-improves', 'ablation', true],
-    ['still-missing-risk', 'cases', false],
+    ['still-missing-risk', 'cases', true],
     ['q4-for-cpu', 'resources', false]
   ] as const)('offers the evidence of %s in %s: %s', async (id, target, offered) => {
     const { data, section } = await overviewOf('a');

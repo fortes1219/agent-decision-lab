@@ -35,6 +35,17 @@ export const fixtureDetail = (variant: Variant, input: CaseDetailInput) =>
 export type FixtureData = ReturnType<typeof fixtureData>;
 
 /**
+ * The item the scoring opens on for a comparison at a seed when the address names none: the first
+ * regressed item, then improved, both wrong, both right (spec 4.7 lists regressed items first).
+ */
+export const firstCaseOf = (data: FixtureData, comparison: string, seed: number | null) =>
+  (['regressed', 'improved', 'both_wrong', 'both_right'] as const).flatMap(status =>
+    data.caseIndex.items.filter(item =>
+      item.comparisons.some(row => row.comparison === comparison && row.seed === seed && row.status === status)
+    )
+  )[0];
+
+/**
  * Every file a `data-ref` on the page can point into, by its name in the export: the served (maybe
  * edited) files, and the others as written.
  */

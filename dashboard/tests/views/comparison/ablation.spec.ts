@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DIFF_TEXT } from '@/views/comparison/constants';
 import DashboardPage from '@/views/dashboard/DashboardPage.vue';
 import { serveFixture } from '../../helpers/api';
-import { documentsOf, fixtureData, type FixtureData, type Variant } from '../../helpers/fixtures';
+import { documentsOf, firstCaseOf, fixtureData, type FixtureData, type Variant } from '../../helpers/fixtures';
 import { byTest, mountPage } from '../../helpers/mount';
 import { refCount, wrongRefs } from '../../helpers/refs';
 
@@ -72,11 +72,23 @@ describe('the ablation table', () => {
     expect(data.experiments.not_run.every(name => notRun.includes(name))).toBe(true);
   });
 
-  it('offers no way to the cases while that section is not on the page', async () => {
-    const { section } = await ablationOf('a');
-    const text = section.textContent ?? '';
-    expect(section.querySelector('[data-test="diff-table"] tbody tr')).not.toBeNull();
-    expect(section.querySelector('[data-test^="open-cases-"]')).toBeNull();
-    expect(text).not.toContain(DIFF_TEXT.open);
+  it('opens an ablation in the cases section with its pair of runs and split, on an item of that comparison', async () => {
+    const { data, section, router } = await ablationOf('a');
+    const button = section.querySelector<HTMLElement>('[data-test="open-cases-followup-old..followup-new"]');
+    expect(button?.textContent).toContain(DIFF_TEXT.open);
+    button?.click();
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query).toEqual({
+        metric: 'tool_call_set_exact_match',
+        cmp: 'followup-old..followup-new',
+        split: 'test_followup'
+      })
+    );
+    expect(router.currentRoute.value.hash).toBe('#cases');
+    const first = firstCaseOf(data, 'followup-old..followup-new', data.caseIndex.defaults.seed);
+    const cases = section.ownerDocument.querySelector<HTMLElement>('[data-test="section-cases"]');
+    await vi.waitFor(() =>
+      expect(cases?.querySelector('[data-test="scoring-item"]')?.textContent).toBe(first?.item_id)
+    );
   });
 });

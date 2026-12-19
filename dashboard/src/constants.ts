@@ -1,13 +1,24 @@
 import type { z } from 'zod';
 import type { AppErrorSource } from '@/service/error';
-import type { Action, Direction, Metric, Split, Verdict } from '@/service/schema/common';
+import type {
+  Action,
+  CallArgument,
+  Direction,
+  DocType,
+  MarketField,
+  Metric,
+  MissingInfo,
+  Split,
+  Status,
+  Verdict
+} from '@/service/schema/common';
 import { SectionSchema, type Section } from '@/service/schema/findings';
 
 /**
  * The sections built so far, in page order. The side menu, the page and every link to a section
  * list only these, so no link leads to a heading with nothing under it (spec section 3).
  */
-export const ShownSectionSchema = SectionSchema.extract(['overview', 'grid', 'ablation']);
+export const ShownSectionSchema = SectionSchema.extract(['overview', 'grid', 'ablation', 'cases']);
 export type ShownSection = z.infer<typeof ShownSectionSchema>;
 
 /** The side menu, in the order the spec lists the sections (spec section 3). */
@@ -18,7 +29,7 @@ export const SECTION_LABELS: Record<Section, string> = {
   training: '訓練曲線',
   ablation: '實驗對照',
   resources: '資源用量',
-  cases: '逐題案例',
+  cases: '逐題評分',
   playground: '即時判斷與執行紀錄',
   config: '設定與重現'
 };
@@ -112,3 +123,82 @@ export const ACTION_LABELS: Record<Action, string> = {
   clarify: '反問',
   out_of_scope: '越界'
 };
+
+/** What a clarify asks for, as a decision's plain sentence says it. */
+export const MISSING_ASK_LABELS: Record<MissingInfo, string> = {
+  company: '指的是哪家公司',
+  time_range: '要查的時間範圍',
+  metric: '要看的數據'
+};
+
+export const MARKET_FIELD_LABELS: Record<MarketField, string> = {
+  price: '股價',
+  volume: '成交量',
+  change: '漲跌'
+};
+
+export const DOC_TYPE_LABELS: Record<DocType, string> = {
+  financial_report: '財報',
+  news: '新聞',
+  research: '研究報告'
+};
+
+/** The arguments each action is written with, in order. */
+export const ACTION_ARGUMENTS: Record<Action, CallArgument[]> = {
+  market_data: ['company', 'field'],
+  retrieve: ['company', 'doc_type'],
+  clarify: ['missing'],
+  out_of_scope: []
+};
+
+/** One call in plain words; the labels are already looked up. */
+export const ACTION_SENTENCES: Record<
+  Action,
+  (args: { company: string; field: string; doc: string; asks: string }) => string
+> = {
+  market_data: ({ company, field }) => `查「${company}」的${field}`,
+  retrieve: ({ company, doc }) => `找「${company}」的${doc}`,
+  clarify: ({ asks }) => `先追問使用者${asks}`,
+  out_of_scope: () => '判定問題超出服務範圍'
+};
+
+/** Joins the sentences of several calls. */
+export const CALL_JOINER = '，並';
+
+/** Why an output could not be read as a decision; the scorer counts it as no calls at all. */
+export const FORMAT_FAILURES = {
+  syntax: { sentence: '輸出不是合法的 JSON', note: '評分時視為沒有呼叫任何工具。' },
+  schema: { sentence: 'JSON 不符合決策 Schema', note: '評分時視為沒有呼叫任何工具。' }
+};
+
+/** One side's verdict, by whether the whole item was exactly right. */
+export const EXACT_VERDICTS = {
+  true: { label: '完全命中', icon: 'i-lucide-check', color: 'success', score: '得 1 分', panel: 'bg-success/10' },
+  false: { label: '決策錯誤', icon: 'i-lucide-x', color: 'error', score: '得 0 分', panel: 'bg-elevated/50' }
+} as const;
+
+/** Improved and regressed in blue and orange with an arrow; the rest neutral (spec section 7). */
+export const STATUS_STYLES: Record<Status, { color: 'info' | 'warning' | 'neutral'; icon: string; label: string }> = {
+  improved: { color: 'info', icon: 'i-lucide-arrow-up-right', label: '改善' },
+  regressed: { color: 'warning', icon: 'i-lucide-arrow-down-right', label: '退化' },
+  both_right: { color: 'neutral', icon: 'i-lucide-equal', label: '都對' },
+  both_wrong: { color: 'neutral', icon: 'i-lucide-equal', label: '都錯' }
+};
+
+/** The dark bar is kept for the question alone, on the first screen and in the scoring (spec section 7). */
+export const QUESTION_BAR_CLASS =
+  'flex flex-col gap-2 rounded-lg bg-neutral-900 px-5 py-4 text-white sm:flex-row sm:items-center sm:justify-between dark:bg-neutral-800';
+
+/** The first screen's scoring button: the way back focuses it when the scoring was opened from a link. */
+export const FIRST_SCREEN_SCORE_ID = 'first-screen-score';
+
+/** The item and seed menus, on the first screen and in the scoring. */
+export const SWITCHER_TEXT = {
+  item: '換一題',
+  search: '搜尋題號或摘要',
+  seed: '訓練 seed',
+  seedOption: (seed: number) => `seed ${seed}`
+};
+
+/** Said wherever items or their labels are shown: nobody has checked them by hand yet. */
+export const LABELLED_NOTE = '題目與標註由模型產生，尚未經人工複核';

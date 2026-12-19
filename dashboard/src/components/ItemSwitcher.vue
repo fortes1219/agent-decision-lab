@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { z } from 'zod';
-import { OVERVIEW_TEXT } from '../constants';
+import { SWITCHER_TEXT } from '@/constants';
 
 /**
- * The item and the seed the first screen shows. The seed only changes the candidate's run: the
- * baseline was run once. Items come grouped: the showcase pair first, then by status at this seed.
+ * The item and the seed an item view shows. The seed only changes the candidate's run: the baseline
+ * was run once. Items come grouped, each group headed by a label.
  */
 const props = defineProps<{
   itemId?: string;
@@ -16,7 +16,7 @@ const props = defineProps<{
 const emit = defineEmits<{ item: [id: string]; seed: [seed: number] }>();
 
 const seedItems = computed(() =>
-  props.seeds.flatMap(seed => (seed === null ? [] : [{ label: `seed ${seed}`, value: seed }]))
+  props.seeds.flatMap(seed => (seed === null ? [] : [{ label: SWITCHER_TEXT.seedOption(seed), value: seed }]))
 );
 
 /** The menus give back an untyped value; only an item id or a seed changes the selection. */
@@ -38,7 +38,7 @@ const onSeed = (value: unknown) => {
       :items="seedItems"
       size="sm"
       class="w-32"
-      :aria-label="OVERVIEW_TEXT.seed"
+      :aria-label="SWITCHER_TEXT.seed"
       data-test="seed-select"
       @update:model-value="onSeed"
     />
@@ -48,8 +48,9 @@ const onSeed = (value: unknown) => {
       value-key="value"
       size="sm"
       class="w-64"
-      :placeholder="OVERVIEW_TEXT.switchItem"
-      :aria-label="OVERVIEW_TEXT.switchItem"
+      :placeholder="SWITCHER_TEXT.item"
+      :search-input="{ placeholder: SWITCHER_TEXT.search }"
+      :aria-label="SWITCHER_TEXT.item"
       data-test="item-switcher"
       @update:model-value="onItem"
     />

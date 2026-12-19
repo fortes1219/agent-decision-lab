@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DIFF_TEXT } from '@/views/comparison/constants';
 import DashboardPage from '@/views/dashboard/DashboardPage.vue';
 import { serveFixture } from '../../helpers/api';
-import { documentsOf, fixtureData, type FixtureData, type Variant } from '../../helpers/fixtures';
+import { documentsOf, firstCaseOf, fixtureData, type FixtureData, type Variant } from '../../helpers/fixtures';
 import { byTest, mountPage } from '../../helpers/mount';
 import { refCount, wrongRefs } from '../../helpers/refs';
 
@@ -156,11 +156,21 @@ describe('the 2×2 grid and its differences', () => {
     expect(low('e1-A..e1-C')?.textContent).toBe('0.00 pp');
   });
 
-  it('offers no way to the cases while that section is not on the page', async () => {
-    const { section } = await gridOf('a');
-    expect(section.querySelector('[data-test="diff-table"] tbody tr')).not.toBeNull();
-    expect(section.querySelector('[data-test^="open-cases-"]')).toBeNull();
-    expect(section.textContent).not.toContain(DIFF_TEXT.open);
+  it('opens a comparison in the cases section with its pair of runs, on an item of that comparison', async () => {
+    const { data, host, section, router } = await gridOf('a');
+    const button = section.querySelector<HTMLElement>('[data-test="open-cases-e1-A..e1-C"]');
+    expect(button?.textContent).toContain(DIFF_TEXT.open);
+    button?.click();
+    await vi.waitFor(() =>
+      expect(router.currentRoute.value.query).toEqual({
+        metric: 'tool_call_set_exact_match',
+        cmp: 'e1-A..e1-C',
+        split: 'test'
+      })
+    );
+    expect(router.currentRoute.value.hash).toBe('#cases');
+    const first = firstCaseOf(data, 'e1-A..e1-C', data.caseIndex.defaults.seed);
+    await vi.waitFor(() => expect(byTest(host, 'scoring-item')?.textContent).toBe(first?.item_id));
   });
 });
 

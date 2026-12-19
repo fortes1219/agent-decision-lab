@@ -1,26 +1,27 @@
 <script setup lang="ts">
+import ItemSwitcher from '@/components/ItemSwitcher.vue';
 import LoadError from '@/components/LoadError.vue';
-import { SPLIT_LABELS } from '@/constants';
+import { FIRST_SCREEN_SCORE_ID, SPLIT_LABELS } from '@/constants';
 import { useSelection } from '@/composables/useSelection';
 import DecisionCard from './components/DecisionCard.vue';
 import FindingBlock from './components/FindingBlock.vue';
 import FindingText from './components/FindingText.vue';
 import FormatGapCard from './components/FormatGapCard.vue';
-import ItemSwitcher from './components/ItemSwitcher.vue';
 import OtherExperimentNote from './components/OtherExperimentNote.vue';
 import WholeSetCard from './components/WholeSetCard.vue';
 import { GENERIC_TITLE, LIMITS, OVERVIEW_TEXT } from './constants';
 import { useOverview } from './composables/useOverview';
-import { useRegressedCase, useShowcase } from './composables/useShowcase';
+import { useRegressedCase, useScoreEntry, useShowcase } from './composables/useShowcase';
 import { useTotals } from './composables/useTotals';
 
 const showcase = useShowcase();
-const regressed = useRegressedCase();
+const { decision, detailError, retry, itemId, seed, seeds, groups, notFound, split, setItem, setSeed } = showcase;
+const regressed = useRegressedCase(decision);
 const { error: totalsError, totals, toGrid } = useTotals();
 const { error, risks, findings, limitations, canOpen, open } = useOverview();
 const { canShow } = useSelection();
 const scorable = canShow('cases');
-const { decision, detailError, retry, itemId, seed, seeds, groups, notFound, split, setItem, setSeed } = showcase;
+const score = useScoreEntry();
 </script>
 
 <template>
@@ -49,7 +50,9 @@ const { decision, detailError, retry, itemId, seed, seeds, groups, notFound, spl
           :decision="decision"
           :error="detailError"
           :scorable="scorable"
+          :score-id="FIRST_SCREEN_SCORE_ID"
           @retry="retry"
+          @score="button => decision && score(decision, button)"
         >
           <template #controls>
             <ItemSwitcher
@@ -73,7 +76,12 @@ const { decision, detailError, retry, itemId, seed, seeds, groups, notFound, spl
       </p>
     </div>
 
-    <UCollapsible v-if="regressed.decision.value" class="space-y-3" data-test="regressed-case">
+    <UCollapsible
+      v-if="regressed.decision.value"
+      v-show="!regressed.repeated.value"
+      class="space-y-3"
+      data-test="regressed-case"
+    >
       <UButton
         color="neutral"
         variant="soft"
@@ -94,6 +102,7 @@ const { decision, detailError, retry, itemId, seed, seeds, groups, notFound, spl
           :error="regressed.error.value"
           :scorable="scorable"
           @retry="regressed.retry"
+          @score="button => regressed.decision.value && score(regressed.decision.value, button)"
         />
       </template>
     </UCollapsible>

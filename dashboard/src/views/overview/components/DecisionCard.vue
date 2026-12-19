@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import LoadError from '@/components/LoadError.vue';
+import { QUESTION_BAR_CLASS } from '@/constants';
 import type { AppError } from '@/service/error';
-import { OVERVIEW_TEXT, PROMPT_BAR_CLASS } from '../constants';
+import { OVERVIEW_TEXT } from '../constants';
 import type { Decision } from '../composables/decision';
 import DecisionSide from './DecisionSide.vue';
 
@@ -9,8 +10,11 @@ import DecisionSide from './DecisionSide.vue';
  * One item, two decisions (spec 4.1, item 2): the question in the dark bar with the gold answer, the
  * two sides at equal width, and the pair's outcome. On a phone: question, gold, B, D, then the outcome.
  */
-defineProps<{ decision: Decision; error?: AppError | null; scorable?: boolean }>();
-defineEmits<{ retry: []; score: [] }>();
+defineProps<{ decision: Decision; error?: AppError | null; scorable?: boolean; scoreId?: string }>();
+const emit = defineEmits<{ retry: []; score: [button: HTMLElement] }>();
+
+/** The button goes with the event, so the way back can put the focus on it again. */
+const onScore = (event: MouseEvent) => event.currentTarget instanceof HTMLElement && emit('score', event.currentTarget);
 </script>
 
 <template>
@@ -23,7 +27,7 @@ defineEmits<{ retry: []; score: [] }>();
     </template>
     <div class="space-y-4">
       <LoadError v-if="error" :error="error" retryable @retry="$emit('retry')" />
-      <div :class="PROMPT_BAR_CLASS">
+      <div :class="QUESTION_BAR_CLASS">
         <p class="text-xl font-semibold" data-test="decision-prompt">「{{ decision.prompt ?? decision.summary }}」</p>
         <p v-if="decision.gold" class="text-sm">
           <span class="mr-2 opacity-70">{{ OVERVIEW_TEXT.gold }}</span>
@@ -46,9 +50,14 @@ defineEmits<{ retry: []; score: [] }>();
           >
           <strong>{{ decision.outcome }}</strong>
         </p>
-        <UButton v-if="scorable" trailing-icon="i-lucide-arrow-right" data-test="score-item" @click="$emit('score')">{{
-          OVERVIEW_TEXT.scoring
-        }}</UButton>
+        <UButton
+          v-if="scorable"
+          :id="scoreId"
+          trailing-icon="i-lucide-arrow-right"
+          data-test="score-item"
+          @click="onScore"
+          >{{ OVERVIEW_TEXT.scoring }}</UButton
+        >
       </div>
     </div>
   </UCard>

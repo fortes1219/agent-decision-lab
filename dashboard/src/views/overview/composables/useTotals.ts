@@ -5,7 +5,7 @@ import { useExperimentsQuery } from '@/queries/use-experiments-query';
 import type { Cell, Comparison, ComparisonMetric, Experiment, Experiments } from '@/service/api/data';
 import type { Metric } from '@/service/schema/common';
 import { refOf, type RefStep } from '@/service/ref';
-import { cellNameOf } from './decision';
+import { cellNameOf } from '@/composables/decision';
 
 const experimentRef = (id: string, ...rest: RefStep[]) => refOf('experiments.json', ['experiments', 'id', id], ...rest);
 

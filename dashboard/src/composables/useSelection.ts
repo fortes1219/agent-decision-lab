@@ -12,7 +12,7 @@ export interface UseSelection {
   invalid: ComputedRef<SelectionKey[]>;
   /** Changes some keys and keeps the rest: one history entry, so the back button undoes it. */
   select: (patch: Selection) => Promise<unknown>;
-  /** Scrolls to a section; with a selection, the address holds exactly that selection first. */
+  /** Scrolls to a section and names it in the hash; with a selection, the address holds exactly that selection. */
   show: (section: Section, selection?: Selection) => Promise<void>;
   /** Whether a section is on the page; a link to one that is not stays hidden. */
   canShow: (section: Section) => boolean;
@@ -53,7 +53,7 @@ export const selectionOf = (evidence: Evidence): Selection => ({
   item: undefined
 });
 
-const scrollTo = (section: Section) => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
+export const scrollTo = (section: Section) => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });
 
 /** The selection the summary, the comparisons and the cases share, kept in the address's query. */
 export function useSelection(): UseSelection {
@@ -64,15 +64,17 @@ export function useSelection(): UseSelection {
   const withoutKeys = (keys: readonly SelectionKey[]) =>
     Object.fromEntries(Object.entries(route.query).filter(([key]) => !keys.some(dropped => dropped === key)));
 
+  // The hash names the section in view, so a reload or a shared link opens there; changing the
+  // selection keeps it.
   return {
     selection: computed(() => parsed.value.selection),
     invalid: computed(() => parsed.value.invalid),
-    select: patch => router.push({ query: { ...route.query, ...queryOf(patch) } }),
+    select: patch => router.push({ query: { ...route.query, ...queryOf(patch) }, hash: route.hash }),
     show: async (section, selection) => {
-      await (selection ? router.push({ query: queryOf(selection) }) : undefined);
+      await router.push({ query: selection ? queryOf(selection) : route.query, hash: `#${section}` });
       scrollTo(section);
     },
     canShow: section => ShownSectionSchema.safeParse(section).success,
-    reset: keys => router.replace({ query: withoutKeys(keys) })
+    reset: keys => router.replace({ query: withoutKeys(keys), hash: route.hash })
   };
 }
