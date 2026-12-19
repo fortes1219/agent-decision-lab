@@ -1,12 +1,12 @@
 # Implementation Plan: 實驗儀表板
 
-**Branch**: `dev/rc-0.1.0` | **Date**: 2026-12-18 | **Spec**: `specs/004-dashboard/spec.md`（v0.4，SHA-256 `afb4cc357b102c77570a17d159506fd3a04b8cb784dce46bba56c5f8d8c01a6b`）
+**Branch**: `dev/rc-0.1.0` | **Date**: 2026-12-19 | **Spec**: `specs/004-dashboard/spec.md`（v0.5，SHA-256 `c18cedfa58d08fe8fb7e894f321abcf0f7665238b01fb0b03cccba2d677dd13d`）
 
 ## Summary
 
 Python 匯出程式唯讀載入 `results/`、`datasets/`、`configs/`，沿用 `src/metrics.py` 重算與配對，通過驗證後把公開 JSON 寫到 `dashboard/public/data/`。Vue 單頁讀這些 JSON 畫出九個區塊：每份 JSON 先過 Zod schema，由 TanStack Query 讀取與快取，選取狀態放在網址 query；介面用 Nuxt UI，圖表用 Nuxt UI 的 `UChart` 搭配 TanStack Charts。Agent 執行紀錄由 LangGraph agent 在執行時寫出，決策來自 llama.cpp 上的重訓版 Q4_K_M。即時判斷經 Rust gateway 轉給兩個 llama-server。全部以 Docker Compose 部署。
 
-分五段依序做：資料匯出 → 靜態儀表板 → 執行紀錄 → 即時判斷與 gateway → Docker。
+分五段依序做：資料匯出 → 靜態儀表板 → 執行紀錄 → 即時判斷與 gateway → Docker。靜態儀表板先打通「首屏 → 逐題評分 → 返回」，再補其他區塊。
 
 ## Technical Context
 
@@ -29,6 +29,7 @@ Python 匯出程式唯讀載入 `results/`、`datasets/`、`configs/`，沿用 `
 - pytest 逾時 600 秒（匯出會重跑配對）；`npm run build` 逾時 600 秒；`npm install`、`cargo fetch` 只在需要時單獨執行。
 - 錄製執行紀錄只用 CPU，llama-server 以 below-normal 優先權、`-t 2` 執行；開錄前先確認這台機器沒有其他吃重 CPU 的工作。
 - Docker Desktop 沒有啟動時停下回報，不自行啟動。
+- 畫面驗收用本機 Chrome 的無頭模式對 `npm run dev` 截圖，尺寸 1440 × 900、1366 × 768、390 寬；截圖只留在本機，不進 repo。
 
 ## Constitution Check
 
@@ -124,6 +125,8 @@ tests/dashboard/            # 匯出的 pytest
 - 錯誤標籤依配對結果：`format`（輸出不合法）、`clarify_timing`（標準與預測對 clarify 的有無不同）、`action`、`company`、`other_params`、`missed`、`extra`。
 - 混淆矩陣沿用 `src.metrics.pair` 的配對順序。列是標準動作加「多出」，欄是預測動作加「漏掉」「格式錯誤」；不合法輸出的標準動作全部算「格式錯誤」，不再算漏掉。每格記決策次數、涉及的題號；對角線另記參數不符次數。
 - 匯出時逐題核對索引與明細：鍵唯一、路徑不衝突、四類題數合計等於配對題數，否則停止。
+- 首屏預選：`dashboard.yaml` 的 `showcase` 有 `experiment`、`pair`（寫法同 `cases.default`），以及 `featured`、`regressed` 兩筆，各自是 `{seed, item}`（`featured` 是 te-0121 seed 17，`regressed` 是 te-0243 seed 17）。匯出成 `cases/index.json` 的 `showcase`：比較 ID、split，與兩筆 `{seed, item_id}`。任一筆不在索引裡，或 `regressed` 那筆在該比較組與 seed 的狀態不是 `regressed`，就停止。
+- 題數：`experiments.json` 每格加 `counts`，每個 run 一筆：`run`、`total`、`exact`、`valid`、`valid_not_exact`。由逐題的 `exact` 與 `valid` 旗標計數，與 `metrics.json` 的比率乘回題數一致，否則停止。
 
 **摘要**
 
@@ -135,6 +138,7 @@ tests/dashboard/            # 匯出的 pytest
 - JSON 以固定鍵順序、`ensure_ascii=False`、`allow_nan=False`、LF 寫出；不寫建置時間與絕對路徑。同一份輸入跑兩次要位元組一致（測試）。
 - 只取代先前匯出的資料夾（有 `manifest.json`）；`--out` 指到其他已存在的資料夾就停止，不刪任何東西。
 - `manifest.json` 記 schema 版本、匯出時的 commit 與工作目錄是否有未提交的變更、來源清單、輸出清單與雜湊、資料集雜湊、執行紀錄清單。`--root` 不是有 commit 的 git checkout 時停止。
+- `--check` 在記憶體重建後與磁碟上的檔逐位元組比對。commit 與未提交變更兩欄取自磁碟上的 `manifest.json`：把匯出結果 commit 之後 HEAD 會前進，這兩欄本來就重現不了。磁碟上沒有或讀不懂 `manifest.json` 時，`manifest.json` 算不同。
 
 ### 2. 靜態儀表板
 
@@ -171,7 +175,7 @@ flowchart LR
 
 **選取狀態**
 
-- `composables/useSelection.ts`：以 `computed` 從 `route.query` 派生比較組、split、seed、狀態、題目與其他篩選；query 先過一個 Zod schema，未給的欄位取 `dashboard.yaml` 匯出的預設值。複合的參數（例如矩陣格是 run、列、欄三段）由這個 schema 解析成物件，判斷式裡不再 `split` 字串，也不用 `!` 或 `as` 壓型別。
+- `composables/useSelection.ts`：以 `computed` 從 `route.query` 派生比較組、split、seed、狀態、題目（`item`）與其他篩選；query 先過一個 Zod schema，未給的欄位取 `dashboard.yaml` 匯出的預設值。複合的參數（例如矩陣格是 run、列、欄三段）由這個 schema 解析成物件，判斷式裡不再 `split` 字串，也不用 `!` 或 `as` 壓型別。
 - 讀者的選擇用 `router.push`；不合法的組合顯示原因與重設按鈕，重設用 `router.replace`；已經一致就不動。
 - 網址只放公開識別碼，邀請憑證不進 query。
 
@@ -192,6 +196,10 @@ flowchart LR
 - 淺色與深色模式用 Nuxt UI 的 color mode；顏色語意照規格第 7 節，對應的 class 放在各區塊的 `constants.ts`。`constants.ts` 只放 class、版面尺寸與標籤。
 - 可互動或有狀態的節點加 `data-test`。
 - 即時判斷區在這一段只做「沒有邀請」「推論服務離線」兩種狀態；執行紀錄區在第三段接上資料。
+- `DashboardPage` 的側欄與頁面只列 `SECTION_VIEWS` 裡有元件的區塊；連到其他區塊的按鈕，目標不在 `SECTION_VIEWS` 就不顯示。
+- 首屏（`views/overview`）：`useShowcase` 從網址的 `cmp`、`seed`、`item` 取展示題，沒給時用 `cases/index.json` 的 `showcase`；單題明細用既有的明細 query，key 含題號，換題時舊回應不會蓋過新的。決策的白話說明與函式寫法由 `Call` 經以 action 為 key 的對照表產生；標題以 `kind` 為 key 查表，查不到用通用問句。判決的評語、顏色與分數以 `exact` 為 key 查表。全測試集的長條與題數讀 `experiments.json` 的格與 `counts`。
+- 逐題評分（`views/cases`）：同一個 `#cases` 區塊，題目由網址的 `item` 決定。檢查列寫成一張表，每列一個從 `CaseDetail` 取值的函式；語法失敗時後面的列回「未能判定」。原始 JSON 以文字插值呈現，不用 `v-html`。「回到實驗總覽」用 `router.back()`，沒有上一頁時改成 `router.push` 到首屏，焦點回到原按鈕。
+- 版面寬度、首屏與評分的顏色 class 放在各自的 `constants.ts`。
 
 ### 3. 防止硬編碼（規格 5.5）
 
