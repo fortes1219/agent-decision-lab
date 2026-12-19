@@ -44,7 +44,7 @@ export type AblationDetail = AblationView['details'][number];
 
 export function useAblation() {
   const experiments = useExperimentsQuery();
-  const { selection, show } = useSelection();
+  const { selection, show, canShow } = useSelection();
   const ablation = computed(() => {
     const data = experiments.data.value;
     return data && ablationOf(data, metricOf(data, selection.value), comparisonOf(data, selection.value));
@@ -52,6 +52,8 @@ export function useAblation() {
   return {
     error: computed(() => experiments.error.value),
     ablation,
+    /** Whether an ablation can open its cases: only once the cases section is on the page. */
+    openable: canShow('cases'),
     open: (row: DiffRow) => ablation.value && show('cases', casesOf(row, ablation.value.metric))
   };
 }

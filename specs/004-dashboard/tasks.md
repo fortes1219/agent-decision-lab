@@ -31,18 +31,18 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 用處：讀者 30 秒內看到主要比較與代價，點結論或差值會帶著條件往下找證據。
   - 測試：資料替換（兩批合成資料的摘要、四格、差值點、區間與題數逐欄相符）、缺值文字、網址還原與上一頁、不合法組合的原因與重設、區間碰零與越低越好的判讀。
   - 驗收：`npm run build` 結束碼 0。
-- [ ] T019 修正 `--check`：commit 與未提交變更兩欄取自磁碟上的 `manifest.json`（plan 的「寫檔」）。只改 `src/dashboard/export.py` 與 `tests/dashboard/test_export.py`。
+- [x] T019 修正 `--check`：commit 與未提交變更兩欄取自磁碟上的 `manifest.json`（plan 的「寫檔」）。只改 `src/dashboard/export.py` 與 `tests/dashboard/test_export.py`。
   - 用處：把匯出結果 commit 之後，README 教的 `--check` 仍然回 0；資料真的和來源不一致時才回 1。
   - 測試：匯出後 HEAD 前進、工作目錄變乾淨，`--check` 回 0；改一個資料檔回 1；`manifest.json` 壞掉回 1。
   - 驗收：`uv run pytest tests/dashboard` 通過，新測試在修正前是紅的。
-- [ ] T020 匯出首屏預選與題數：`configs/dashboard/dashboard.yaml` 加 `showcase`；`src/dashboard/contract.py`、`build.py`、`cases.py` 匯出 `cases/index.json` 的 `showcase` 與 `experiments.json` 每格的 `counts`；`tests/dashboard/fixture.py` 的合成資料補齊雙方皆對、皆錯、語法錯誤、Schema 失敗、重複呼叫，以及改善與退化的展示題。只改 Python 與設定，不改 `dashboard/`。
+- [x] T020 匯出首屏預選與題數：`configs/dashboard/dashboard.yaml` 加 `showcase`；`src/dashboard/contract.py`、`build.py`、`cases.py` 匯出 `cases/index.json` 的 `showcase` 與 `experiments.json` 每格的 `counts`；`tests/dashboard/fixture.py` 的合成資料補齊雙方皆對、皆錯、語法錯誤、Schema 失敗、重複呼叫，以及改善與退化的展示題。只改 Python 與設定，不改 `dashboard/`。
   - 用處：首屏的展示題與題數都有匯出欄位可追，不從四捨五入的比率回推。
   - 測試：兩筆預選任一筆不在索引裡就停止；退化案例那筆的狀態不是退化就停止；題數與 `metrics.json` 的比率乘回題數一致；`valid_not_exact` 由逐題旗標計算；兩批合成資料的題數不同。
   - 驗收：`uv run pytest tests/dashboard` 通過。
-- [ ] T009 重新匯出 `dashboard/public/data/`：T019、T020 都 commit 之後，先確認被追蹤的檔都沒有修改（`uncommitted_changes` 取自 `git status --porcelain --untracked-files=no`，工作目錄裡改過的 `schema.spec.ts` 要先回到 HEAD 的內容），執行 `uv run python -m src.dashboard.export`；匯出完才改下面這些檔：重新產生 `dashboard/tests/fixtures/a`、`b`；前端 Zod schema 加上 `showcase` 與 `counts`；`tests/service/schema.spec.ts` 的漂移測試加上這個資料夾；新增 `dashboard/README.md` 寫出打開頁面與更新資料的指令。一次 commit。
+- [x] T009 重新匯出 `dashboard/public/data/`：T019、T020 都 commit 之後，先確認被追蹤的檔都沒有修改（`uncommitted_changes` 取自 `git status --porcelain --untracked-files=no`，工作目錄裡改過的 `schema.spec.ts` 要先回到 HEAD 的內容），執行 `uv run python -m src.dashboard.export`；匯出完才改下面這些檔：重新產生 `dashboard/tests/fixtures/a`、`b`；前端 Zod schema 加上 `showcase` 與 `counts`；`tests/service/schema.spec.ts` 的漂移測試加上這個資料夾；新增 `dashboard/README.md` 寫出打開頁面與更新資料的指令。一次 commit。
   - 用處：`manifest.json` 記的是已 commit 的匯出程式，`uncommitted_changes` 為 false，「設定與重現」區寫的版本可以追查；人照 README 就能自己打開頁面。
   - 驗收：`manifest.json` 的 `exporter_commit` 等於匯出當下的 HEAD、`uncommitted_changes` 為 false；`--check` 結束碼 0；`npm run build` 結束碼 0；`npm run dev` 後首頁與 `data/manifest.json` 回 200。
-- [ ] T021 隱藏未完成的區塊：`views/dashboard` 的側欄與頁面只列已完成的區塊；連到未完成區塊的按鈕不顯示；390 寬不發生整頁水平捲動。
+- [x] T021 隱藏未完成的區塊：`views/dashboard` 的側欄與頁面只列已完成的區塊；連到未完成區塊的按鈕不顯示；390 寬不發生整頁水平捲動。
   - 用處：讀者不會捲到只有標題的區塊，也不會被按鈕帶到空標題。
   - 測試：側欄項目與頁面區塊都等於已完成的清單；研究摘要裡指向未完成區塊的「看證據」不出現。
   - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。

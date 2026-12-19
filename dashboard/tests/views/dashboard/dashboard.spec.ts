@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SECTION_LABELS } from '@/constants';
+import { SectionSchema } from '@/service/schema/findings';
 import { getExperiments, getManifest } from '@/service/api/data';
 import DashboardPage from '@/views/dashboard/DashboardPage.vue';
 import { serveFixture } from '../../helpers/api';
@@ -14,6 +15,9 @@ vi.mock('@/service/api/data', () => ({
   getRuns: vi.fn()
 }));
 
+/** The sections built so far, in the spec order; each card that builds one adds it here. */
+const BUILT = ['overview', 'grid', 'ablation'];
+
 const contractError = { source: 'contract', message: 'response did not match contract' };
 
 let mounted: Awaited<ReturnType<typeof mountPage>> | undefined;
@@ -21,13 +25,15 @@ let mounted: Awaited<ReturnType<typeof mountPage>> | undefined;
 afterEach(() => mounted?.unmount());
 
 describe('the top bar and the side menu', () => {
-  it('lists every section in the spec order', async () => {
+  it('lists only the built sections, in the spec order, in the menu and on the page', async () => {
     serveFixture('a');
     mounted = await mountPage(DashboardPage);
     const host = mounted.host;
-    const menu = byTest(host, 'section-menu');
-    expect(Object.values(SECTION_LABELS).every(label => menu?.textContent?.includes(label))).toBe(true);
-    expect(Object.keys(SECTION_LABELS).every(section => byTest(host, `section-${section}`))).toBe(true);
+    const menu = byTest(host, 'section-menu')?.textContent ?? '';
+    const inMenu = SectionSchema.options.filter(section => menu.includes(SECTION_LABELS[section]));
+    const pageSections = [...host.querySelectorAll('section[data-test^="section-"]')].map(section => section.id);
+    expect(inMenu).toEqual(BUILT);
+    expect(pageSections).toEqual(BUILT);
   });
 
   it.each(['a', 'b'] as const)('shows the result version and test hash of fixture %s', async variant => {

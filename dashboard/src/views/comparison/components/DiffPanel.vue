@@ -24,9 +24,9 @@ import VerdictLabel from './VerdictLabel.vue';
 
 /**
  * Comparisons as points with their intervals on one zero line (spec section 7), or as a table of
- * the same rows. Each row opens its pair of runs in the cases section.
+ * the same rows. When openable, each row opens its pair of runs in the cases section.
  */
-const props = defineProps<{ rows: DiffRow[]; selected?: string; showSplit?: boolean }>();
+const props = defineProps<{ rows: DiffRow[]; openable: boolean; selected?: string; showSplit?: boolean }>();
 const emit = defineEmits<{ open: [row: DiffRow] }>();
 
 const mode = ref<'chart' | 'table'>('chart');
@@ -87,7 +87,7 @@ const height = computed(() => props.rows.length * DIFF_ROW_HEIGHT + DIFF_CHART_P
 
 function openPoint(point: { datum: { id: string } } | null) {
   const row = props.rows.find(candidate => candidate.id === point?.datum.id);
-  return row && emit('open', row);
+  return props.openable && row && emit('open', row);
 }
 
 const columns = computed<TableColumn<DiffRow>[]>(() => [
@@ -99,7 +99,7 @@ const columns = computed<TableColumn<DiffRow>[]>(() => [
   { id: 'regressed', header: DIFF_TEXT.regressed },
   { id: 'improved', header: DIFF_TEXT.improved },
   { id: 'resamples', header: DIFF_TEXT.resamples },
-  { id: 'open', header: '' }
+  ...(props.openable ? [{ id: 'open', header: '' }] : [])
 ]);
 
 /** The table's slots give the row untyped; this reads it back as a DiffRow. */

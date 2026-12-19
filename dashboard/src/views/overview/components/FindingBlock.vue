@@ -3,8 +3,8 @@ import type { Finding } from '@/service/api/data';
 import { EVIDENCE_LABEL } from '../constants';
 import FindingText from './FindingText.vue';
 
-/** One finding as a paragraph: its title, its body and a way to its evidence. */
-defineProps<{ finding: Finding; headline?: boolean }>();
+/** One finding as a paragraph: its title, its body and, when its section is on the page, a way to its evidence. */
+defineProps<{ finding: Finding; openable: boolean; headline?: boolean }>();
 defineEmits<{ open: [finding: Finding] }>();
 </script>
 
@@ -17,7 +17,7 @@ defineEmits<{ open: [finding: Finding] }>();
       <FindingText :segments="finding.body" />
     </p>
     <UButton
-      v-if="finding.evidence"
+      v-if="openable"
       size="xs"
       variant="soft"
       trailing-icon="i-lucide-arrow-down-right"

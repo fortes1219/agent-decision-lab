@@ -10,7 +10,7 @@ import type { DiffRow } from '../composables/diff';
 import VerdictLabel from './VerdictLabel.vue';
 
 /** Each ablation, expandable: what it asks, what changed, every metric and how often raw outputs agreed. */
-const props = defineProps<{ details: AblationDetail[] }>();
+const props = defineProps<{ details: AblationDetail[]; openable: boolean }>();
 defineEmits<{ open: [row: DiffRow] }>();
 
 const items = computed(() => props.details.map(detail => ({ label: detail.title, value: detail.comparison, detail })));
@@ -37,7 +37,7 @@ const agreementRef = (comparison: string, run: string, field: string) =>
         <ul v-if="item.detail.notes.length" class="list-inside list-disc text-muted">
           <li v-for="note in item.detail.notes" :key="note">{{ note }}</li>
         </ul>
-        <dl v-if="item.detail.changes.length" class="grid grid-cols-[auto_auto_auto] gap-x-4 gap-y-0.5">
+        <dl v-if="item.detail.changes.length" class="grid grid-cols-[auto_auto_auto] gap-x-4 gap-y-0.5 wrap-anywhere">
           <dt class="text-muted">{{ ABLATION_TEXT.field }}</dt>
           <dt class="text-muted">{{ ABLATION_TEXT.baseline }}</dt>
           <dt class="text-muted">{{ ABLATION_TEXT.candidate }}</dt>
@@ -91,7 +91,7 @@ const agreementRef = (comparison: string, run: string, field: string) =>
           {{ ABLATION_TEXT.items }}
         </p>
         <UButton
-          v-if="item.detail.metrics[0]"
+          v-if="openable && item.detail.metrics[0]"
           size="xs"
           variant="soft"
           trailing-icon="i-lucide-arrow-down-right"

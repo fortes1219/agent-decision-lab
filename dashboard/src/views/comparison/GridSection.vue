@@ -10,8 +10,19 @@ import PerClassTable from './components/PerClassTable.vue';
 import { useGrid } from './composables/useGrid';
 import { GRID_TEXT } from './constants';
 
-const { error, grid, directions, conditions, promptFile, formatRows, metricItems, directionLabel, setMetric, open } =
-  useGrid();
+const {
+  error,
+  grid,
+  directions,
+  conditions,
+  promptFile,
+  formatRows,
+  metricItems,
+  directionLabel,
+  setMetric,
+  openable,
+  open
+} = useGrid();
 
 /** The select gives back a string; only a metric name changes the selection. */
 const onMetric = (value: unknown) => {
@@ -42,7 +53,7 @@ const onMetric = (value: unknown) => {
         <p class="text-sm font-medium">{{ GRID_TEXT.perClass }}</p>
         <PerClassTable :rows="grid.perClass" />
       </div>
-      <DiffPanel :rows="grid.diffs" :selected="grid.selected" @open="open" />
+      <DiffPanel :rows="grid.diffs" :selected="grid.selected" :openable="openable" @open="open" />
       <ConditionList v-if="conditions" :conditions="conditions" :prompt-file="promptFile" />
       <div v-if="formatRows" class="space-y-2">
         <p class="text-sm font-medium">{{ GRID_TEXT.formatErrors }}</p>

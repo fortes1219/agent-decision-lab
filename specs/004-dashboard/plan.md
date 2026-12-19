@@ -196,7 +196,7 @@ flowchart LR
 - 淺色與深色模式用 Nuxt UI 的 color mode；顏色語意照規格第 7 節，對應的 class 放在各區塊的 `constants.ts`。`constants.ts` 只放 class、版面尺寸與標籤。
 - 可互動或有狀態的節點加 `data-test`。
 - 即時判斷區在這一段只做「沒有邀請」「推論服務離線」兩種狀態；執行紀錄區在第三段接上資料。
-- `DashboardPage` 的側欄與頁面只列 `SECTION_VIEWS` 裡有元件的區塊；連到其他區塊的按鈕，目標不在 `SECTION_VIEWS` 就不顯示。
+- 已完成的區塊只列在 `src/constants.ts` 的 `ShownSectionSchema` 一處；`DashboardPage` 的 `SECTION_VIEWS` 以它為 key，少一個元件型別檢查就失敗。側欄與頁面只列這些區塊；連到其他區塊的按鈕，經 `useSelection` 的 `canShow` 判斷目標不在清單裡就不顯示。
 - 首屏（`views/overview`）：`useShowcase` 從網址的 `cmp`、`seed`、`item` 取展示題，沒給時用 `cases/index.json` 的 `showcase`；單題明細用既有的明細 query，key 含題號，換題時舊回應不會蓋過新的。決策的白話說明與函式寫法由 `Call` 經以 action 為 key 的對照表產生；標題以 `kind` 為 key 查表，查不到用通用問句。判決的評語、顏色與分數以 `exact` 為 key 查表。全測試集的長條與題數讀 `experiments.json` 的格與 `counts`。
 - 逐題評分（`views/cases`）：同一個 `#cases` 區塊，題目由網址的 `item` 決定。檢查列寫成一張表，每列一個從 `CaseDetail` 取值的函式；語法失敗時後面的列回「未能判定」。原始 JSON 以文字插值呈現，不用 `v-html`。「回到實驗總覽」用 `router.back()`，沒有上一頁時改成 `router.push` 到首屏，焦點回到原按鈕。
 - 版面寬度、首屏與評分的顏色 class 放在各自的 `constants.ts`。

@@ -136,7 +136,7 @@ export function useGrid() {
   const experiments = useExperimentsQuery();
   const runs = useRunsQuery();
   const formatErrors = useFormatErrorsQuery();
-  const { selection, select, show } = useSelection();
+  const { selection, select, show, canShow } = useSelection();
 
   const grid = computed(() => {
     const data = experiments.data.value;
@@ -154,6 +154,8 @@ export function useGrid() {
     metricItems: MetricSchema.options.map(metric => ({ value: metric, label: METRIC_LABELS[metric].name })),
     directionLabel: computed(() => grid.value && DIRECTION_LABELS[grid.value.direction]),
     setMetric: (metric: Metric) => select({ metric }),
+    /** Whether a comparison can open its cases: only once the cases section is on the page. */
+    openable: canShow('cases'),
     open: (row: DiffRow) => grid.value && show('cases', casesOf(row, grid.value.metric))
   };
 }

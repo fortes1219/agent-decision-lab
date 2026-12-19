@@ -1,6 +1,14 @@
+import type { z } from 'zod';
 import type { AppErrorSource } from '@/service/error';
 import type { Action, Direction, Metric, Split, Verdict } from '@/service/schema/common';
-import type { Section } from '@/service/schema/findings';
+import { SectionSchema, type Section } from '@/service/schema/findings';
+
+/**
+ * The sections built so far, in page order. The side menu, the page and every link to a section
+ * list only these, so no link leads to a heading with nothing under it (spec section 3).
+ */
+export const ShownSectionSchema = SectionSchema.extract(['overview', 'grid', 'ablation']);
+export type ShownSection = z.infer<typeof ShownSectionSchema>;
 
 /** The side menu, in the order the spec lists the sections (spec section 3). */
 export const SECTION_LABELS: Record<Section, string> = {

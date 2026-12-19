@@ -97,7 +97,7 @@ export const DIFF_TEXT = {
 };
 
 export const ABLATION_TEXT = {
-  question: '每列的變動條件、資料集、觀測差值與區間；展開看變動的設定、其餘指標、原始輸出一致率與逐題連結。',
+  question: '每列的變動條件、資料集、觀測差值與區間；展開看變動的設定、其餘指標與原始輸出一致率。',
   changes: '變動的設定',
   field: '欄位',
   baseline: '基準',

@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import LoadError from '@/components/LoadError.vue';
-import { SECTION_LABELS } from '@/constants';
-import type { Section } from '@/service/schema/findings';
+import { SECTION_LABELS, type ShownSection } from '@/constants';
 import AblationSection from '@/views/comparison/AblationSection.vue';
 import GridSection from '@/views/comparison/GridSection.vue';
 import OverviewSection from '@/views/overview/OverviewSection.vue';
@@ -12,8 +11,8 @@ import { useResultVersion } from './composables/useResultVersion';
 import { useSectionMenu } from './composables/useSectionMenu';
 import { useSelectionProblems } from './composables/useSelectionProblems';
 
-/** The sections built so far; the others show their heading only. */
-const SECTION_VIEWS: Partial<Record<Section, Component>> = {
+/** Each shown section's view; the others are not on the page at all. */
+const SECTION_VIEWS: Record<ShownSection, Component> = {
   overview: OverviewSection,
   grid: GridSection,
   ablation: AblationSection
@@ -54,7 +53,7 @@ const { problems, reset } = useSelectionProblems();
           :data-test="`section-${section}`"
         >
           <h2 class="mb-4 text-lg font-semibold">{{ SECTION_LABELS[section] }}</h2>
-          <component :is="SECTION_VIEWS[section]" v-if="SECTION_VIEWS[section]" />
+          <component :is="SECTION_VIEWS[section]" />
         </section>
       </template>
     </UDashboardPanel>

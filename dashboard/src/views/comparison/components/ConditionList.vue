@@ -25,10 +25,14 @@ const text = (value: Scalar | undefined) => (value === undefined ? MISSING_LABEL
 </script>
 
 <template>
-  <div class="grid gap-4 text-xs md:grid-cols-2">
+  <!--
+    Setting names and values are long unbroken tokens: they wrap anywhere, and on a narrow screen
+    each value goes under its name, so the page does not scroll sideways.
+  -->
+  <div class="grid gap-4 text-xs wrap-anywhere md:grid-cols-2">
     <div data-test="conditions-shared">
       <p class="mb-1 font-medium">{{ GRID_TEXT.shared }}</p>
-      <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+      <dl class="grid gap-x-3 gap-y-0.5 sm:grid-cols-[auto_1fr]">
         <template v-if="promptFile">
           <dt class="text-muted">{{ GRID_TEXT.prompt }}</dt>
           <dd class="font-mono">{{ promptFile }}</dd>
@@ -41,7 +45,7 @@ const text = (value: Scalar | undefined) => (value === undefined ? MISSING_LABEL
     </div>
     <div data-test="conditions-changed">
       <p class="mb-1 font-medium">{{ GRID_TEXT.changed }}</p>
-      <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+      <dl class="grid gap-x-3 gap-y-0.5 sm:grid-cols-[auto_1fr]">
         <template v-for="condition in changed" :key="condition.field">
           <dt class="font-mono text-muted">{{ condition.field }}</dt>
           <dd class="space-y-0.5">

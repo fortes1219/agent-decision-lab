@@ -1,5 +1,6 @@
 import { computed, type ComputedRef } from 'vue';
 import { useRoute, useRouter, type LocationQuery, type LocationQueryRaw } from 'vue-router';
+import { ShownSectionSchema } from '@/constants';
 import type { Evidence } from '@/service/api/data';
 import type { Section } from '@/service/schema/findings';
 import { SELECTION_KEYS, SelectionSchema, type Selection, type SelectionKey } from '@/service/schema/selection';
@@ -13,6 +14,8 @@ export interface UseSelection {
   select: (patch: Selection) => Promise<unknown>;
   /** Scrolls to a section; with a selection, the address holds exactly that selection first. */
   show: (section: Section, selection?: Selection) => Promise<void>;
+  /** Whether a section is on the page; a link to one that is not stays hidden. */
+  canShow: (section: Section) => boolean;
   /** Drops keys from the address without a history entry, to clear an invalid combination. */
   reset: (keys: readonly SelectionKey[]) => Promise<unknown>;
 }
@@ -68,6 +71,7 @@ export function useSelection(): UseSelection {
       await (selection ? router.push({ query: queryOf(selection) }) : undefined);
       scrollTo(section);
     },
+    canShow: section => ShownSectionSchema.safeParse(section).success,
     reset: keys => router.replace({ query: withoutKeys(keys) })
   };
 }
