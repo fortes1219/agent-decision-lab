@@ -56,7 +56,7 @@ QUESTIONS = [
 ]
 
 SPLITS = {
-    "train": ("tr", 6, "opus-5.5"),
+    "train": ("tr", 7, "opus-5.5"),
     "validation": ("va", 4, "opus-5.5"),
     "train_followup": ("tr", 4, "opus-5.5"),
     "validation_followup": ("va", 2, "opus-5.5"),
@@ -66,15 +66,25 @@ SPLITS = {
 FIRST_ID = {"train": 1, "validation": 1, "train_followup": 501, "validation_followup": 101, "test": 1, "test_followup": 1}
 
 
-def records(split: str) -> list[Record]:
+# Train also cycles through an item with the same action twice, so counting calls and counting items
+# give different numbers. Variant b's training split has one more item and other wording, for the
+# training library's data replacement test. Only train differs: the scored splits stay the same.
+TRAIN_ONLY = [("甲公司和乙公司股價", call_text(market("甲公司"), market("乙公司")))]
+TRAIN_B = {"size": 8, "mark": " b"}
+
+
+def records(split: str, variant: str = "a") -> list[Record]:
     prefix, size, source = SPLITS[split]
+    other = variant == "b" and split == "train"
+    size, mark = (TRAIN_B["size"], TRAIN_B["mark"]) if other else (size, "")
+    questions = QUESTIONS + TRAIN_ONLY if split == "train" else QUESTIONS
     rows = []
     for n in range(size):
-        question, gold = QUESTIONS[n % len(QUESTIONS)]
+        question, gold = questions[n % len(questions)]
         group = f"{prefix}-fx-{split.replace('_', '-')}-{n % 3}"
         if split == "test_followup" and n < 3:
             question, gold, group = f"{question}\n補充：不知道", call_text(ask("company")), "te-fu-still-missing"
-        rows.append(Record(id=f"{prefix}-{FIRST_ID[split] + n:04d}", group_id=group, source=source, prompt=f"{question}（{split} {n}）", completion=gold))
+        rows.append(Record(id=f"{prefix}-{FIRST_ID[split] + n:04d}", group_id=group, source=source, prompt=f"{question}（{split} {n}{mark}）", completion=gold))
     return rows
 
 
@@ -92,11 +102,23 @@ WRONG = [SYNTAX_ERROR, EMPTY, call_text(OUT), call_text(ask("company")), call_te
 # Fixed outputs on the test split for the first screen's comparison, e1 B -> D. GOLD stands for the
 # item's own gold answer. Variant a covers both right, both wrong, a syntax error, a schema failure,
 # repeated calls, and an improved and a regressed item; variant b shows other items at another seed.
+# Each variant's guide shortcuts are one item per status at its showcase seed.
 GOLD = None
 D_SEEDS = ("e1-d-s17", "e1-d-s42", "e1-d-s1234")
 SCENARIOS = {
     "a": {
         "showcase": {"featured": {"seed": 17, "item": "te-0003"}, "regressed": {"seed": 17, "item": "te-0005"}},
+        "guide": {
+            "teaching": {"item": "tr-0003", "note": "只說那家公司，不知道是哪一家。"},
+            "versions": {17: "甲", 42: "乙", 1234: "丙"},
+            "shortcuts": [
+                {"item": "te-0003", "label": "那家公司股價"},
+                {"item": "te-0005", "label": "最近漲跌"},
+                {"item": "te-0002", "label": "最新財報"},
+                {"item": "te-0001", "label": "甲公司股價"},
+            ],
+            "examples": {"market_data": "tr-0001", "retrieve": "tr-0002", "clarify": "tr-0003", "out_of_scope": "tr-0004"},
+        },
         "outputs": {
             "te-0001": {"e1-b": GOLD, "e1-d-s17": GOLD},
             "te-0002": {"e1-b": SYNTAX_ERROR, "e1-d-s17": EMPTY},
@@ -107,6 +129,17 @@ SCENARIOS = {
     },
     "b": {
         "showcase": {"featured": {"seed": 42, "item": "te-0004"}, "regressed": {"seed": 42, "item": "te-0006"}},
+        "guide": {
+            "teaching": {"item": "tr-0006", "note": "沒說要看多久的漲跌。"},
+            "versions": {17: "一號", 42: "二號", 1234: "三號"},
+            "shortcuts": [
+                {"item": "te-0004", "label": "兩家公司"},
+                {"item": "te-0006", "label": "戊公司"},
+                {"item": "te-0002", "label": "乙公司財報"},
+                {"item": "te-0003", "label": "那家公司"},
+            ],
+            "examples": {"market_data": "tr-0005", "retrieve": "tr-0002", "clarify": "tr-0006", "out_of_scope": "tr-0004"},
+        },
         "outputs": {
             "te-0004": {"e1-b": call_text(market("明天")), **dict.fromkeys(D_SEEDS, GOLD)},
             "te-0006": {"e1-b": GOLD, "e1-d-s42": call_text(market("戊公司", "change"))},
@@ -137,9 +170,11 @@ def outputs(variant: str, run: str, split: str, rows: list[Record]) -> list[str]
 
 
 def write_showcase(configs: Path, variant: str) -> None:
+    """The variant's showcase picks and guide settings."""
     path = configs / "dashboard" / "dashboard.yaml"
     config = yaml.safe_load(path.read_text(encoding="utf-8"))
     config["showcase"] |= SCENARIOS[variant]["showcase"]
+    config["guide"] = SCENARIOS[variant]["guide"]
     path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8", newline="\n")
 
 
@@ -213,7 +248,7 @@ def write_inference_env(root: Path, variant: str, run: str, split: str, count: i
 def make_root(root: Path, variant: str) -> Path:
     datasets = root / "datasets"
     for split in SPLITS:
-        write_split(records(split), datasets / f"{split}.jsonl")
+        write_split(records(split, variant), datasets / f"{split}.jsonl")
     for split in ("test", "test_followup"):
         digest = hashlib.sha256((datasets / f"{split}.jsonl").read_bytes()).hexdigest()
         (datasets / f"{split}.sha256").write_text(f"{digest}  {split}.jsonl\n", encoding="utf-8", newline="\n")

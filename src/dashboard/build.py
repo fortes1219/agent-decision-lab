@@ -694,6 +694,73 @@ def check_cases(index: K.CaseIndex, details: dict, comparisons_: list) -> None:
                 raise SourceError(f"cases/index.json: {cid} {b}->{c} groups add up to {total}, not {size}")
 
 
+# --- training-examples.json, guide.json ------------------------------------------------------------
+
+
+def training_example(record: Record) -> K.TrainingExample:
+    calls = json.loads(record.completion)["tool_calls"]
+    return K.TrainingExample(item_id=record.id, prompt=record.prompt, gold=[K.Call(**call) for call in calls])
+
+
+def training_examples(ctx: Context) -> K.TrainingExamples:
+    records = ctx.records("train")
+    if not records:
+        raise SourceError(f"datasets/{SPLIT_FILES['train']}: no items")
+    items = [training_example(record) for record in records]
+    actions = [[call.action for call in item.gold] for item in items]
+    return K.TrainingExamples(
+        split="train",
+        dataset_sha256=ctx.reader.split_sha256("train"),
+        count=len(items),
+        action_counts={action: sum(row.count(action) for row in actions) for action in ACTIONS},
+        item_counts={action: sum(action in row for row in actions) for action in ACTIONS},
+        multi_action=sum(len(row) > 1 for row in actions),
+        items=items,
+    )
+
+
+def guide(ctx: Context, index: K.CaseIndex) -> K.Guide:
+    """The guide settings, checked: training items exist and hold the action they stand for, every
+    seed of the showcase's candidate has a distinct name, and the shortcuts hold each status once at
+    the showcase's seed. Errors name the setting and item ids, never an item's text."""
+    cfg = ctx.config.guide
+    where = "configs/dashboard/dashboard.yaml: guide"
+    train = {record.id: record for record in ctx.records("train")}
+    unknown = [item for item in (cfg.teaching.item, *cfg.examples.values()) if item not in train]
+    if unknown:
+        raise SourceError(f"{where} names {', '.join(unknown)}, not items of train")
+    if set(cfg.examples) != set(ACTIONS):
+        raise SourceError(f"{where} examples need one training item for each of {', '.join(ACTIONS)}")
+    wrong = [item for action, item in cfg.examples.items() if action not in C.gold_actions(train[item])]
+    if wrong:
+        raise SourceError(f"{where} examples {', '.join(wrong)} do not hold the action they stand for")
+    show = ctx.config.showcase
+    candidates = ctx.experiments[show.experiment].cells[show.pair[1]].runs
+    seeds = {ctx.seed(run): run for run in candidates}
+    if set(cfg.versions) != set(seeds) or len(set(cfg.versions.values())) != len(cfg.versions):
+        raise SourceError(f"{where} versions need one distinct name for each seed of {show.pair[1]}: {sorted(seeds)}")
+    featured = index.showcase.featured
+    status = {
+        item.item_id: row.status
+        for item in index.items
+        if item.split == index.showcase.split
+        for row in item.comparisons
+        if row.comparison == index.showcase.comparison and row.seed == featured.seed
+    }
+    shortcuts = [s.item for s in cfg.shortcuts]
+    outside = [item for item in shortcuts if item not in status]
+    if outside:
+        raise SourceError(f"{where} shortcuts {', '.join(outside)} are not items of {index.showcase.comparison}")
+    if sorted(status[item] for item in shortcuts) != sorted(get_args(K.Status)):
+        raise SourceError(f"{where} shortcuts need each status once at seed {featured.seed}")
+    return K.Guide(
+        teaching=K.Teaching(example=training_example(train[cfg.teaching.item]), note=cfg.teaching.note),
+        versions=[K.Version(seed=seed, name=cfg.versions[seed], run=run) for seed, run in seeds.items()],
+        shortcuts=[K.Shortcut(item_id=s.item, label=s.label) for s in cfg.shortcuts],
+        examples=[K.ActionExample(action=action, item_id=cfg.examples[action]) for action in ACTIONS],
+    )
+
+
 # --- runs.json -------------------------------------------------------------------------------------
 
 

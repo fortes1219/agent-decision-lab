@@ -3,7 +3,7 @@
     uv run --no-sync python -m src.dashboard.export
     uv run --no-sync python -m src.dashboard.export --check
 
-Writes dashboard/public/data/: every file in BUILDERS, one cases/<split>/<item_id>.json per item,
+Writes dashboard/public/data/: every file in BUILDERS, guide.json, one cases/<split>/<item_id>.json per item,
 one traces/<trace_id>.json per recorded agent run, and manifest.json last. The same inputs give the
 same bytes: keys keep a fixed order, nothing records the time or an absolute path. Any missing or
 inconsistent source stops the export before anything is written. --check builds into memory and
@@ -28,9 +28,11 @@ from src.dashboard.build import (
     datasets,
     experiments,
     format_errors,
+    guide,
     resources,
     runs,
     training,
+    training_examples,
 )
 from src.dashboard.findings import FindingsConfig, build_findings
 from src.dashboard.sources import (
@@ -52,6 +54,7 @@ BUILDERS: dict[str, Callable[[Context], BaseModel]] = {
     "training.json": training,
     "resources.json": resources,
     "runs.json": runs,
+    "training-examples.json": training_examples,
 }
 
 
@@ -65,7 +68,9 @@ def build_all(reader: Reader, head: tuple[str, bool] | None = None) -> dict[str,
     uncommitted changes); by default it is read from git."""
     ctx = Context(reader)
     models: dict[str, BaseModel] = {name: build(ctx) for name, build in BUILDERS.items()}
-    models |= case_documents(ctx)
+    cases = case_documents(ctx)
+    models |= cases
+    models["guide.json"] = guide(ctx, cases["cases/index.json"])
     documents = {name: models[name].model_dump(mode="json") for name in (*BUILDERS, "cases/index.json")}
     findings_config = reader.model(FINDINGS, FindingsConfig)
     models["findings.json"] = build_findings(findings_config, documents)

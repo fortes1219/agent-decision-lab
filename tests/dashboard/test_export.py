@@ -55,6 +55,8 @@ def test_every_document_matches_the_contract(built):
         "resources.json": K.Resources,
         "cases/index.json": K.CaseIndex,
         "runs.json": K.Runs,
+        "training-examples.json": K.TrainingExamples,
+        "guide.json": K.Guide,
     }
     for name, model in models.items():
         model.model_validate_json(files[name])
@@ -391,3 +393,100 @@ def test_the_two_fixture_variants_differ_in_their_numbers(built, tmp_path):
     b = export(make_root(tmp_path, "b"))
     mean = lambda files: next(c for c in doc(files, "experiments.json")["experiments"][0]["cells"] if c["id"] == "D")["metrics"]["tool_call_set_exact_match"]["mean"]
     assert mean(a) != mean(b)
+
+
+# --- training-examples.json, guide.json ------------------------------------------------------------
+
+
+def train_rows(root: Path) -> list[dict]:
+    lines = (root / "datasets" / "train.jsonl").read_text(encoding="utf-8").splitlines()
+    return [json.loads(line) for line in lines if line.strip()]
+
+
+def actions_of(row: dict) -> list[str]:
+    return [call["action"] for call in json.loads(row["completion"])["tool_calls"]]
+
+
+def test_training_examples_hold_every_training_item_and_count_from_them(built):
+    root, files = built
+    rows = train_rows(root)
+    examples = doc(files, "training-examples.json")
+    assert (examples["split"], examples["count"]) == ("train", len(rows))
+    assert [(i["item_id"], i["prompt"]) for i in examples["items"]] == [(r["id"], r["prompt"]) for r in rows]
+    assert [[c["action"] for c in i["gold"]] for i in examples["items"]] == [actions_of(r) for r in rows]
+    every = [a for r in rows for a in actions_of(r)]
+    assert examples["action_counts"] == {a: every.count(a) for a in examples["action_counts"]}
+    assert examples["item_counts"] == {a: sum(a in actions_of(r) for r in rows) for a in examples["item_counts"]}
+    assert examples["multi_action"] == sum(len(actions_of(r)) > 1 for r in rows) == 2
+    assert examples["item_counts"]["market_data"] < examples["action_counts"]["market_data"]
+    assert sum(examples["action_counts"].values()) == len(every) > len(rows)
+
+
+def test_guide_carries_the_settings_and_the_whole_training_item(built):
+    root, files = built
+    guide = doc(files, "guide.json")
+    row = next(r for r in train_rows(root) if r["id"] == "tr-0003")
+    teaching = guide["teaching"]
+    assert (teaching["example"]["item_id"], teaching["example"]["prompt"]) == (row["id"], row["prompt"])
+    assert teaching["note"] == "只說那家公司，不知道是哪一家。"
+    assert [(v["seed"], v["name"], v["run"]) for v in guide["versions"]] == [(17, "甲", "e1-d-s17"), (42, "乙", "e1-d-s42"), (1234, "丙", "e1-d-s1234")]
+    featured = doc(files, "cases/index.json")["showcase"]["featured"]
+    statuses = sorted(status_of(files, "e1-B..e1-D", featured["seed"], s["item_id"]) for s in guide["shortcuts"])
+    assert statuses == ["both_right", "both_wrong", "improved", "regressed"]
+    assert [e["action"] for e in guide["examples"]] == ["market_data", "retrieve", "clarify", "out_of_scope"]
+
+
+def edit_config(root: Path, change) -> None:
+    path = root / "configs" / "dashboard" / "dashboard.yaml"
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    change(config)
+    path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
+
+
+def set_in(*keys_and_value):
+    *keys, last, value = keys_and_value
+
+    def change(config: dict) -> None:
+        target = config
+        for key in keys:
+            target = target[key]
+        target[last] = value
+
+    return change
+
+
+GUIDE_STOPS = {
+    "a teaching item outside train": (set_in("guide", "teaching", "item", "tr-9999"), "names tr-9999, not items of train"),
+    "an example of another action": (set_in("guide", "examples", "market_data", "tr-0003"), "tr-0003 do not hold the action"),
+    "an action without an example": (lambda c: c["guide"]["examples"].pop("retrieve"), "one training item for each of"),
+    "a seed without a name": (lambda c: c["guide"]["versions"].pop(1234), "one distinct name for each seed"),
+    "two versions with one name": (set_in("guide", "versions", 42, "甲"), "one distinct name for each seed"),
+    "a shortcut outside the comparison": (set_in("guide", "shortcuts", 0, "item", "te-9999"), "te-9999 are not items of e1-B..e1-D"),
+    "a shortcut repeated": (set_in("guide", "shortcuts", 1, "item", "te-0003"), "need each status once at seed 17"),
+    "no shortcuts": (set_in("guide", "shortcuts", []), "need each status once at seed 17"),
+    "another preselected version": (set_in("showcase", "featured", "seed", 1234), "need each status once at seed 1234"),
+}
+
+
+@pytest.mark.parametrize("case", GUIDE_STOPS)
+def test_a_guide_setting_that_does_not_hold_stops_the_export_without_item_text(root, case):
+    change, message = GUIDE_STOPS[case]
+    edit_config(root, change)
+    with pytest.raises(SourceError, match=message) as stopped:
+        export(root)
+    prompts = [r["prompt"] for r in train_rows(root)]
+    assert not [p for p in prompts if p in str(stopped.value)]
+
+
+def test_an_empty_training_split_stops_the_export(root):
+    (root / "datasets" / "train.jsonl").write_text("", encoding="utf-8")
+    with pytest.raises(SourceError, match="train.jsonl: no items"):
+        export(root)
+
+
+def test_the_two_variants_differ_in_their_training_items_and_guide(built, tmp_path):
+    _, a = built
+    b = export(make_root(tmp_path, "b"))
+    for name in ("training-examples.json", "guide.json"):
+        assert doc(a, name) != doc(b, name)
+    assert doc(a, "training-examples.json")["action_counts"] != doc(b, "training-examples.json")["action_counts"]

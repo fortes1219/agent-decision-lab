@@ -491,6 +491,62 @@ class CaseDetail(Strict):
     runs: dict[str, RunDetail]
 
 
+# --- training-examples.json, guide.json ------------------------------------------------------------
+
+
+class TrainingExample(Strict):
+    item_id: str
+    prompt: str
+    gold: list[Call]
+
+
+class TrainingExamples(Strict):
+    """Every training item with its gold calls. action_counts counts calls; item_counts counts the
+    items holding each action, so an item with two actions is in two categories."""
+
+    split: Literal["train"]
+    dataset_sha256: str
+    count: int
+    action_counts: dict[Action, int]
+    item_counts: dict[Action, int]
+    multi_action: int
+    items: list[TrainingExample]
+
+
+class Teaching(Strict):
+    """The training item the first screen opens with, and a short note that is not part of it."""
+
+    example: TrainingExample
+    note: str
+
+
+class Version(Strict):
+    seed: int
+    name: str
+    run: str
+
+
+class Shortcut(Strict):
+    item_id: str
+    label: str
+
+
+class ActionExample(Strict):
+    action: Action
+    item_id: str
+
+
+class Guide(Strict):
+    """The first screen's training item, the names of the fine-tuned versions, the scoring screen's
+    shortcuts and one training item per action. The test item, comparison and preselected version are
+    cases/index.json's showcase.featured."""
+
+    teaching: Teaching
+    versions: list[Version]
+    shortcuts: list[Shortcut]
+    examples: list[ActionExample]
+
+
 # --- runs.json -------------------------------------------------------------------------------------
 
 

@@ -101,6 +101,27 @@ showcase:
   featured: {seed: 17, item: te-0121}
   regressed: {seed: 17, item: te-0243}
 
+# The guide screen's training item and its note, the names of the fine-tuned versions, the scoring
+# screen's shortcuts and one training item per action. The test item, comparison and preselected
+# version are showcase.featured. Labels describe the question only; results come from the index.
+# The export stops when a training item is missing or lacks its action, a candidate seed has no
+# distinct name, or the shortcuts do not hold each status once at showcase.featured's seed.
+guide:
+  teaching:
+    item: tr-0241
+    note: 有很多家公司做自行車。只知道產業，還不能確定該查哪一家公司。
+  versions: {17: 甲, 42: 乙, 1234: 丙}
+  shortcuts:
+    - {item: te-0121, label: 沒說公司名稱}
+    - {item: te-0243, label: 年報與股價}
+    - {item: te-0002, label: 川湖股價}
+    - {item: te-0001, label: 瑞昱股價}
+  examples:
+    market_data: tr-0001
+    retrieve: tr-0126
+    clarify: tr-0241
+    out_of_scope: tr-0336
+
 cases:
   default: {experiment: followup-regression, pair: [old, new], seed: 17, status: regressed}
   # Items regressed under every training seed of this comparison.

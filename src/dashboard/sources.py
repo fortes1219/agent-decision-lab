@@ -87,6 +87,23 @@ class ShowcaseConfig(Strict):
     regressed: ShowcaseItemConfig
 
 
+class TeachingConfig(Strict):
+    item: str
+    note: str
+
+
+class ShortcutConfig(Strict):
+    item: str
+    label: str
+
+
+class GuideConfig(Strict):
+    teaching: TeachingConfig
+    versions: dict[int, str]
+    shortcuts: list[ShortcutConfig]
+    examples: dict[Literal["market_data", "retrieve", "clarify", "out_of_scope"], str]
+
+
 class CasesConfig(Strict):
     default: CaseDefaultConfig
     all_seeds_regressed: list[tuple[str, str, str]]
@@ -138,6 +155,7 @@ class DashboardConfig(Strict):
     raw_output_agreement: list[tuple[str, str, str]]
     not_run: list[str]
     showcase: ShowcaseConfig
+    guide: GuideConfig
     cases: CasesConfig
     confusion: ConfusionConfig
     training: list[TrainingTabConfig]
