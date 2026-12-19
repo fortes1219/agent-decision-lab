@@ -27,6 +27,10 @@ export type Runs = Outputs['runs'];
 export type CaseIndex = Outputs['caseIndex'];
 export type CaseDetail = Outputs['caseDetail'];
 export type CaseDetailInput = Inputs['caseDetail'];
+export type IndexItem = CaseIndex['items'][number];
+export type ItemComparison = IndexItem['comparisons'][number];
+export type RunDetail = CaseDetail['runs'][string];
+export type Call = CaseDetail['gold'][number];
 export type Trace = Outputs['trace'];
 export type TraceInput = Inputs['trace'];
 

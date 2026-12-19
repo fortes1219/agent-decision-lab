@@ -12,7 +12,9 @@ vi.mock('@/service/api/data', () => ({
   getFindings: vi.fn(),
   getExperiments: vi.fn(),
   getFormatErrors: vi.fn(),
-  getRuns: vi.fn()
+  getRuns: vi.fn(),
+  getCaseIndex: vi.fn(),
+  getCaseDetail: vi.fn()
 }));
 
 /** The sections built so far, in the spec order; each card that builds one adds it here. */
@@ -66,7 +68,7 @@ describe('a section whose file does not match', () => {
     vi.mocked(getExperiments).mockRejectedValue(contractError);
     mounted = await mountPage(DashboardPage);
     const host = mounted.host;
-    await vi.waitFor(() => expect(byTest(host, 'finding-headline')).not.toBeNull());
+    await vi.waitFor(() => expect(host.querySelector('[data-test^="finding-"]')).not.toBeNull());
     const grid = byTest(host, 'section-grid');
     const overview = byTest(host, 'section-overview');
     await vi.waitFor(() => expect(grid?.querySelector('[data-test="load-error"]')).not.toBeNull());

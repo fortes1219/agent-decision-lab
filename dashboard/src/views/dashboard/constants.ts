@@ -7,8 +7,12 @@ export const SELECTION_KEY_LABELS: Record<SelectionKey, string> = {
   split: '資料集',
   seed: 'seed',
   status: '狀態',
-  subset: '子集'
+  subset: '子集',
+  item: '題目'
 };
+
+/** The content's width on a desktop, about 1240 px (spec section 7). */
+export const CONTENT_WIDTH = 'max-w-310';
 
 /** Why a selection in the address cannot be shown, and the way out. */
 export const PROBLEM_TEXT = {

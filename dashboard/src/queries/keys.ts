@@ -1,3 +1,5 @@
+import type { CaseDetailInput } from '@/service/api/data';
+
 /** TanStack Query key factory for the exported files. */
 export const dataKeys = {
   all: ['data'] as const,
@@ -5,5 +7,9 @@ export const dataKeys = {
   findings: () => [...dataKeys.all, 'findings'] as const,
   experiments: () => [...dataKeys.all, 'experiments'] as const,
   formatErrors: () => [...dataKeys.all, 'format-errors'] as const,
-  runs: () => [...dataKeys.all, 'runs'] as const
+  runs: () => [...dataKeys.all, 'runs'] as const,
+  caseIndex: () => [...dataKeys.all, 'case-index'] as const,
+  /** One item's detail, by the dataset version, split and id, so two versions never share an entry. */
+  caseDetail: (datasetSha256: string, input: CaseDetailInput) =>
+    [...dataKeys.all, 'case-detail', datasetSha256, input.split, input.item] as const
 };

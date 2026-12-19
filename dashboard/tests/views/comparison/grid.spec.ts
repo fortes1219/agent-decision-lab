@@ -11,7 +11,9 @@ vi.mock('@/service/api/data', () => ({
   getFindings: vi.fn(),
   getExperiments: vi.fn(),
   getFormatErrors: vi.fn(),
-  getRuns: vi.fn()
+  getRuns: vi.fn(),
+  getCaseIndex: vi.fn(),
+  getCaseDetail: vi.fn()
 }));
 
 let mounted: Awaited<ReturnType<typeof mountPage>> | undefined;

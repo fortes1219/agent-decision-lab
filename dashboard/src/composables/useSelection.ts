@@ -49,7 +49,8 @@ export const selectionOf = (evidence: Evidence): Selection => ({
   split: given(evidence.split),
   seed: evidence.all_seeds_regressed ? 'all' : undefined,
   status: given(evidence.status),
-  subset: given(evidence.subset)
+  subset: given(evidence.subset),
+  item: undefined
 });
 
 const scrollTo = (section: Section) => document.getElementById(section)?.scrollIntoView({ behavior: 'smooth' });

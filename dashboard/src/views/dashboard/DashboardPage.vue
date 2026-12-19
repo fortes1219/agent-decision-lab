@@ -6,6 +6,7 @@ import AblationSection from '@/views/comparison/AblationSection.vue';
 import GridSection from '@/views/comparison/GridSection.vue';
 import OverviewSection from '@/views/overview/OverviewSection.vue';
 import ResultVersion from './components/ResultVersion.vue';
+import { CONTENT_WIDTH } from './constants';
 import SelectionAlert from './components/SelectionAlert.vue';
 import { useResultVersion } from './composables/useResultVersion';
 import { useSectionMenu } from './composables/useSectionMenu';
@@ -43,18 +44,20 @@ const { problems, reset } = useSelectionProblems();
       </template>
 
       <template #body>
-        <LoadError v-if="error" :error="error" />
-        <SelectionAlert v-if="problems.length" :problems="problems" @reset="reset" />
-        <section
-          v-for="section in sections"
-          :id="section"
-          :key="section"
-          class="scroll-mt-4 border-b border-default py-6"
-          :data-test="`section-${section}`"
-        >
-          <h2 class="mb-4 text-lg font-semibold">{{ SECTION_LABELS[section] }}</h2>
-          <component :is="SECTION_VIEWS[section]" />
-        </section>
+        <div :class="['mx-auto w-full', CONTENT_WIDTH]">
+          <LoadError v-if="error" :error="error" />
+          <SelectionAlert v-if="problems.length" :problems="problems" @reset="reset" />
+          <section
+            v-for="section in sections"
+            :id="section"
+            :key="section"
+            class="scroll-mt-4 border-b border-default py-6 first:pt-0"
+            :data-test="`section-${section}`"
+          >
+            <h2 class="mb-4 text-sm font-semibold text-muted">{{ SECTION_LABELS[section] }}</h2>
+            <component :is="SECTION_VIEWS[section]" />
+          </section>
+        </div>
       </template>
     </UDashboardPanel>
   </UDashboardGroup>

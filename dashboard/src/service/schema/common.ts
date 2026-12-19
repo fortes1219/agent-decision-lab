@@ -66,6 +66,21 @@ export type ErrorTag = z.infer<typeof ErrorTagSchema>;
 export const ActionSchema = z.enum(['market_data', 'retrieve', 'clarify', 'out_of_scope']);
 export type Action = z.infer<typeof ActionSchema>;
 
+/**
+ * The values a decision's arguments may take (src/schemas.py). The exported calls keep them as text;
+ * the page reads them through these only to name them, and shows an unknown value as it is.
+ */
+export const MarketFieldSchema = z.enum(['price', 'volume', 'change']);
+export type MarketField = z.infer<typeof MarketFieldSchema>;
+export const DocTypeSchema = z.enum(['financial_report', 'news', 'research']);
+export type DocType = z.infer<typeof DocTypeSchema>;
+export const MissingInfoSchema = z.enum(['company', 'time_range', 'metric']);
+export type MissingInfo = z.infer<typeof MissingInfoSchema>;
+
+/** The arguments each action takes, in the order a call is written. */
+export const CallArgumentSchema = z.enum(['company', 'field', 'doc_type', 'missing']);
+export type CallArgument = z.infer<typeof CallArgumentSchema>;
+
 export const MatrixRowSchema = z.enum([...ActionSchema.options, 'extra']);
 export type MatrixRow = z.infer<typeof MatrixRowSchema>;
 

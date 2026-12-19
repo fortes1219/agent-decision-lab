@@ -3,7 +3,8 @@ import { formatNum } from '@/format';
 import type { Count, Source } from '@/service/schema/common';
 
 /**
- * A number on the page and where it comes from. `dataRef` is its place in the exported files
+ * A number on the page and where it comes from. It takes the size, weight and colour of the text
+ * around it, so a number in a heading reads as part of the heading. `dataRef` is its place in the exported files
  * (`file:path`), `format` how it was written; tests read both to check the text against the file.
  */
 defineProps<{
@@ -23,7 +24,7 @@ defineProps<{
     <UButton
       variant="link"
       color="neutral"
-      class="p-0 tabular-nums"
+      class="p-0 text-[length:inherit] text-inherit tabular-nums [font-weight:inherit]"
       :data-ref="dataRef"
       :data-format="format"
       data-test="source-value"

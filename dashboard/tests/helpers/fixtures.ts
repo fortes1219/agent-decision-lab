@@ -4,6 +4,8 @@ import { ManifestSchema } from '@/service/schema/manifest';
 import { FindingsSchema } from '@/service/schema/findings';
 import { ExperimentsSchema, FormatErrorsFileSchema } from '@/service/schema/experiments';
 import { RunsSchema } from '@/service/schema/runs';
+import type { CaseDetailInput } from '@/service/api/data';
+import { CaseDetailSchema, CaseIndexSchema } from '@/service/schema/cases';
 
 /** The dashboard folder: Vitest runs from it. */
 export const DASHBOARD = process.cwd();
@@ -23,8 +25,13 @@ export const fixtureData = (variant: Variant) => ({
   findings: FindingsSchema.parse(readFixture(variant, 'findings.json')),
   experiments: ExperimentsSchema.parse(readFixture(variant, 'experiments.json')),
   formatErrors: FormatErrorsFileSchema.parse(readFixture(variant, 'format_errors.json')),
-  runs: RunsSchema.parse(readFixture(variant, 'runs.json'))
+  runs: RunsSchema.parse(readFixture(variant, 'runs.json')),
+  caseIndex: CaseIndexSchema.parse(readFixture(variant, 'cases/index.json'))
 });
+
+/** One item's detail file of a synthetic export, read when the page asks for it. */
+export const fixtureDetail = (variant: Variant, input: CaseDetailInput) =>
+  CaseDetailSchema.parse(readFixture(variant, `cases/${input.split}/${input.item}.json`));
 export type FixtureData = ReturnType<typeof fixtureData>;
 
 /**
@@ -33,7 +40,7 @@ export type FixtureData = ReturnType<typeof fixtureData>;
  */
 export const documentsOf = (variant: Variant, data: FixtureData): Record<string, unknown> => ({
   'resources.json': readFixture(variant, 'resources.json'),
-  'cases/index.json': readFixture(variant, 'cases/index.json'),
+  'cases/index.json': data.caseIndex,
   'manifest.json': data.manifest,
   'findings.json': data.findings,
   'experiments.json': data.experiments,

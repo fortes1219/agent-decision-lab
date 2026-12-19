@@ -26,6 +26,9 @@ export const SECTION_LABELS: Record<Section, string> = {
 /** How many characters of a commit or a SHA-256 the top bar shows; the full value is in its tooltip. */
 export const SHORT_HASH_LENGTH = 7;
 
+/** The button that reads a file again after it failed. */
+export const RETRY_LABEL = '重試';
+
 /** The most times a failed read is retried. */
 export const MAX_QUERY_RETRY = 2;
 
