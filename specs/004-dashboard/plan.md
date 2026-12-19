@@ -1,12 +1,12 @@
 # Implementation Plan: 實驗儀表板
 
-**Branch**: `dev/rc-0.1.0` | **Date**: 2026-12-19 | **Spec**: `specs/004-dashboard/spec.md`（v0.5，SHA-256 `c18cedfa58d08fe8fb7e894f321abcf0f7665238b01fb0b03cccba2d677dd13d`）
+**Branch**: `dev/rc-0.1.0` | **Date**: 2026-12-19 | **Spec**: `specs/004-dashboard/spec.md`（v0.6，SHA-256 `9a82470988444f766053f06f4b818dcafc2ee721afb6447cc6947e884167b6d7`）
 
 ## Summary
 
-Python 匯出程式唯讀載入 `results/`、`datasets/`、`configs/`，沿用 `src/metrics.py` 重算與配對，通過驗證後把公開 JSON 寫到 `dashboard/public/data/`。Vue 單頁讀這些 JSON 畫出九個區塊：每份 JSON 先過 Zod schema，由 TanStack Query 讀取與快取，選取狀態放在網址 query；介面用 Nuxt UI，圖表用 Nuxt UI 的 `UChart` 搭配 TanStack Charts。Agent 執行紀錄由 LangGraph agent 在執行時寫出，決策來自 llama.cpp 上的重訓版 Q4_K_M。即時判斷經 Rust gateway 轉給兩個 llama-server。全部以 Docker Compose 部署。
+Python 匯出程式唯讀載入 `results/`、`datasets/`、`configs/`，沿用 `src/metrics.py` 重算與配對，通過驗證後把公開 JSON 寫到 `dashboard/public/data/`。Vue 單頁讀這些 JSON，一次顯示一個畫面（實驗導覽、訓練題庫、逐題評分、整體結果、深入分析），九個區塊分在這些畫面裡：每份 JSON 先過 Zod schema，由 TanStack Query 讀取與快取，選取狀態放在網址 query；介面用 Nuxt UI，圖表用 Nuxt UI 的 `UChart` 搭配 TanStack Charts。Agent 執行紀錄由 LangGraph agent 在執行時寫出，決策來自 llama.cpp 上的重訓版 Q4_K_M。即時判斷經 Rust gateway 轉給兩個 llama-server。全部以 Docker Compose 部署。
 
-分五段依序做：資料匯出 → 靜態儀表板 → 執行紀錄 → 即時判斷與 gateway → Docker。靜態儀表板先打通「首屏 → 逐題評分 → 返回」，再補其他區塊。
+分五段依序做：資料匯出 → 靜態儀表板 → 執行紀錄 → 即時判斷與 gateway → Docker。靜態儀表板先打通「首屏 → 逐題評分 → 返回」；規格 v0.6 改資訊架構後，依序做訓練題庫與導覽設定的匯出 → 一次一個畫面 → 實驗導覽 → 訓練題庫 → 逐題評分 → 整體結果，再補深入分析的區塊。
 
 ## Technical Context
 
@@ -41,7 +41,7 @@ Python 匯出程式唯讀載入 `results/`、`datasets/`、`configs/`，沿用 `
 
 ```text
 configs/dashboard/
-├── dashboard.yaml        # 要匯出的實驗、比較、預設選取、訓練分頁、資源來源
+├── dashboard.yaml        # 要匯出的實驗、比較、預設選取、訓練分頁、資源來源、導覽設定
 └── findings.yaml         # 研究摘要的文字與欄位參照
 src/dashboard/
 ├── __init__.py
@@ -83,10 +83,10 @@ dashboard/
 │   │   ├── ref.ts          # 數值在匯出檔裡的位置（file:path），寫法與摘要的欄位參照相同
 │   │   └── error.ts        # AppError
 │   ├── queries/            # keys.ts、query-client.ts、一個 hook 一個檔
-│   ├── composables/        # useSelection：網址 query 的選取狀態；decision：一次決策的白話、函式寫法與判決；useReturnPoint：從評分返回的位置。首屏與評分共用
-│   ├── components/         # SourceValue：數值與它的來源；LoadError：區塊讀不到檔時的說明；WrittenCall、ItemSwitcher：首屏與評分共用
+│   ├── composables/        # useSelection：網址 query 的選取狀態；decision：一次決策的白話、函式寫法與判決；useReturnPoint：從評分或題庫返回的位置。導覽與評分共用
+│   ├── components/         # SourceValue：數值與它的來源；LoadError：區塊讀不到檔時的說明；WrittenCall、ItemSwitcher：導覽與評分共用
 │   ├── format/             # 百分比、pp、缺值文字；顯示精度與單位換算常數只放這裡
-│   └── views/              # dashboard（頂列、側欄、手機章節選單，依序放九個區塊）、overview、comparison、confusion、training、resources、cases、playground、config
+│   └── views/              # dashboard（頂列與畫面導覽，依 hash 顯示一個畫面；深入分析的區塊目錄）、overview（實驗導覽）、examples（訓練題庫）、cases（逐題評分與案例清單）、comparison（整體結果與實驗對照）、confusion、training、resources、playground、config
 │       └── <feature>/      # XxxSection.vue、components/、composables/、constants.ts
 ├── public/data/            # 匯出結果（進 git，讓 Docker 只靠 repo 就能建置）
 └── tests/                  # 鏡射 src/；fixtures/a、fixtures/b 由 tests/dashboard/fixture.py 產生，進 git，不進正式版
@@ -127,6 +127,18 @@ tests/dashboard/            # 匯出的 pytest
 - 匯出時逐題核對索引與明細：鍵唯一、路徑不衝突、四類題數合計等於配對題數，否則停止。
 - 首屏預選：`dashboard.yaml` 的 `showcase` 有 `experiment`、`pair`（寫法同 `cases.default`），以及 `featured`、`regressed` 兩筆，各自是 `{seed, item}`（`featured` 是 te-0121 seed 17，`regressed` 是 te-0243 seed 17）。匯出成 `cases/index.json` 的 `showcase`：比較 ID、split，與兩筆 `{seed, item_id}`。任一筆不在索引裡，或 `regressed` 那筆在該比較組與 seed 的狀態不是 `regressed`，就停止。
 - 題數：`experiments.json` 每格加 `counts`，每個 run 一筆：`run`、`total`、`exact`、`valid`、`valid_not_exact`。由逐題的 `exact` 與 `valid` 旗標計數。比率由同一批逐題結果重算並與 `metrics.json` 比對，不一致時匯出已經停止，所以題數不另設停止條件，由測試確認題數與比率乘回題數一致。
+
+**訓練題庫與導覽設定**
+
+- `training-examples.json`：經 `read_split` 讀 `train`，每筆以既有的 `Record` 解析、completion 以 `Decision` 驗證，`gold` 是 `Call` 陣列。另存 `action_counts`（按動作）、`item_counts`（按題去重的分類）、`multi_action`（含多個動作的題數），都由資料計算。來源雜湊記進 `manifest.json`。
+- `dashboard.yaml` 加 `guide`：`teaching`（訓練題號與短解釋 `note`）、`versions`（seed 對應名稱）、`shortcuts`（每筆題號與短標籤）、`examples`（每種動作一道訓練題號）。導覽的測試題、比較組與預選版本沿用 `showcase.featured`，退化例子沿用 `showcase.regressed`。
+- 匯出成 `guide.json`：`teaching` 帶整筆訓練題（題號、原文、標準答案）與 `note`；`versions` 每筆 `seed`、`name`、`run`；`shortcuts` 每筆 `item_id`、`label`；`examples` 每筆 `action`、`item_id`。
+- 停止條件：
+  - 訓練題或例題不在 `train`，或例題的標準答案不含它代表的動作；
+  - 版本名稱沒有涵蓋比較組候選端的每個 seed，或名稱重複；
+  - 捷徑不是比較組的題目，或在 `showcase.featured` 的 seed 上沒有剛好涵蓋四種狀態；
+  - 題號重複或清單為空。
+- 錯誤訊息寫設定鍵與原因代碼，不印題目內容。
 
 **摘要**
 
@@ -188,7 +200,7 @@ flowchart LR
 **區塊**
 
 - 每個區塊一個資料夾，`XxxSection.vue` 只接線：從 composable 拿資料、交給子元件。子元件只收 props、發 emit。
-- 區塊之間的連動都經過 `useSelection`：點摘要結論、比較差值、矩陣格，都是改網址，再捲到目標區塊。
+- 區塊之間的連動都經過 `useSelection`：點摘要結論、比較差值、矩陣格，都是改網址，再切到目標畫面。
 - 圖表：`UChart` 的 `definition` 由區塊的 composable 組出；每張圖有資料表模式（`UTable`），表格與圖用同一份陣列。點與格子的鍵盤聚焦與提示由 TanStack Charts 提供。
 - `components/SourceValue.vue`：畫面上的每個數值都經過它，顯示格式化後的值，聚焦或點選時用 `UPopover` 顯示 `file:path`、run、單位與分母，並帶 `data-ref` 屬性供測試比對。
 - `format/`：百分比、pp、缺值文字；`formatValue` 收到清單時，只接受區間格式，清單的筆數要另外傳長度。
@@ -196,12 +208,21 @@ flowchart LR
 - 淺色與深色模式用 Nuxt UI 的 color mode；顏色語意照規格第 7 節，對應的 class 放在各區塊的 `constants.ts`。`constants.ts` 只放 class、版面尺寸與標籤。
 - 可互動或有狀態的節點加 `data-test`。
 - 即時判斷區在這一段只做「沒有邀請」「推論服務離線」兩種狀態；執行紀錄區在第三段接上資料。
-- 已完成的區塊只列在 `src/constants.ts` 的 `ShownSectionSchema` 一處；`DashboardPage` 的 `SECTION_VIEWS` 以它為 key，少一個元件型別檢查就失敗。側欄與頁面只列這些區塊；連到其他區塊的按鈕，經 `useSelection` 的 `canShow` 判斷目標不在清單裡就不顯示。
-- 首屏（`views/overview`）：`useShowcase` 一律用 `cases/index.json` 的 `showcase.comparison`。網址沒有 `cmp` 或 `cmp` 等於它時，才讀網址的 `seed`、`item`，沒給時用 `showcase` 的預選；網址的 `cmp` 是別組比較時，首屏顯示預選題、不提示。網址指定的題目在該 seed 不屬於這組比較時，說明原因並給換題選單。換題選單第一組是 `showcase` 的兩題，其餘依所選 seed 的狀態分成改善、退化、都對、都錯，每項列出題號與摘要。單題明細用既有的明細 query，key 含資料集雜湊與題號，換題時舊回應不會蓋過新的。首屏已說過的摘要（headline 以 kind、其他以 `overview/constants.ts` 列的 id）不在下方重複；限制列寫單輪測試集、標註未經人工複核、區間只反映抽樣三件事，沒放進限制列的 limitation 留在下方清單。決策的白話說明與函式寫法由 `Call` 經以 action 為 key 的對照表產生；標題以 `kind` 為 key 查表，查不到用通用問句。判決的評語、顏色與分數以 `exact` 為 key 查表。全測試集的長條與題數讀 `experiments.json` 的格與 `counts`。
-- 逐題評分（`views/cases`）：同一個 `#cases` 區塊，題目由網址的 `item` 決定。比較組與 seed 取網址的 `cmp`、`seed`，沒給時用 `cases/index.json` 的 `defaults`。網址指定的題目不受篩選影響；沒指定時，取通過 `status`、`subset`、`seed=all` 篩選的第一題，依退化、改善、都錯、都對排序，換題選單也只列通過篩選的題目。有篩選時顯示篩選條件、符合題數與清除按鈕；沒有題目通過時保留篩選並說明。檢查列寫成一張表，每列一個從 `RunDetail` 取值的函式：語法失敗時，Schema、動作、參數三列回「未能判定」；Schema 失敗時，動作與參數兩列寫「無效輸出，視為零次呼叫」；整題完全命中列一律取索引的 `exact`。參數列只在動作相同的配對上判定。原始 JSON 以文字插值呈現，不用 `v-html`。首屏與評分共用的呼叫寫法、判決與格子名稱放在 `src/composables/decision.ts`。
-- 進入與返回：「查看這題怎麼評分」把比較組、split、seed、狀態與題號寫進網址，並記下當時的網址、捲動位置與按鈕（`useReturnPoint`）。「回到實驗總覽」`router.push` 回記下的網址，還原捲動並把焦點放回原按鈕。不用 `router.back()`：在評分裡換過 seed 後，上一頁不是首屏。沒有記錄時（直接開分享連結）捲到首屏，焦點放在首屏的評分按鈕。退化案例列在首屏已顯示同一題時以 `v-show` 隱藏，保留展開狀態與按鈕。
-- 網址的 hash 記住目前的區塊：`show` 寫入 `#區塊`，`select` 與 `reset` 保留 hash。開啟帶 hash 的網址時，等所有資料檔讀完再捲到該區塊。
-- 版面寬度、首屏與評分的顏色 class 放在各自的 `constants.ts`。
+- 畫面：`src/constants.ts` 的 `ScreenSchema` 列出五個畫面（`overview`、`examples`、`cases`、`results`、`analysis`），已完成的畫面與深入分析裡已完成的區塊只列在 `ShownScreenSchema`、`ShownSectionSchema` 各一處。`DashboardPage` 以 hash 查 `SCREEN_VIEWS` 只掛載一個畫面，少一個元件型別檢查就失敗。頂列導覽只列已完成的畫面；連到其他畫面或區塊的按鈕，經 `canShow` 判斷目標不在清單裡就不顯示。
+- 換畫面：`show(screen, query)` 寫入 query 與 `#畫面`；`select` 與 `reset` 保留 hash。hash 改變後，在下一次畫面更新時捲到頂端、焦點移到畫面標題（`tabindex="-1"` 的 `h1`）。不等資料讀完、不量版面：一次只有一個畫面，標題就在頂端。刪除 `useHashScroll`。深入分析內的區塊目錄用 `scrollIntoView` 與焦點，不寫進 hash。
+- 實驗導覽（`views/overview`）：讀 `guide.json` 與 `cases/index.json` 的 `showcase`。左卡是 `guide.teaching`；右卡是 `showcase.featured` 的題目明細，原始模型一列取比較組基準端，微調後一列取三個版本的 run，以 `Call` 陣列（排序後）比較是否相同。三份明細來自同一個題目明細檔，用既有的明細 query。標題以 `kind` 為 key 查表；判決的評語、顏色與分數以 `exact` 為 key 查表。整體結果列讀 `experiments.json` 的格與 `counts`。換題選單、退化案例列與下方的其他研究發現移出導覽。
+- 訓練題庫（`views/examples`）：進入畫面才啟用 `training-examples.json` 的 query。網址 query 有 `example`、`category`、`q`、`page`、`against`（正在對照的測試題 key），由 `useSelection` 的 schema 解析；`example` 與 `page` 互斥，有 `example` 時由它在篩選後清單的位置算頁碼。篩選寫成以篩選名稱為 key 的判斷表，用 `every` 合起來。讀者翻頁、改搜尋或改分類時 `router.push` 新 query 並拿掉 `example`。標出的那一列在掛載後 `scrollIntoView` 並取得焦點。
+- 逐題評分（`views/cases`）：題目由網址的 `item` 決定，比較組與 seed 取網址的 `cmp`、`seed`，沒給時用 `defaults`。網址指定的題目不受篩選影響；沒指定時，取通過篩選的第一題，依退化、改善、都錯、都對排序。
+  - 上方：捷徑讀 `guide.shortcuts`；搜尋用 `ItemSwitcher`，目前題目不在篩選內時以索引的摘要顯示「摘要 · 不在目前篩選內」。
+  - 題目區用 `sticky top-0`。版本按鈕讀 `guide.versions`，每顆的分數取索引該 run 的 `exact`；三個版本的動作不同時，列出三個 run 的 `normalized`。
+  - 配對訓練題卡只在題目等於 `showcase.featured` 時顯示。
+  - 「為什麼」那句由 `views/cases/composables/verdict.ts` 產生：句型表以配對規則為 key（`missed`、`extra`、`format_error`；其餘看 `different_fields` 是否含 `action`）；欄位表以 `Call` 的欄位名稱為 key，產生「應該是 X，模型填了 Y」，用 `CALL_JOINER` 接起來。
+  - 技術明細用 `UCollapsible`，內含既有的檢查表、原始輸出、比較組與 run ID。檢查列沿用既有的表：語法失敗時，Schema、動作、參數三列回「未能判定」；Schema 失敗時，動作與參數兩列寫「無效輸出，視為零次呼叫」；整題完全命中列一律取索引的 `exact`；參數列只在動作相同的配對上判定。
+  - 原始 JSON 以文字插值呈現，不用 `v-html`。結果區加 `aria-live="polite"`。導覽與評分共用的呼叫寫法、判決與格子名稱放在 `src/composables/decision.ts`。
+- 整體結果（`views/comparison` 的 `#results` 畫面）：三個數字讀主比較格的 `observed_diff` 與兩端的 `counts`；三條版本長條讀候選端每個 run 的 `counts`，名稱查 `guide.versions`；2×2 與「格式合規卻選錯」讀既有欄位。
+- 進入與返回：進入評分或題庫的按鈕把目的地的 query 寫進網址，並記下當時的網址、捲動位置與按鈕（`useReturnPoint`）。「回到」`router.push` 回記下的網址，還原捲動並把焦點放回原按鈕。不用 `router.back()`：在評分裡換過版本後，上一頁不是原畫面。沒有記錄時（直接開分享連結）切到實驗導覽，焦點放在導覽的評分按鈕。
+- 版面寬度、導覽與評分的顏色 class 放在各自的 `constants.ts`。
+- 主題：`main.css` 的 `@theme` 定義靛藍色階、920 與 540 px 兩個斷點；Nuxt UI 的 `primary` 指向這組色階，深色模式沿用 Nuxt UI 的 color mode。
 
 ### 3. 防止硬編碼（規格 5.5）
 
