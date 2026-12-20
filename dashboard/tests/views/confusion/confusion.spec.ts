@@ -24,14 +24,13 @@ vi.mock('@/service/api/data', () => ({
 let mounted: Awaited<ReturnType<typeof mountPage>> | undefined;
 afterEach(() => mounted?.unmount());
 
-/** Mounts the analysis screen at an address and waits for both matrices and the case list. */
+/** Mounts the analysis screen at an address and waits for both matrices. */
 async function matricesOf(variant: Variant, query = '', edit?: (data: FixtureData) => void) {
   const data = serveFixture(variant, edit);
   mounted = await mountPage(DashboardPage, `/${query}#analysis`);
   const { host, router } = mounted;
   await vi.waitFor(() => {
     expect(byTest(host, 'confusion')?.querySelectorAll('[data-test="matrix"]').length).toBe(2);
-    expect(byTest(host, 'case-statuses')).not.toBeNull();
   });
   const section = byTest(host, 'section-confusion');
   if (!section) {
@@ -103,10 +102,10 @@ describe('the decision matrices', () => {
       cmp: pair?.comparison,
       seed: String(pair?.seed)
     });
-    const list = need(byTest(host, 'case-list'));
+    expect(router.currentRoute.value.hash).toBe('#tests');
+    const list = await vi.waitFor(() => need(byTest(host, 'case-list')));
     await vi.waitFor(() => expect(rowIds(list)).toEqual([...cell.items].sort()));
     expect(need(byTest(list, 'case-status-all')).getAttribute('aria-pressed')).toBe('true');
     expect(need(byTest(list, 'filter-note')).textContent).toContain('矩陣格');
-    expect(need(byTest(section, 'matrix-picked')).textContent).toContain(`${cell.items.length} 題`);
   });
 });

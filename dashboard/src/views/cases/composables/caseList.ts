@@ -1,11 +1,20 @@
 import { ACTION_LABELS, SPLIT_LABELS, STATUS_STYLES, SWITCHER_TEXT } from '@/constants';
 import { cellNameOf, rowsAt, seedsOf } from '@/composables/decision';
 import { formatNum } from '@/format';
-import type { CaseIndex, Experiments } from '@/service/api/data';
+import type { CaseIndex, Experiments, Guide } from '@/service/api/data';
 import { refOf } from '@/service/ref';
 import { ActionSchema, ErrorTagSchema, KindSchema, type Status } from '@/service/schema/common';
 import type { Selection } from '@/service/schema/selection';
-import { CASE_STATUS_ORDER, ERROR_TAG_LABELS, KIND_LABELS, LIST_TEXT, SCORING_TEXT } from '../constants';
+import {
+  ANSWER_TEXT,
+  CASE_STATUS_ORDER,
+  ERROR_TAG_LABELS,
+  KIND_LABELS,
+  LIST_TEXT,
+  OUTCOME_MARKS,
+  SCORING_TEXT,
+  STATUS_OUTCOMES
+} from '../constants';
 import { BESIDE_STATUS, byStatus, filtersOf, passes, seedOf, type Entry } from './filters';
 
 /** A menu value that means "any": the address then leaves the filter out. */
@@ -27,9 +36,15 @@ const comparisonItemsOf = (index: CaseIndex, experiments: Experiments) =>
       )
     }));
 
-/** The seed menu: each training seed, and the items every seed got worse on when the index lists them. */
-const seedItemsOf = (index: CaseIndex, comparison: string, seeds: (number | null)[]) => [
-  ...seeds.flatMap(seed => (seed === null ? [] : [{ value: String(seed), label: SWITCHER_TEXT.seedOption(seed) }])),
+/** A training seed by the guide's version name; a seed the guide does not name keeps its number. */
+const seedLabelOf = (guide: Guide, seed: number) => {
+  const version = guide.versions.find(candidate => candidate.seed === seed);
+  return version ? ANSWER_TEXT.version(version.name) : SWITCHER_TEXT.seedOption(seed);
+};
+
+/** The version menu: each training seed, and the items every seed got worse on when the index lists them. */
+const seedItemsOf = (index: CaseIndex, guide: Guide, comparison: string, seeds: (number | null)[]) => [
+  ...seeds.flatMap(seed => (seed === null ? [] : [{ value: String(seed), label: seedLabelOf(guide, seed) }])),
   ...(seeds.length > 1 && index.all_seeds_regressed[comparison]
     ? [{ value: 'all', label: SCORING_TEXT.everySeed }]
     : [])
@@ -60,7 +75,7 @@ const statusButtonsOf = (entries: Entry[], current: Status | 'all') =>
   ].map(button => ({ ...button, text: formatNum(button.count, 'count'), current: button.value === current }));
 
 /** A subset the address names, as two columns: how often each side asked back and got it exactly right. */
-function subsetOf(index: CaseIndex, experiments: Experiments, id?: string) {
+function subsetOf(index: CaseIndex, experiments: Experiments, guide: Guide, id?: string) {
   const subset = index.subsets.find(candidate => candidate.id === id);
   const comparison = experiments.comparisons.find(candidate => candidate.id === subset?.comparison);
   if (!subset || !comparison) {
@@ -78,7 +93,7 @@ function subsetOf(index: CaseIndex, experiments: Experiments, id?: string) {
     total,
     names: [comparison.baseline, comparison.candidate].map(cell => plainOf(experiments, comparison.experiment, cell)),
     seeds: subset.seeds.map(seed => ({
-      seed: seed.seed === null ? LIST_TEXT.once : SWITCHER_TEXT.seedOption(seed.seed),
+      seed: seed.seed === null ? LIST_TEXT.once : seedLabelOf(guide, seed.seed),
       sides: [
         side(seed.seed, 'baseline', seed.baseline_asked, seed.baseline_exact),
         side(seed.seed, 'candidate', seed.candidate_asked, seed.candidate_exact)
@@ -97,7 +112,7 @@ const splitOf = (index: CaseIndex, experiments: Experiments, comparison: string)
  * (a comparison, a seed and a status). Every count and row comes from the index alone; the item the
  * address names is the one shown beside the list.
  */
-export function caseListOf(index: CaseIndex, experiments: Experiments, selection: Selection) {
+export function caseListOf(index: CaseIndex, experiments: Experiments, guide: Guide, selection: Selection) {
   const comparison = selection.cmp ?? index.defaults.comparison;
   const seeds = seedsOf(index, comparison);
   const seed = seedOf(seeds, selection.seed, index.defaults.seed);
@@ -106,13 +121,17 @@ export function caseListOf(index: CaseIndex, experiments: Experiments, selection
   const others = entries.filter(passes(chosen, index, BESIDE_STATUS));
   const matching = byStatus(others.filter(passes(chosen, index, ['status'])));
   const selected = entries.find(entry => entry.item.item_id === selection.item);
+  const pair = experiments.comparisons.find(candidate => candidate.id === comparison);
   return {
     comparison,
     comparisons: comparisonItemsOf(index, experiments),
     split: splitOf(index, experiments, comparison),
     seed,
     seedValue: selection.seed === 'all' ? 'all' : String(seed),
-    seeds: seedItemsOf(index, comparison, seeds),
+    seeds: seedItemsOf(index, guide, comparison, seeds),
+    names: pair
+      ? [pair.baseline, pair.candidate].map(cell => plainOf(experiments, pair.experiment, cell))
+      : [LIST_TEXT.baseline, LIST_TEXT.candidate],
     filters: filtersOf(chosen),
     statuses: statusButtonsOf(others, chosen.status),
     rows: matching.map(({ item, row }) => ({
@@ -120,11 +139,12 @@ export function caseListOf(index: CaseIndex, experiments: Experiments, selection
       summary: item.summary,
       gold: item.gold_actions.map(action => ACTION_LABELS[action]).join('、'),
       status: STATUS_STYLES[row.status],
+      marks: STATUS_OUTCOMES[row.status].map(right => OUTCOME_MARKS[right ? 'true' : 'false']),
       current: item.item_id === selection.item
     })),
     selected,
     chosen,
-    subset: subsetOf(index, experiments, selection.subset)
+    subset: subsetOf(index, experiments, guide, selection.subset)
   };
 }
 export type CaseList = ReturnType<typeof caseListOf>;

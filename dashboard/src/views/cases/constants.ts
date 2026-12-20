@@ -40,8 +40,8 @@ export const SCORING_TEXT = {
   clear: '清除篩選',
   current: '目前的題目',
   empty: '沒有符合篩選條件的題目。',
-  subset: (id: string) => `子集 ${id}`,
-  everySeed: '每個 seed 都退化',
+  subset: '指定的子集',
+  everySeed: '三個版本都退化',
   notFound: (item: string) => `找不到題目 ${item}：它不在這組比較所選的 seed 裡。請從選單另選一題。`
 };
 
@@ -74,12 +74,13 @@ export const FILTER_TEXT = {
 
 /** The case list's words (spec 4.7). */
 export const LIST_TEXT = {
-  question: '同一組比較裡，哪些題目改善、哪些退化？',
-  howToRead: '先選比較組與篩選條件，再點清單裡的題目，就會並排列出兩邊的判斷。',
+  title: '微調後，哪些題答對、哪些答錯？',
+  question: '同一份考卷逐題比較：哪些題目改善、哪些退化。',
+  howToRead: '先選比較組與篩選條件，再點一列看這題的詳情。',
   comparisonLabel: '比較組',
   comparison: (baseline: string, candidate: string, split: string) => `${baseline} → ${candidate} · ${split}`,
   split: '資料集',
-  seed: '訓練 seed',
+  seed: '微調版本',
   once: '只推論一次',
   tag: '錯誤類型',
   gold: '標準動作',
@@ -89,19 +90,40 @@ export const LIST_TEXT = {
   statuses: '狀態',
   items: '題',
   pick: '點清單裡的題目，這裡會並排列出兩邊的判斷。',
-  open: '看這題怎麼評分',
+  open: '開完整評分頁',
+  detail: '查看詳情',
+  question_column: '題目',
+  gold_column: '預期動作',
+  result_column: '結果',
+  action_column: '操作',
+  baseline: '原始模型',
+  candidate: '微調後',
+  previous: '上一題',
+  next: '下一題',
+  close: '關閉',
+  tags: '錯誤類型',
+  versions: '各版本的結果',
+  technical: '原始輸出與逐欄檢查',
   live: (item: string) => `顯示 ${item} 的兩邊判斷`,
-  subsetTitle: (id: string, total: string) => `子集 ${id}，共 ${total} 題`,
+  subsetTitle: (total: string) => `這組子集共 ${total} 題`,
   asked: '反問',
   exact: '完全命中',
   of: '／'
 };
 
-/** The case list scrolls on its own, so the picked item's decisions stay near it. */
-export const CASE_ROWS_HEIGHT = 'max-h-96 lg:max-h-[36rem]';
+/** Whether each side got the item exactly right, read from the pair's status: baseline, then candidate. */
+export const STATUS_OUTCOMES: Record<Status, readonly [boolean, boolean]> = {
+  improved: [false, true],
+  regressed: [true, false],
+  both_right: [true, true],
+  both_wrong: [false, false]
+};
 
-/** The case list beside the picked item from a wide screen; the list first on a phone (spec section 7). */
-export const CASE_LIST_LAYOUT = 'grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start [&>*]:min-w-0';
+/** A side's mark in the test library's table. */
+export const OUTCOME_MARKS = {
+  true: { icon: 'i-lucide-circle-check', color: 'text-success', label: '答對' },
+  false: { icon: 'i-lucide-circle-x', color: 'text-error', label: '答錯' }
+} as const;
 
 /** A subset's table: the seed, then one column per side. */
 export const SUBSET_GRID = 'grid grid-cols-[auto_1fr_1fr] gap-x-4 gap-y-1 text-sm';
@@ -190,3 +212,18 @@ export const CASE_STATUS_ORDER: Status[] = ['regressed', 'improved', 'both_wrong
 
 /** The shown seed's row in the seed table. */
 export const CURRENT_ROW_CLASS = 'bg-elevated';
+
+/** A column the test library's table drops on a phone; the row itself still opens the item. */
+export const NARROW_HIDDEN = 'max-sm:hidden';
+
+/** A side's mark column: narrow and centred. */
+export const MARK_COLUMN = 'w-20 text-center';
+
+/** Every row of the test library's table opens its item, so it reads as clickable. */
+export const CLICKABLE_ROW = 'cursor-pointer hover:bg-elevated/60';
+
+/** The question bar held under the top bar while the scoring scrolls. */
+export const PINNED_BAR = 'sticky top-(--ui-header-height) z-10 shadow-md';
+
+/** The drawer is wide enough for both sides' answers next to each other from a laptop. */
+export const DRAWER_UI = { content: 'sm:max-w-3xl' };

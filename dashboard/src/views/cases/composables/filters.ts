@@ -59,7 +59,7 @@ export const byStatus = (entries: Entry[]) =>
 /** Each filter's name on the page; a filter the address leaves out has none. */
 const LABELS: { [K in FilterKey]: (selection: Selection) => string | undefined } = {
   status: ({ status }) => (status === undefined || status === 'all' ? undefined : STATUS_STYLES[status].label),
-  subset: ({ subset }) => subset && SCORING_TEXT.subset(subset),
+  subset: ({ subset }) => subset && SCORING_TEXT.subset,
   everySeed: ({ seed }) => (seed === 'all' ? SCORING_TEXT.everySeed : undefined),
   tag: ({ tag }) => tag && FILTER_TEXT.tag(ERROR_TAG_LABELS[tag]),
   gold: ({ gold }) => gold && FILTER_TEXT.gold(ACTION_LABELS[gold]),

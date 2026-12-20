@@ -6,7 +6,10 @@ import { useFindingsQuery } from '@/queries/use-findings-query';
 import type { CaseIndex, Experiments, Finding } from '@/service/api/data';
 import type { AppError } from '@/service/error';
 import { refOf } from '@/service/ref';
-import { STATED_ELSEWHERE } from '../constants';
+import { EVIDENCE_DEFAULTS, EVIDENCE_TARGETS, STATED_ELSEWHERE } from '../constants';
+
+/** The section a finding's evidence opens: evidence on items opens the test library, not one item's scoring. */
+const targetOf = (evidence: NonNullable<Finding['evidence']>) => EVIDENCE_TARGETS[evidence.section] ?? evidence.section;
 
 /**
  * A risk measured in another experiment than the main comparison's: that experiment's item count,
@@ -85,10 +88,14 @@ export function useFindings(): UseFindings {
     }),
     findings: ofKind('finding'),
     limitations: ofKind('limitation'),
-    canOpen: finding => Boolean(finding.evidence && canShow(finding.evidence.section)),
+    canOpen: finding => Boolean(finding.evidence && canShow(targetOf(finding.evidence))),
     open: finding => {
       const evidence = finding.evidence;
-      return evidence && show(evidence.section, selectionOf(evidence));
+      if (!evidence) {
+        return;
+      }
+      const [target, chosen] = [targetOf(evidence), selectionOf(evidence)];
+      show(target, { ...chosen, status: chosen.status ?? EVIDENCE_DEFAULTS[target]?.status });
     }
   };
 }

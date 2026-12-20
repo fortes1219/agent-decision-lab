@@ -210,7 +210,7 @@ export function useGrid() {
     directionLabel: computed(() => grid.value && DIRECTION_LABELS[grid.value.direction]),
     setMetric: (metric: Metric) => select({ metric }),
     /** Whether a comparison can open its cases: only once the cases section is on the page. */
-    openable: canShow('cases'),
-    open: (row: DiffRow) => grid.value && show('cases', casesOf(row, grid.value.metric))
+    openable: canShow('caselist'),
+    open: (row: DiffRow) => grid.value && show('caselist', casesOf(row, grid.value.metric))
   };
 }

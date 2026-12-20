@@ -53,7 +53,7 @@ export function useAblation() {
     error: computed(() => experiments.error.value),
     ablation,
     /** Whether an ablation can open its cases: only once the cases section is on the page. */
-    openable: canShow('cases'),
-    open: (row: DiffRow) => ablation.value && show('cases', casesOf(row, ablation.value.metric))
+    openable: canShow('caselist'),
+    open: (row: DiffRow) => ablation.value && show('caselist', casesOf(row, ablation.value.metric))
   };
 }

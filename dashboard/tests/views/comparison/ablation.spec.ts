@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DIFF_TEXT } from '@/views/comparison/constants';
 import DashboardPage from '@/views/dashboard/DashboardPage.vue';
 import { serveFixture } from '../../helpers/api';
-import { documentsOf, firstCaseOf, fixtureData, type FixtureData, type Variant } from '../../helpers/fixtures';
+import { documentsOf, fixtureData, type FixtureData, type Variant } from '../../helpers/fixtures';
 import { byTest, mountPage } from '../../helpers/mount';
 import { refCount, wrongRefs } from '../../helpers/refs';
 
@@ -78,8 +78,8 @@ describe('the ablation table', () => {
     expect(data.experiments.not_run.every(name => notRun.includes(name))).toBe(true);
   });
 
-  it('opens an ablation in the cases section with its pair of runs and split, on an item of that comparison', async () => {
-    const { data, section, router } = await ablationOf('a');
+  it('opens an ablation in the test library with its pair of runs and split', async () => {
+    const { section, router } = await ablationOf('a');
     const button = section.querySelector<HTMLElement>('[data-test="open-cases-followup-old..followup-new"]');
     expect(button?.textContent).toContain(DIFF_TEXT.open);
     button?.click();
@@ -87,14 +87,15 @@ describe('the ablation table', () => {
       expect(router.currentRoute.value.query).toEqual({
         metric: 'tool_call_set_exact_match',
         cmp: 'followup-old..followup-new',
-        split: 'test_followup'
+        split: 'test_followup',
+        status: 'all'
       })
     );
-    expect(router.currentRoute.value.hash).toBe('#cases');
-    const first = firstCaseOf(data, 'followup-old..followup-new', data.caseIndex.defaults.seed);
-    const cases = section.ownerDocument.querySelector<HTMLElement>('[data-test="section-cases"]');
+    expect(router.currentRoute.value.hash).toBe('#tests');
     await vi.waitFor(() =>
-      expect(cases?.querySelector('[data-test="scoring-item"]')?.textContent).toBe(first?.item_id)
+      expect(
+        section.ownerDocument.querySelector('[data-test="section-caselist"] [data-test="case-statuses"]')
+      ).not.toBeNull()
     );
   });
 });

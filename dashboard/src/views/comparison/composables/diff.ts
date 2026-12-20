@@ -57,7 +57,13 @@ export const comparisonOf = (experiments: Experiments, selection: Selection): st
   selection.cmp ?? experiments.primary.comparison;
 
 /** The selection that opens a comparison's pair of runs in the cases section. */
-export const casesOf = (row: DiffRow, metric: Metric): Selection => ({ metric, cmp: row.id, split: row.split });
+/** A comparison's items in the test library: every status, so a pair with no regressions still lists its items. */
+export const casesOf = (row: DiffRow, metric: Metric): Selection => ({
+  metric,
+  cmp: row.id,
+  split: row.split,
+  status: 'all'
+});
 
 /** Smallest and largest of a count over seeds. */
 export const rangeOf = (counts: SeedCounts[], field: 'regressed' | 'improved'): [number, number] => {

@@ -139,7 +139,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
 - [x] T040 彈出層圖層：下拉選單、彈出框、提示框的內容蓋在黏住的題目列、對照列與頁首之上。
   - 驗收：`npm run build` 結束碼 0；逐題評分的題目選單、往下捲後的「實驗版本」彈出框（逐題評分與訓練題庫對照列）都不被蓋住。
   - 範圍：`dashboard/vite.config.ts`
-- [ ] T041 測試題庫畫面：逐題案例從深入分析移成頂列的獨立畫面「測試題庫」（`#tests`）。清單改成表格：題目、預期動作、原始模型、微調後（✓／✗）、結果、操作「查看詳情 →」；整列可點、有 hover。打開時預設「原始模型 → 微調後」、版本甲，先列退化（改匯出設定的預設）。這個畫面屬於導覽層：比較組與 seed 改用「原始模型／微調後」「版本甲／乙／丙」，不出現 seed、run ID、E1、B、D；技術名稱放進可展開的技術細節。篩選、狀態、網址照舊。混淆矩陣的格子、差值圖、結論的「看證據」改連到這個畫面。
+- [x] T041 測試題庫畫面：逐題案例從深入分析移成頂列的獨立畫面「測試題庫」（`#tests`）。清單改成表格：題目、預期動作、原始模型、微調後（✓／✗）、結果、操作「查看詳情 →」；整列可點、有 hover。打開時預設「原始模型 → 微調後」、版本甲，先列退化（改匯出設定的預設）。這個畫面屬於導覽層：比較組與 seed 改用「原始模型／微調後」「版本甲／乙／丙」，不出現 seed、run ID、E1、B、D；技術名稱放進可展開的技術細節。篩選、狀態、網址照舊。混淆矩陣的格子、差值圖、結論的「看證據」改連到這個畫面。
   - 驗收：`npm run build` 結束碼 0；1366 與 390 截圖。
   - 範圍：`configs/dashboard/**`、`src/dashboard/**`、`tests/dashboard/**`、`dashboard/public/data/**`、`dashboard/src/views/cases/**`、`dashboard/src/views/dashboard/**`、`dashboard/src/views/confusion/**`、`dashboard/src/views/comparison/**`、`dashboard/src/views/analysis/**`、`dashboard/src/constants.ts`、`dashboard/src/service/schema/selection.ts`、`dashboard/src/composables/useSelection.ts`、`dashboard/tests/**`
 - [ ] T042 怎麼問會更好：逐題評分在「為什麼」正下方加一區，預設展開。閱讀順序：原題、標準答案、前後決策、為什麼、怎麼問會更好、各版本、技術細節。

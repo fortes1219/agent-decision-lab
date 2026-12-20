@@ -23,7 +23,7 @@ vi.mock('@/service/api/data', () => ({
 }));
 
 /** The screens built so far, in menu order; each card that builds one adds it here. */
-const BUILT: Screen[] = ['overview', 'examples', 'cases', 'results', 'analysis'];
+const BUILT: Screen[] = ['overview', 'examples', 'tests', 'cases', 'results', 'analysis'];
 
 const contractError = { source: 'contract', message: 'response did not match contract' };
 
@@ -62,7 +62,8 @@ describe('one screen at a time', () => {
     ['/', ['overview']],
     ['/#cases', ['cases']],
     ['/#results', ['grid']],
-    ['/#analysis', ['ablation', 'confusion', 'training', 'resources', 'caselist', 'playground', 'config']],
+    ['/#tests', ['caselist']],
+    ['/#analysis', ['ablation', 'confusion', 'training', 'resources', 'playground', 'config']],
     ['/#examples', ['examples']],
     ['/#nothing', ['overview']]
   ])('at %s shows only %j', async (path, sections) => {

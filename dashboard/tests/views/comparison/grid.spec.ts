@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CONDITION_LABELS, DIFF_TEXT, RESULTS_TEXT } from '@/views/comparison/constants';
 import DashboardPage from '@/views/dashboard/DashboardPage.vue';
 import { serveFixture } from '../../helpers/api';
-import { documentsOf, firstCaseOf, fixtureData, type FixtureData, type Variant } from '../../helpers/fixtures';
+import { documentsOf, fixtureData, type FixtureData, type Variant } from '../../helpers/fixtures';
 import { byTest, mountPage } from '../../helpers/mount';
 import { refCount, wrongRefs } from '../../helpers/refs';
 
@@ -182,8 +182,8 @@ describe('the 2×2 grid and its differences', () => {
     expect(low('e1-A..e1-C')?.textContent).toBe('0.00 pp');
   });
 
-  it('opens a comparison in the cases section with its pair of runs, on an item of that comparison', async () => {
-    const { data, host, section, router } = await gridOf('a');
+  it('opens a comparison in the test library with its pair of runs', async () => {
+    const { host, section, router } = await gridOf('a');
     const button = section.querySelector<HTMLElement>('[data-test="open-cases-e1-A..e1-C"]');
     expect(button?.textContent).toContain(DIFF_TEXT.open);
     button?.click();
@@ -191,12 +191,12 @@ describe('the 2×2 grid and its differences', () => {
       expect(router.currentRoute.value.query).toEqual({
         metric: 'tool_call_set_exact_match',
         cmp: 'e1-A..e1-C',
-        split: 'test'
+        split: 'test',
+        status: 'all'
       })
     );
-    expect(router.currentRoute.value.hash).toBe('#cases');
-    const first = firstCaseOf(data, 'e1-A..e1-C', data.caseIndex.defaults.seed);
-    await vi.waitFor(() => expect(byTest(host, 'scoring-item')?.textContent).toBe(first?.item_id));
+    expect(router.currentRoute.value.hash).toBe('#tests');
+    await vi.waitFor(() => expect(byTest(host, 'case-statuses')).not.toBeNull());
   });
 });
 

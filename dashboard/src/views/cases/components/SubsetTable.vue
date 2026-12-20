@@ -9,7 +9,7 @@ defineProps<{ subset: SubsetView }>();
 
 <template>
   <div class="space-y-2" data-test="subset-table">
-    <p class="text-sm font-medium">{{ LIST_TEXT.subsetTitle(subset.id, subset.total) }}</p>
+    <p class="text-sm font-medium">{{ LIST_TEXT.subsetTitle(subset.total) }}</p>
     <div :class="SUBSET_GRID">
       <span />
       <span v-for="name in subset.names" :key="name" class="font-medium" data-test="subset-column">{{ name }}</span>

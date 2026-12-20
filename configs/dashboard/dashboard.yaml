@@ -132,7 +132,7 @@ guide:
     out_of_scope: tr-0336
 
 cases:
-  default: {experiment: followup-regression, pair: [old, new], seed: 17, status: regressed}
+  default: {experiment: e1, pair: [B, D], seed: 17, status: regressed}
   # Items regressed under every training seed of this comparison.
   all_seeds_regressed: [[followup-regression, old, new]]
   subsets:

@@ -17,14 +17,21 @@ import type {
 import { SectionSchema } from '@/service/schema/findings';
 
 /** The page shows one screen at a time; the hash names it (spec section 3). */
-export const ScreenSchema = z.enum(['overview', 'examples', 'cases', 'results', 'analysis']);
+export const ScreenSchema = z.enum(['overview', 'examples', 'tests', 'cases', 'results', 'analysis']);
 export type Screen = z.infer<typeof ScreenSchema>;
 
 /**
  * The screens built so far, in menu order. The menu and every link list only these, so no link
  * leads to a screen with nothing on it.
  */
-export const ShownScreenSchema = ScreenSchema.extract(['overview', 'examples', 'cases', 'results', 'analysis']);
+export const ShownScreenSchema = ScreenSchema.extract([
+  'overview',
+  'examples',
+  'tests',
+  'cases',
+  'results',
+  'analysis'
+]);
 export type ShownScreen = z.infer<typeof ShownScreenSchema>;
 
 /** The screen without a hash, or with a hash that names no shown screen. */
@@ -34,6 +41,7 @@ export const FIRST_SCREEN: ShownScreen = 'overview';
 export const SCREEN_LABELS: Record<Screen, string> = {
   overview: '實驗導覽',
   examples: '訓練題庫',
+  tests: '測試題庫',
   cases: '逐題評分',
   results: '整體結果',
   analysis: '深入分析'
@@ -58,7 +66,7 @@ export const SCREEN_OF: Record<PageSection, Screen> = {
   cases: 'cases',
   playground: 'analysis',
   config: 'analysis',
-  caselist: 'analysis'
+  caselist: 'tests'
 };
 
 /**
@@ -95,7 +103,7 @@ export const SECTION_LABELS: Record<PageSection, string> = {
   cases: '逐題評分',
   playground: '即時判斷與執行紀錄',
   config: '設定與重現',
-  caselist: '逐題案例'
+  caselist: '測試題庫'
 };
 
 /** How many characters of a commit or a SHA-256 the top bar shows; the full value is in its tooltip. */
