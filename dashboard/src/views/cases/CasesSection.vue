@@ -9,6 +9,7 @@ import CheckTable from './components/CheckTable.vue';
 import FilterNote from './components/FilterNote.vue';
 import PairedExample from './components/PairedExample.vue';
 import PointRule from './components/PointRule.vue';
+import RewriteExamples from './components/RewriteExamples.vue';
 import ScoringHeader from './components/ScoringHeader.vue';
 import ScoringQuestion from './components/ScoringQuestion.vue';
 import SeedResults from './components/SeedResults.vue';
@@ -42,7 +43,10 @@ const {
   setSeed,
   clear,
   back,
-  openExample
+  openExample,
+  rewrites,
+  tryable,
+  tryRewrite
 } = useCaseScoring();
 const { canShow } = useSelection();
 </script>
@@ -111,6 +115,7 @@ const { canShow } = useSelection();
             <VersionButtons :versions="versions" :mode="versionMode" @version="setSeed" />
           </template>
         </AnswerSides>
+        <RewriteExamples v-if="rewrites" :view="rewrites" :tryable="tryable" @try="tryRewrite" />
         <VersionDecisions
           v-if="versionDecisions?.length"
           :decisions="versionDecisions"

@@ -24,6 +24,7 @@ from src.dashboard import contract as K
 from src.dashboard.build import (
     Context,
     case_documents,
+    detail_path,
     confusion,
     datasets,
     experiments,
@@ -44,6 +45,7 @@ from src.dashboard.sources import (
     sha256_bytes,
 )
 from src.dashboard.traces import trace_documents
+from src.dashboard.rewrites import rewrites
 
 OUT = Path("dashboard/public/data")
 
@@ -69,6 +71,8 @@ def build_all(reader: Reader, head: tuple[str, bool] | None = None) -> dict[str,
     ctx = Context(reader)
     models: dict[str, BaseModel] = {name: build(ctx) for name, build in BUILDERS.items()}
     cases = case_documents(ctx)
+    for item_id, examples in rewrites(ctx).items():
+        cases[detail_path("test", item_id)].rewrites = examples
     models |= cases
     models["guide.json"] = guide(ctx, cases["cases/index.json"])
     documents = {name: models[name].model_dump(mode="json") for name in (*BUILDERS, "cases/index.json")}

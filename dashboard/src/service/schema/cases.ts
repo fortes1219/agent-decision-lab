@@ -137,6 +137,75 @@ export const RunDetailSchema = z
 /** Which item's detail to read: its split and id, as the index lists them. */
 export const CaseDetailInputSchema = z.object({ split: SplitSchema, item: z.string().regex(/^[\w-]+$/) }).strict();
 
+export const RewriteLevelSchema = z.enum(['vague', 'partial', 'clear']);
+export type RewriteLevel = z.infer<typeof RewriteLevelSchema>;
+
+export const SliceIdSchema = z.enum([
+  'company_referent',
+  'company_bare',
+  'metric_cue',
+  'metric_bare',
+  'two_missing',
+  'multi_oos_first',
+  'multi_oos_later',
+  'multi_clarify',
+  'multi_tools'
+]);
+export type SliceId = z.infer<typeof SliceIdSchema>;
+
+/** One model's measured answer to one rewrite; `reproduced` only for a rewrite worded as the original. */
+export const RewriteRunSchema = z
+  .object({ calls: CallSchema.array(), valid: z.boolean(), exact: z.boolean(), reproduced: z.boolean().nullable() })
+  .strict();
+
+export const RewriteSchema = z
+  .object({
+    level: RewriteLevelSchema,
+    prompt: z.string(),
+    expected: CallSchema.array(),
+    same_as_original: z.boolean(),
+    base: RewriteRunSchema,
+    ft: RewriteRunSchema
+  })
+  .strict();
+
+export const RewriteModelSchema = z
+  .object({ run: z.string(), name: z.string(), gguf: z.string(), gguf_sha256: z.string() })
+  .strict();
+
+export const RewriteSettingSchema = z
+  .object({
+    rewrites_sha256: z.string(),
+    environment: z.string(),
+    image: z.string(),
+    base: RewriteModelSchema,
+    ft: RewriteModelSchema,
+    slice_run: z.string(),
+    slice_environment: z.string()
+  })
+  .strict();
+
+/** Items shaped like this one: how many the training set holds, and the test set's exact count. */
+export const RewriteSliceSchema = z
+  .object({
+    id: SliceIdSchema,
+    train_count: z.number().int(),
+    test_exact: z.number().int(),
+    test_total: z.number().int()
+  })
+  .strict();
+
+/** An item's rewrite examples, written after seeing its results and counted in no metric. */
+export const RewriteItemSchema = z
+  .object({
+    tag: ErrorTagSchema,
+    key: z.string(),
+    slice: RewriteSliceSchema.nullable(),
+    setting: RewriteSettingSchema,
+    rewrites: RewriteSchema.array()
+  })
+  .strict();
+
 /** `cases/{split}/{item}.json`: one item with every run's raw output and pairing, read when opened. */
 export const CaseDetailSchema = z
   .object({
@@ -146,6 +215,7 @@ export const CaseDetailSchema = z
     group_id: z.string(),
     prompt: z.string(),
     gold: CallSchema.array(),
-    runs: z.record(z.string(), RunDetailSchema)
+    runs: z.record(z.string(), RunDetailSchema),
+    rewrites: RewriteItemSchema.nullable()
   })
   .strict();

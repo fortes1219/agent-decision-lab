@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onActivated, useTemplateRef, watch } from 'vue';
 import { formatCount } from '@/format';
+import { isLanding, landOn } from '../composables/handoff';
 import { useLiveCompare } from '../composables/useLiveCompare';
 import { EXAMPLES, LIVE_STATES, LIVE_TEXT, QUESTION_ROWS, SIDE_ORDER, SIDES_LAYOUT } from '../constants';
 import LiveSide from './LiveSide.vue';
@@ -17,6 +18,12 @@ const left = computed(() =>
     : LIVE_TEXT.remaining(formatCount(remaining.value))
 );
 const canAsk = computed(() => !busy.value && question.value.trim().length > 0);
+
+/** A question brought from another screen: the box takes the focus as soon as it is shown. */
+const box = useTemplateRef('box');
+const land = () => landOn(box.value?.textareaRef);
+watch([isLanding, () => box.value?.textareaRef], land, { flush: 'post' });
+onActivated(land);
 const supplementNote = computed(() =>
   asking.value.length > 1 ? LIVE_TEXT.shared : LIVE_TEXT.oneSide(asking.value.map(labelOf).join(''))
 );
@@ -48,6 +55,7 @@ const COMPARISON_TEXT = { differ: LIVE_TEXT.differ, same: LIVE_TEXT.same, differ
       >
     </div>
     <UTextarea
+      ref="box"
       v-model="question"
       :rows="QUESTION_ROWS"
       :maxlength="ready?.max_input_chars"

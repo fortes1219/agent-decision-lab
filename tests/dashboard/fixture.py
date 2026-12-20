@@ -235,7 +235,7 @@ def write_inference_env(root: Path, variant: str, run: str, split: str, count: i
         seconds = {"a": 90.0, "b": 120.0}[variant] * (2 if "f16" in run else 1)
         write_json(
             root / "results" / run / "env.json",
-            {"gguf": name, "gguf_sha256": gguf_files(variant)[name]["sha256"], "threads": 4, "cpu": "Example CPU", "inference": {"split": split, "count": count, "seconds": seconds}},
+            {"gguf": name, "gguf_sha256": gguf_files(variant)[name]["sha256"], "threads": 4, "cpu": "Example CPU", "llama_cpp": {"build": "b0000"}, "inference": {"split": split, "count": count, "seconds": seconds}},
         )
         return
     shutil.copyfile(REPO / "configs" / "lora-0.5b.yaml", root / "results" / run / "config.yaml")
@@ -309,7 +309,54 @@ def make_root(root: Path, variant: str) -> Path:
             ],
         },
     )
+    write_rewrites(root, variant)
     return root
+
+
+# The rewrite examples of one test item, worded three ways; the first is worded as the original, so its
+# outputs are the same runs' outputs on that item. Variant b has the fine-tuned model miss the middle one.
+REWRITE_ITEM = "te-0003"
+
+
+def write_rewrites(root: Path, variant: str) -> None:
+    original = next(record for record in records("test") if record.id == REWRITE_ITEM)
+    wordings = [
+        ("vague", original.prompt, original.completion),
+        ("partial", "那家公司今天表現如何（示範）", call_text(ask("company"))),
+        ("clear", "甲公司今天的股價是多少（示範）", call_text(market("甲公司"))),
+    ]
+    item = {
+        "id": REWRITE_ITEM,
+        "source": "fixture",
+        "tag": "clarify_timing",
+        "key": "說出要查哪一家公司。",
+        "rewrites": [{"level": level, "prompt": prompt, "completion": completion} for level, prompt, completion in wordings],
+    }
+    folder = root / "datasets"
+    (folder / "test_rewrites.jsonl").write_text(json.dumps(item, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    digest = hashlib.sha256((folder / "test_rewrites.jsonl").read_bytes()).hexdigest()
+    (folder / "test_rewrites.sha256").write_text(f"{digest}  test_rewrites.jsonl\n", encoding="utf-8", newline="\n")
+    misses = {"base": {"partial"}, "ft": {"partial"} if variant == "b" else set()}
+    for side, original_run in (("base", "q-base-q4"), ("ft", "q-ft-q4")):
+        lines = (root / "results" / original_run / "predictions.jsonl").read_text(encoding="utf-8").splitlines()
+        stored = {row["id"]: row["output"] for row in map(json.loads, lines)}
+        texts = {level: WRONG[2] if level in misses[side] else completion for level, _, completion in wordings}
+        texts["vague"] = stored[REWRITE_ITEM]
+        run_dir = root / "results" / f"rewrites-{side}-q4"
+        rows = [Prediction(id=f"{REWRITE_ITEM}:{level}", output=text) for level, text in texts.items()]
+        write_predictions(rows, run_dir / "predictions.jsonl")
+        name = f"{side}-q4_k_m.gguf"
+        write_json(
+            run_dir / "env.json",
+            {
+                "environment": "Docker container, CPU only (example)",
+                "image": "example/llama.cpp:server",
+                "gguf": name,
+                "gguf_sha256": gguf_files(variant)[name]["sha256"],
+                "rewrites_sha256": digest,
+                "inference": {"count": len(texts)},
+            },
+        )
 
 
 def export(root: Path) -> dict[str, bytes]:

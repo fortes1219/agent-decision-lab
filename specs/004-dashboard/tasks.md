@@ -142,7 +142,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
 - [x] T041 測試題庫畫面：逐題案例從深入分析移成頂列的獨立畫面「測試題庫」（`#tests`）。清單改成表格：題目、預期動作、原始模型、微調後（✓／✗）、結果、操作「查看詳情 →」；整列可點、有 hover。打開時預設「原始模型 → 微調後」、版本甲，先列退化（改匯出設定的預設）。這個畫面屬於導覽層：比較組與 seed 改用「原始模型／微調後」「版本甲／乙／丙」，不出現 seed、run ID、E1、B、D；技術名稱放進可展開的技術細節。篩選、狀態、網址照舊。混淆矩陣的格子、差值圖、結論的「看證據」改連到這個畫面。
   - 驗收：`npm run build` 結束碼 0；1366 與 390 截圖。
   - 範圍：`configs/dashboard/**`、`src/dashboard/**`、`tests/dashboard/**`、`dashboard/public/data/**`、`dashboard/src/views/cases/**`、`dashboard/src/views/dashboard/**`、`dashboard/src/views/confusion/**`、`dashboard/src/views/comparison/**`、`dashboard/src/views/analysis/**`、`dashboard/src/constants.ts`、`dashboard/src/service/schema/selection.ts`、`dashboard/src/composables/useSelection.ts`、`dashboard/tests/**`
-- [ ] T042 怎麼問會更好：逐題評分在「為什麼」正下方加一區，預設展開。閱讀順序：原題、標準答案、前後決策、為什麼、怎麼問會更好、各版本、技術細節。
+- [x] T042 怎麼問會更好：逐題評分在「為什麼」正下方加一區，預設展開。閱讀順序：原題、標準答案、前後決策、為什麼、怎麼問會更好、各版本、技術細節。
   - 示範題：`datasets/test_rewrites.jsonl`（10 題、30 個問法，測試集那一側撰寫並凍結 SHA-256）。每題三種問法（資訊不足、部分明確、完全明確）、預期行為與一句改善關鍵。評測腳本讀檔前比對雜湊。畫面寫明「看過原題結果後寫的示範題，不計入任何指標」，匯出時不併進任何分母。
   - 實測：用「帶入即時判斷」會跑的同兩顆模型（原始模型 Q4_K_M、微調後 Q4_K_M，llama.cpp、只用 CPU、Docker 容器），解碼與 Schema 同主實驗；畫面寫出模型與量測環境，每種問法顯示實測的動作與得分。和原題一字相同的 5 個問法當重現檢查，結果不同照實寫出。
   - 怎麼找到的：匯出時依標準答案與題目文字切片（指代詞缺公司、缺公司無指代、缺指標有／無提示字、缺兩項、多動作四種），對訓練集 500 題算「同型態幾題」、對測試集 300 題算微調後 Q4_K_M「同型態答對幾題」，示範題下方顯示這兩個數字；沒有切片的題寫「不知道」。寫出限制：切片是看過結果後定的、題數少、是相關不是因果、沒有重訓驗證。方法出處：Gardner et al. 2020（arXiv:2004.02709，contrast sets）、Ribeiro et al. 2020（arXiv:2005.04118，CheckList）。

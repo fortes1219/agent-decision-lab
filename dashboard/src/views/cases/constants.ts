@@ -1,3 +1,4 @@
+import type { RewriteLevel, SliceId } from '@/service/schema/cases';
 import type { ErrorTag, Kind, Status } from '@/service/schema/common';
 
 export const SCORING_TEXT = {
@@ -227,3 +228,70 @@ export const PINNED_BAR = 'sticky top-(--ui-header-height) z-10 shadow-md';
 
 /** The drawer is wide enough for both sides' answers next to each other from a laptop. */
 export const DRAWER_UI = { content: 'sm:max-w-3xl' };
+
+/** The rewrite examples under the answers (spec 4.7): demonstration wordings, each measured on both models. */
+export const REWRITE_TEXT = {
+  title: '怎麼問會更好？',
+  badge: '示範題',
+  note: '看過原題結果後寫的示範題，不計入任何指標。',
+  tag: (label: string) => `這題錯在：${label}`,
+  key: '改善關鍵',
+  prompt: '示範問題',
+  expected: '預期行為',
+  measured: '實測結果',
+  same: '與原題相同',
+  reproduced: '重跑結果與原本的評測輸出完全相同',
+  notReproduced: '重跑結果與原本的評測輸出不同',
+  failed: '輸出不合格式，視為沒有呼叫任何工具',
+  none: '沒有呼叫任何工具',
+  tryIt: '帶入即時判斷',
+  setting: '實測環境',
+  settingLine: (environment: string, image: string) => `${environment}，映像 ${image}`,
+  modelLine: (name: string, gguf: string) => `${name}：${gguf}`,
+  slice: '同型態的題目',
+  sliceLine: (shape: string, train: string, model: string, exact: string, total: string) =>
+    `${shape}：訓練集有 ${train} 題；${model}在測試集同型態答對 ${exact}／${total} 題`,
+  sliceSource: (model: string, environment: string) =>
+    `測試集數字來自${model}的原題評測（${environment}），示範題的實測環境見上方。`,
+  noSlice: '同型態題數：不知道（這題不屬於任何事先列出的型態）',
+  limits: '限制',
+  sources: '方法出處'
+};
+
+/** The wordings from least to most specific, each with its badge colour. */
+export const REWRITE_LEVELS: Record<RewriteLevel, { label: string; color: 'error' | 'warning' | 'success' }> = {
+  vague: { label: '資訊不足', color: 'error' },
+  partial: { label: '部分明確', color: 'warning' },
+  clear: { label: '完全明確', color: 'success' }
+};
+
+/** Each slice of items shaped alike, named by the shape of its question and standard answer. */
+export const SLICE_LABELS: Record<SliceId, string> = {
+  company_referent: '用「那家」「它」等代稱指公司、要反問公司',
+  company_bare: '沒提公司、要反問公司',
+  metric_cue: '問「表現如何」這類籠統說法、要反問指標',
+  metric_bare: '沒說要看什麼、要反問指標',
+  two_missing: '同時缺兩項資訊、要一次反問',
+  multi_oos_first: '多個意圖，第一個超出業務範圍',
+  multi_oos_later: '多個意圖，後面有超出業務範圍的',
+  multi_clarify: '多個意圖，其中一個要反問',
+  multi_tools: '多個意圖，要呼叫多個工具'
+};
+
+export const REWRITE_LIMITS = [
+  '型態是看過結果後才分的，不是事先登記的假設。',
+  '每題只有三種問法，同型態的題數也少，不能當成統計結論。',
+  '問法清楚時答對，只說明兩者相關，不代表就是原因。',
+  '沒有拿這些問法重新訓練來驗證改善。'
+];
+
+export const REWRITE_SOURCES = [
+  {
+    label: 'Gardner et al. 2020, Evaluating Models’ Local Decision Boundaries via Contrast Sets',
+    href: 'https://arxiv.org/abs/2004.02709'
+  },
+  {
+    label: 'Ribeiro et al. 2020, Beyond Accuracy: Behavioral Testing of NLP Models with CheckList',
+    href: 'https://arxiv.org/abs/2005.04118'
+  }
+];

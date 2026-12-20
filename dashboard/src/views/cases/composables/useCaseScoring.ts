@@ -8,9 +8,11 @@ import { useCaseIndexQuery } from '@/queries/use-case-index-query';
 import { useExperimentsQuery } from '@/queries/use-experiments-query';
 import { useGuideQuery } from '@/queries/use-guide-query';
 import type { Selection } from '@/service/schema/selection';
+import { prefillQuestion } from '@/views/playground/composables/handoff';
 import { SCORING_TEXT, VERSION_MODES } from '../constants';
 import { pairedOf, shortcutsOf, versionDecisionsOf, versionModeOf, versionsOf } from './answers';
 import { filtersOf, NO_FILTERS } from './filters';
+import { rewriteViewOf } from './rewrites';
 import { scoringOf, targetOf } from './scoring';
 
 const focusFirstScreen = () => document.getElementById(FIRST_SCREEN_SCORE_ID)?.focus({ preventScroll: true });
@@ -23,7 +25,7 @@ export function useCaseScoring() {
   const index = useCaseIndexQuery();
   const experiments = useExperimentsQuery();
   const guide = useGuideQuery();
-  const { selection, select, show } = useSelection();
+  const { selection, select, show, canShow } = useSelection();
   const router = useRouter();
   const { take, leave } = useReturnPoint();
 
@@ -94,6 +96,18 @@ export function useCaseScoring() {
       }
       leave(router.currentRoute.value.fullPath, button);
       show('examples', { example: shown.itemId, against: shown.against });
+    },
+    rewrites: computed(() => {
+      const item = detail.data.value?.rewrites;
+      return item ? rewriteViewOf(item) : undefined;
+    }),
+    tryable: computed(() => canShow('playground')),
+    /** A wording goes into the live comparison's question box; the reader sends it there and can come back. */
+    tryRewrite: (prompt: string, button: HTMLElement) => {
+      const location = router.currentRoute.value.fullPath;
+      leave(location, button);
+      prefillQuestion(prompt, { itemId: target.value?.itemId ?? '', location });
+      void show('playground');
     },
     matching: computed(() => target.value?.matching.length),
     empty: computed(() => Boolean(target.value && !target.value.itemId)),
