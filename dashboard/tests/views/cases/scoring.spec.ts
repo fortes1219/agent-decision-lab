@@ -15,7 +15,9 @@ vi.mock('@/service/api/data', () => ({
   getFormatErrors: vi.fn(),
   getRuns: vi.fn(),
   getCaseIndex: vi.fn(),
-  getCaseDetail: vi.fn()
+  getCaseDetail: vi.fn(),
+  getGuide: vi.fn(),
+  getTrainingExamples: vi.fn()
 }));
 
 let mounted: Awaited<ReturnType<typeof mountPage>> | undefined;
@@ -245,7 +247,7 @@ describe('the address', () => {
 describe('the filters from a finding', () => {
   it('opens a subset on its first item, counts the items that pass, and clears the filter', async () => {
     const data = serveFixture('a');
-    mounted = await mountPage(DashboardPage);
+    mounted = await mountPage(DashboardPage, '/#analysis');
     const { host, router } = mounted;
     await vi.waitFor(() => expect(byTest(host, 'evidence-still-missing-risk')).not.toBeNull());
     byTest(host, 'evidence-still-missing-risk')?.click();
@@ -262,41 +264,33 @@ describe('the filters from a finding', () => {
 });
 
 describe('the way in and the way back', () => {
-  /** The first screen on fixture a at an address, with its scoring button. */
-  async function firstScreenAt(path = '/') {
+  /** The guide on fixture a, with one of its buttons into the scoring. */
+  async function guideWith(test: 'score-item' | 'score-regressed') {
     const data = serveFixture('a');
-    mounted = await mountPage(DashboardPage, path);
+    mounted = await mountPage(DashboardPage);
     const { host, router } = mounted;
-    const button = () => byTest(host, 'first-screen')?.querySelector<HTMLElement>('[data-test="score-item"]');
+    const button = () => byTest(host, 'guide-exam')?.querySelector<HTMLElement>(`[data-test="${test}"]`);
     await vi.waitFor(() => expect(button()).toBeTruthy());
     return { data, host, router, button };
   }
 
-  it('opens the shown item from the first screen and comes back to it with the focus on that button', async () => {
-    const { data, host, router, button } = await firstScreenAt(`/?cmp=${MAIN}&split=test&seed=17&item=te-0001`);
-    const before = { ...router.currentRoute.value.query };
-    button()?.click();
-    await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#cases'));
-    expect(router.currentRoute.value.query).toMatchObject({ cmp: data.caseIndex.showcase.comparison, item: 'te-0001' });
-    await vi.waitFor(() => expect(textOf(host, 'scoring-item')).toBe('te-0001'));
-    byTest(host, 'back-to-overview')?.click();
-    await vi.waitFor(() => expect(router.currentRoute.value.query).toEqual(before));
-    await vi.waitFor(() => expect(document.activeElement).toBe(button()));
-    expect(byTest(host, 'decision-card')?.dataset.item).toBe('te-0001');
-  });
-
-  it('comes back to the regressed case with the focus on its own button', async () => {
-    const { data, host, router } = await firstScreenAt();
-    byTest(host, 'regressed-toggle')?.click();
-    const regressedButton = () =>
-      byTest(host, 'regressed-case')?.querySelector<HTMLElement>('[data-test="score-item"]');
-    await vi.waitFor(() => expect(regressedButton()).toBeTruthy());
-    regressedButton()?.click();
-    await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#cases'));
-    await vi.waitFor(() => expect(textOf(host, 'scoring-item')).toBe(data.caseIndex.showcase.regressed.item_id));
-    byTest(host, 'back-to-overview')?.click();
-    await vi.waitFor(() => expect(document.activeElement).toBe(regressedButton()));
-  });
+  it.each([
+    ['score-item', 'featured'],
+    ['score-regressed', 'regressed']
+  ] as const)(
+    'opens the %s item from the guide and comes back to it with the focus on that button',
+    async (test, which) => {
+      const { data, host, router, button } = await guideWith(test);
+      const before = { ...router.currentRoute.value.query };
+      button()?.click();
+      await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#cases'));
+      const item = data.caseIndex.showcase[which].item_id;
+      await vi.waitFor(() => expect(textOf(host, 'scoring-item')).toBe(item));
+      byTest(host, 'back-to-overview')?.click();
+      await vi.waitFor(() => expect(router.currentRoute.value.query).toEqual(before));
+      await vi.waitFor(() => expect(document.activeElement).toBe(button()));
+    }
+  );
 
   it('goes to the first screen from a shared link, with the focus on its scoring button', async () => {
     const { featured } = fixtureData('a').caseIndex.showcase;

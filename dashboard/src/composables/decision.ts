@@ -71,7 +71,7 @@ const FORMAT_CHECKS = [
 const formatFailureOf = (run: RunDetail) => FORMAT_CHECKS.find(([, failed]) => failed(run))?.[0];
 
 /** What one run decided, read from the item's detail once it is loaded. */
-function runViewOf(run: RunDetail) {
+export function runViewOf(run: RunDetail) {
   const failure = formatFailureOf(run);
   return {
     output: run.output,

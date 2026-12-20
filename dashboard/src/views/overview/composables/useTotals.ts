@@ -37,19 +37,6 @@ const barOf = ({ experiments, experiment, metric }: Parts, cell: Cell) => ({
   }
 });
 
-/** The baseline's item counts, counted item by item by the exporter, with their places. */
-function countsOf({ experiment, baseline }: Parts) {
-  const counts = baseline.counts[0];
-  return (
-    counts && {
-      cell: baseline.id,
-      ...counts,
-      ref: (field: string) =>
-        experimentRef(experiment.id, ['cells', 'id', baseline.id], ['counts', 'run', counts.run], field)
-    }
-  );
-}
-
 function viewOf(parts: Parts) {
   const { experiment, comparison, value, metric } = parts;
   const first = barOf(parts, parts.baseline);
@@ -61,18 +48,15 @@ function viewOf(parts: Parts) {
     metric,
     count: { value: experiment.count, ref: experimentRef(experiment.id, 'count') },
     bars: [first, second],
-    /** Both cells under one setting of the grid, so the difference is the model's. */
-    setting: first.setting === second.setting ? first.setting : undefined,
     diff: { value: value.observed_diff, low: value.low, high: value.high, source: value.source },
-    diffRefs: { diff: metricRef('observed_diff'), low: metricRef('low'), high: metricRef('high') },
-    baselineCounts: countsOf(parts)
+    diffRefs: { diff: metricRef('observed_diff'), low: metricRef('low'), high: metricRef('high') }
   };
 }
 
 /**
  * The whole test set for the showcase's comparison (spec 4.1, item 4): both cells' main-metric rate
- * on one 0–100% scale with how many runs each averages, the observed difference and its interval,
- * and the baseline's item counts behind "valid is not right". Every value carries its place.
+ * on one 0–100% scale with how many runs each averages, and the observed difference with its
+ * interval. Every value carries its place.
  */
 function totalsOf(experiments: Experiments, comparisonId: string) {
   const sources = sourcesOf(experiments, comparisonId);
@@ -103,7 +87,7 @@ export function useTotals() {
   return {
     error: computed(() => experiments.error.value),
     totals,
-    /** The 2×2 grid on the main metric with this comparison picked; the first screen's item stays. */
+    /** The whole results on the main metric with this comparison picked; the rest of the address stays. */
     toGrid: () =>
       totals.value && show('grid', { ...selection.value, cmp: totals.value.comparison, metric: totals.value.metric })
   };

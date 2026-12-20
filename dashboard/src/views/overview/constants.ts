@@ -1,42 +1,71 @@
-import { LABELLED_NOTE } from '@/constants';
-import type { Kind, MissingInfo, Status } from '@/service/schema/common';
-
-export const EVIDENCE_LABEL = '看證據';
+import type { Kind, MissingInfo } from '@/service/schema/common';
 
 /**
- * Findings the first screen already states in its own words: the headline by the whole-test-set
- * card, these by the card and the limits line. Each is shown once, so these stay out of the list
- * below. They are ids from findings.json; a test checks each one is there.
+ * The guide's words (spec 4.1). The guide says only "the base model", "fine-tuned" and the versions'
+ * names; group letters, run ids and seeds stay in the scoring's technical details (spec section 2, rule 7).
  */
-export const FIRST_SCREEN_FINDING_IDS = ['format-vs-decision', 'generated-data'];
-
-export const OVERVIEW_TEXT = {
-  /** Under the title: what the model is asked to do, and that no market data is fetched. */
-  task: '給模型一句金融問題，看它選對下一步沒有：查行情、查文件、追問，或判定超出範圍。只評分決策，不會真的去查股價。',
-  pair: '同一道題，兩種決策',
+export const GUIDE_TEXT = {
+  introTrain: '用 ',
+  introTest: ' 道訓練題教模型四種動作：查行情、找文件、追問、判定超出範圍；再用另外 ',
+  introEnd: ' 道測試題考它。只評分模型選的動作，不會真的去查股價。',
+  teachingStep: '01 訓練時教過的例子',
+  teachingSplit: '訓練題 · ',
+  examStep: '02 換一道題考模型',
+  examSplit: '測試題 · ',
+  oneOf: ' 題之一',
+  teachingGold: '教給模型的標準答案',
   gold: '標準答案',
-  rawOutput: '原始輸出',
+  baseline: '原始模型',
+  tuned: '微調後',
   loading: '讀取這題的輸出…',
-  notFound: (item: string) => `找不到題目 ${item}：它不在這組比較所選的 seed 裡。請從選單另選一題。`,
-  scoring: '查看這題怎麼評分',
-  regressedCase: '代價：同一組比較裡退步的一題',
-  otherExperiment: '另一批實驗',
-  wholeSet: '全測試集',
-  wholeSetQuestion: (count: string) => `${count} 題中，有多少題完全答對？`,
-  formatGap: '格式合規，決策仍可能出錯',
-  toGrid: '查看四組對照實驗'
+  regressed: '看微調後退步的例子',
+  compare: '比較不同答案'
 };
 
-/** The first screen's title by the shown item's kind; a clarify item names what the user left out. */
+/** The fine-tuned row by what can be said about its versions (spec 4.1, item 3). */
+export const TUNED_TEXT = {
+  loading: (loaded: number, total: number) => `已載入 ${loaded} / ${total} 個版本的輸出`,
+  same: (total: number) => `${total} 個版本相同`,
+  different: (correct: number, total: number) => `${total} 個版本中有 ${correct} 個答對`
+};
+
+/** The fine-tuned row's badge when some versions are right and some wrong. */
+export const MIXED_VERDICT = {
+  label: '版本間不一致',
+  icon: 'i-lucide-split',
+  color: 'neutral',
+  score: '各版本得分不同',
+  panel: 'bg-elevated/50'
+} as const;
+
+/** The scoring button asks why the base model lost the point, or how the scoring works when it did not. */
+export const SCORE_LABELS = { wrong: '為什麼得 0 分？', right: '怎麼評分？' };
+
+/** The whole test set under the two cards (spec 4.1, item 4). */
+export const WHOLE_TEXT = {
+  step: '03 換成整份考卷，進步了多少？',
+  question: ' 道測試題，完全答對的比例',
+  baseline: '原始模型',
+  tunedBefore: '微調後（',
+  tunedAfter: ' 個版本平均）',
+  diff: '差值',
+  diffNote: '（微調後平均減原始模型）',
+  toResults: '看整體結果'
+};
+
+/** The limits line (spec 4.1, item 5): the split's name and the version come from the data. */
+export const LIMITS_TEXT = { version: '實驗版本 ' };
+
+/** The guide's title by the test item's kind; a clarify item names what the user left out. */
 export const KIND_TITLES: Record<Kind, (missing: string[]) => string> = {
   single: () => '使用者問了一件事，模型會選對工具和參數嗎？',
   multi: () => '一句話問了好幾件事，模型會把每一件都做到嗎？',
   clarify: missing =>
-    missing.length ? `使用者沒說${missing.join('、')}，模型會先問清楚嗎？` : '使用者沒把話說清楚，模型會先問清楚嗎？',
+    missing.length ? `沒說${missing.join('、')}，模型會先問清楚嗎？` : '使用者沒把話說清楚，模型會先問清楚嗎？',
   out_of_scope: () => '這個問題不在服務範圍內，模型分得出來嗎？'
 };
 
-/** Used when the item cannot be found: the question every item asks. */
+/** Used when the test item cannot be found: the question every item asks. */
 export const GENERIC_TITLE = '這個金融問題，模型該採取什麼動作？';
 
 /** What the user left out, as the title says it. */
@@ -46,57 +75,14 @@ export const MISSING_TITLE_LABELS: Record<MissingInfo, string> = {
   metric: '要看哪項數據'
 };
 
-/** The pair's outcome in one sentence; the model names are quoted so Chinese and English names both read. */
-export const STATUS_SENTENCES: Record<Status, (baseline: string, candidate: string) => string> = {
-  improved: (_, candidate) => `只有「${candidate}」選對下一步。`,
-  regressed: (baseline, candidate) => `「${baseline}」選對了，「${candidate}」反而選錯。`,
-  both_right: () => '兩邊都選對下一步。',
-  both_wrong: () => '兩邊都沒選對下一步。'
-};
+/** The base model in graphite, the fine-tuned average in indigo, both light enough for the dark strip (spec section 7). */
+export const BAR_INDICATORS = ['bg-slate-300', 'bg-brand-400'];
 
-/** The switcher's groups after the showcase items, in this order. */
-export const STATUS_ORDER: Status[] = ['improved', 'regressed', 'both_right', 'both_wrong'];
+/** The bars' empty track on the dark strip. */
+export const BAR_TRACK = 'bg-white/15';
 
-export const SHOWCASE_GROUP = '展示題';
+/** One model's row under the test item; its background comes from the verdict. */
+export const ROW_FRAME = 'space-y-1 rounded-lg p-4';
 
-export const VALIDITY_SENTENCES = {
-  all: '兩份輸出都符合 Schema。',
-  invalid: (name: string) => `${name} 的輸出不符合 Schema。`
-};
-
-/** The limits line (spec 4.1, item 5): the split's name comes from the data, the rest is fixed. */
-export const LIMITS = {
-  labelled: LABELLED_NOTE,
-  interval: '信賴區間只反映測試題抽樣的不確定性'
-};
-
-/** One side's panel; its background comes from the verdict. */
-export const SIDE_CLASS = 'space-y-2 rounded-lg p-4';
-
-/** The base model in graphite, the fine-tuned one in the primary teal (spec section 7). */
-export const BAR_COLORS = ['neutral', 'primary'] as const;
-
-export const WHOLE_SET_TEXT = {
-  question: ' 題中，有多少題完全答對？',
-  sameSetting: (setting: string) => `兩組都是「${setting}」、同一份提示詞。`,
-  ranOnce: '跑',
-  times: '次，',
-  averages: '取',
-  seeds: '個訓練 seed 的平均。',
-  interval: '差值的 95% 信賴區間為',
-  to: '至',
-  end: '。'
-};
-
-export const FORMAT_GAP_TEXT = {
-  valid: '組符合 Schema',
-  exact: '組整題完全命中',
-  gapBefore: '其中有',
-  gapAfter: '題格式合規，卻選錯動作或參數。'
-};
-
-export const OTHER_EXPERIMENT_TEXT = {
-  count: '題的重訓比較；下面的',
-  subset: '題是其中仍需追問的子集，',
-  notMain: (main: string) => `不是主實驗 ${main} 的退化。`
-};
+/** The two cards side by side from the wide breakpoint, about 1 to 1.1 (spec section 7). */
+export const GUIDE_GRID = 'grid gap-4 wide:grid-cols-[1fr_1.1fr]';

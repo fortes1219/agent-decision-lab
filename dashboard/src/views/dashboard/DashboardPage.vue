@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, type Component } from 'vue';
 import LoadError from '@/components/LoadError.vue';
-import { SCREEN_OF, ShownSectionSchema, type ShownSection } from '@/constants';
+import { SCREEN_OF, ShownSectionSchema, type ShownScreen, type ShownSection } from '@/constants';
 import { useSelection } from '@/composables/useSelection';
+import FindingsPanel from '@/views/analysis/FindingsPanel.vue';
 import CasesSection from '@/views/cases/CasesSection.vue';
 import AblationSection from '@/views/comparison/AblationSection.vue';
 import GridSection from '@/views/comparison/GridSection.vue';
@@ -11,7 +12,7 @@ import ResultVersion from './components/ResultVersion.vue';
 import ScreenView from './components/ScreenView.vue';
 import SelectionAlert from './components/SelectionAlert.vue';
 import { CONTENT_WIDTH, SCREEN_FRAME } from './constants';
-import { useResultVersion } from './composables/useResultVersion';
+import { useResultVersion } from '@/composables/useResultVersion';
 import { useScreenFocus } from './composables/useScreenFocus';
 import { useScreenMenu } from './composables/useScreenMenu';
 import { useSelectionProblems } from './composables/useSelectionProblems';
@@ -23,6 +24,9 @@ const SECTION_VIEWS: Record<ShownSection, Component> = {
   ablation: AblationSection,
   cases: CasesSection
 };
+
+/** What a screen says before its sections. */
+const SCREEN_LEADS: Partial<Record<ShownScreen, Component>> = { analysis: FindingsPanel };
 
 const { screen } = useSelection();
 const sections = computed(() =>
@@ -56,7 +60,7 @@ useScreenFocus();
       <SelectionAlert v-if="problems.length" :problems="problems" @reset="reset" />
       <!-- Screens stay alive when left, so the way back finds its button and the reader's place. -->
       <KeepAlive>
-        <ScreenView :key="screen" :screen="screen" :sections="sections" />
+        <ScreenView :key="screen" :screen="screen" :sections="sections" :lead="SCREEN_LEADS[screen]" />
       </KeepAlive>
     </div>
   </UMain>

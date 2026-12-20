@@ -6,11 +6,11 @@ import { useFindingsQuery } from '@/queries/use-findings-query';
 import type { CaseIndex, Experiments, Finding } from '@/service/api/data';
 import type { AppError } from '@/service/error';
 import { refOf } from '@/service/ref';
-import { FIRST_SCREEN_FINDING_IDS } from '../constants';
+import { STATED_ELSEWHERE } from '../constants';
 
 /**
- * A risk measured in another experiment than the first screen's: that experiment's item count, and
- * the subset the risk is about. The first screen's comparison is named so the two are not confused.
+ * A risk measured in another experiment than the main comparison's: that experiment's item count,
+ * and the subset the risk is about. The main comparison is named so the two are not confused.
  */
 function otherExperimentOf(finding: Finding, experiments: Experiments, index: CaseIndex) {
   const evidence = finding.evidence;
@@ -44,24 +44,24 @@ function subsetOf(index: CaseIndex, id: string | null) {
 }
 export type OtherExperiment = NonNullable<ReturnType<typeof otherExperimentOf>>;
 
-export interface UseOverview {
+export interface UseFindings {
   error: ComputedRef<AppError | null>;
-  /** Risks under the first screen, each with the other experiment it was measured in, if any. */
+  /** The risks, each with the other experiment it was measured in, if any. */
   risks: ComputedRef<{ finding: Finding; other?: OtherExperiment }[]>;
-  /** The findings the first screen does not already state. */
+  /** The findings no other screen already states. */
   findings: ComputedRef<Finding[]>;
   limitations: ComputedRef<Finding[]>;
   /** Whether a finding's evidence is in a section on the page. */
   canOpen: (finding: Finding) => boolean;
-  /** Scrolls to a finding's evidence with the selection that shows it. */
+  /** Opens the screen holding a finding's evidence, with the selection that shows it. */
   open: (finding: Finding) => void;
 }
 
 /**
- * The summary under the first screen: findings.json by kind. The headline and the findings the first
- * screen states are left out, so each is said once; case entries belong to the cases section.
+ * The findings on the analysis screen: findings.json by kind. The headline and the findings another
+ * screen states are left out, so each is said once.
  */
-export function useOverview(): UseOverview {
+export function useFindings(): UseFindings {
   const query = useFindingsQuery();
   const experiments = useExperimentsQuery();
   const index = useCaseIndexQuery();
@@ -69,7 +69,7 @@ export function useOverview(): UseOverview {
   const ofKind = (kind: Finding['kind']) =>
     computed(() =>
       (query.data.value?.findings ?? []).filter(
-        finding => finding.kind === kind && !FIRST_SCREEN_FINDING_IDS.includes(finding.id)
+        finding => finding.kind === kind && !STATED_ELSEWHERE.includes(finding.id)
       )
     );
   const risks = ofKind('risk');

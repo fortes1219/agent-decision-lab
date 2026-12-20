@@ -6,6 +6,8 @@ import { ExperimentsSchema, FormatErrorsFileSchema } from '@/service/schema/expe
 import { RunsSchema } from '@/service/schema/runs';
 import type { CaseDetailInput } from '@/service/api/data';
 import { CaseDetailSchema, CaseIndexSchema } from '@/service/schema/cases';
+import { GuideSchema } from '@/service/schema/guide';
+import { TrainingExamplesSchema } from '@/service/schema/examples';
 
 /** The dashboard folder: Vitest runs from it. */
 export const DASHBOARD = process.cwd();
@@ -26,7 +28,9 @@ export const fixtureData = (variant: Variant) => ({
   experiments: ExperimentsSchema.parse(readFixture(variant, 'experiments.json')),
   formatErrors: FormatErrorsFileSchema.parse(readFixture(variant, 'format_errors.json')),
   runs: RunsSchema.parse(readFixture(variant, 'runs.json')),
-  caseIndex: CaseIndexSchema.parse(readFixture(variant, 'cases/index.json'))
+  caseIndex: CaseIndexSchema.parse(readFixture(variant, 'cases/index.json')),
+  guide: GuideSchema.parse(readFixture(variant, 'guide.json')),
+  trainingExamples: TrainingExamplesSchema.parse(readFixture(variant, 'training-examples.json'))
 });
 
 /** One item's detail file of a synthetic export, read when the page asks for it. */
@@ -56,5 +60,7 @@ export const documentsOf = (variant: Variant, data: FixtureData): Record<string,
   'findings.json': data.findings,
   'experiments.json': data.experiments,
   'format_errors.json': data.formatErrors,
-  'runs.json': data.runs
+  'runs.json': data.runs,
+  'guide.json': data.guide,
+  'training-examples.json': data.trainingExamples
 });

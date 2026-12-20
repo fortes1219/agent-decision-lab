@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FIRST_SCREEN_SCORE_ID, SCREEN_LABELS, SCREEN_TITLE_ID, type Screen } from '@/constants';
+import { FIRST_SCREEN_SCORE_ID, MODEL_NAME_FIELD, SCREEN_LABELS, SCREEN_TITLE_ID, type Screen } from '@/constants';
 import { getExperiments, getManifest } from '@/service/api/data';
 import DashboardPage from '@/views/dashboard/DashboardPage.vue';
 import { serveFixture } from '../../helpers/api';
@@ -13,7 +13,9 @@ vi.mock('@/service/api/data', () => ({
   getFormatErrors: vi.fn(),
   getRuns: vi.fn(),
   getCaseIndex: vi.fn(),
-  getCaseDetail: vi.fn()
+  getCaseDetail: vi.fn(),
+  getGuide: vi.fn(),
+  getTrainingExamples: vi.fn()
 }));
 
 /** The screens built so far, in menu order; each card that builds one adds it here. */
@@ -31,6 +33,9 @@ afterEach(() => {
 /** The sections on the page, by id. */
 const sectionsOn = (host: HTMLElement) =>
   [...host.querySelectorAll('section[data-test^="section-"]')].map(section => section.id.replace('section-', ''));
+
+/** The trimmed text of each element by its `data-test`; empty where there is none. */
+const textsOf = (root: ParentNode, tests: string[]) => tests.map(test => byTest(root, test)?.textContent?.trim() ?? '');
 
 /** The top menu's entry for a screen. */
 const menuEntry = (host: HTMLElement, screen: Screen) =>
@@ -82,8 +87,8 @@ describe('one screen at a time', () => {
     serveFixture('a');
     mounted = await mountPage(DashboardPage);
     const { host, router } = mounted;
-    await vi.waitFor(() => expect(byTest(host, 'to-grid')).toBeTruthy());
-    byTest(host, 'to-grid')?.click();
+    await vi.waitFor(() => expect(byTest(host, 'to-results')).toBeTruthy());
+    byTest(host, 'to-results')?.click();
     await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#results'));
     await vi.waitFor(() => expect(sectionsOn(host)).toEqual(['grid']));
   });
@@ -108,17 +113,42 @@ describe('one screen at a time', () => {
 });
 
 describe('the top bar', () => {
-  it.each(['a', 'b'] as const)('shows the result version and test hash of fixture %s', async variant => {
-    const { manifest } = serveFixture(variant);
+  it.each(['a', 'b'] as const)(
+    'shows the model and the result version of fixture %s, with the commit and test hash behind it',
+    async variant => {
+      const { manifest, runs } = serveFixture(variant);
+      mounted = await mountPage(DashboardPage);
+      const host = mounted.host;
+      await vi.waitFor(() => expect(byTest(host, 'result-model')).not.toBeNull());
+      const models = [...new Set(runs.runs.map(run => run.fields[MODEL_NAME_FIELD]).filter(Boolean))];
+      expect(textsOf(host, ['result-model', 'result-version-toggle', 'result-test-sha256'])).toEqual([
+        models.join(),
+        expect.stringContaining(manifest.exporter_commit.slice(0, 7)),
+        ''
+      ]);
+      byTest(host, 'result-version-toggle')?.click();
+      await vi.waitFor(() => expect(byTest(document.body, 'result-version-detail')).not.toBeNull());
+      const test = manifest.datasets.find(dataset => dataset.split === 'test');
+      expect(textsOf(document.body, ['result-test-sha256'])).toEqual([test?.sha256]);
+      expect(byTest(document.body, 'result-commit')?.getAttribute('href')).toBe(
+        `${manifest.repository}/tree/${manifest.exporter_commit}`
+      );
+    }
+  );
+
+  it.each([
+    ['one model in every run', ['Org/Model-A', 'Org/Model-A'], 'Org/Model-A'],
+    ['two models', ['Org/Model-A', 'Org/Model-B'], undefined]
+  ])('names the model from runs.json: %s', async (_, names, shown) => {
+    serveFixture('a', copy =>
+      copy.runs.runs.forEach((run, index) =>
+        Object.assign(run.fields, { [MODEL_NAME_FIELD]: names[index % names.length] })
+      )
+    );
     mounted = await mountPage(DashboardPage);
     const host = mounted.host;
     await vi.waitFor(() => expect(byTest(host, 'result-version')).not.toBeNull());
-    const test = manifest.datasets.find(dataset => dataset.split === 'test');
-    expect(byTest(host, 'result-commit')?.textContent).toContain(manifest.exporter_commit.slice(0, 7));
-    expect(byTest(host, 'result-test-sha256')?.textContent).toContain(test?.sha256.slice(0, 7));
-    expect(byTest(host, 'result-commit')?.getAttribute('href')).toBe(
-      `${manifest.repository}/tree/${manifest.exporter_commit}`
-    );
+    await vi.waitFor(() => expect(byTest(host, 'result-model')?.textContent).toBe(shown));
   });
 
   it('shows a contract error instead of the version when the manifest does not match', async () => {
@@ -139,11 +169,13 @@ describe('a screen whose file does not match', () => {
     mounted = await mountPage(DashboardPage, '/#results');
     const { host, router } = mounted;
     const grid = () => byTest(host, 'section-grid');
-    await vi.waitFor(() => expect(grid()?.querySelector('[data-test="load-error"]')).not.toBeNull());
+    await vi.waitFor(() => expect(grid()?.querySelector('[data-test="load-error"]')).toBeTruthy());
     expect(refCount(grid() ?? host)).toBe(0);
     await router.push({ hash: '' });
-    await vi.waitFor(() => expect(host.querySelector('[data-test^="finding-"]')).not.toBeNull());
+    await vi.waitFor(() => expect(byTest(host, 'guide-exam')).not.toBeNull());
     const overview = byTest(host, 'section-overview');
     expect(overview && refCount(overview)).toBeGreaterThan(0);
+    await router.push({ hash: '#analysis' });
+    await vi.waitFor(() => expect(host.querySelector('[data-test^="finding-"]')).not.toBeNull());
   });
 });

@@ -24,6 +24,15 @@ export const PROBLEM_TEXT = {
     `比較組 ${id} 用的是${expected}，網址指定的是${given}。`
 };
 
+/** The top bar's result version and its details. */
+export const VERSION_TEXT = {
+  version: '實驗版本',
+  commit: '匯出程式的 commit',
+  testSha256: '測試集 SHA-256',
+  notRecorded: '未記錄',
+  uncommitted: '匯出時有未提交的變更'
+};
+
 /** The screen's frame under the top bar. */
 export const SCREEN_FRAME = 'mx-auto py-8';
 

@@ -8,6 +8,8 @@ defineProps<{
   screen: ShownScreen;
   /** The shown sections on this screen, in page order, with their views. */
   sections: { id: ShownSection; view: Component }[];
+  /** What the screen says before its sections, if anything. */
+  lead?: Component;
 }>();
 </script>
 
@@ -22,6 +24,7 @@ defineProps<{
     >
       {{ SCREEN_LABELS[screen] }}
     </h1>
+    <component :is="lead" v-if="lead" class="pb-8" />
     <section
       v-for="section in sections"
       :id="sectionElementId(section.id)"
@@ -29,7 +32,7 @@ defineProps<{
       class="scroll-mt-20 py-4 first-of-type:pt-0"
       :data-test="`section-${section.id}`"
     >
-      <h2 v-if="sections.length > 1" class="mb-4 text-lg font-semibold">{{ SECTION_LABELS[section.id] }}</h2>
+      <h2 v-if="lead || sections.length > 1" class="mb-4 text-lg font-semibold">{{ SECTION_LABELS[section.id] }}</h2>
       <component :is="section.view" />
     </section>
   </div>

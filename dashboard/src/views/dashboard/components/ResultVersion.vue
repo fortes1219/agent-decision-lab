@@ -1,34 +1,43 @@
 <script setup lang="ts">
-import type { ResultVersion } from '../composables/useResultVersion';
+import type { ResultVersion } from '@/composables/useResultVersion';
+import { VERSION_TEXT } from '../constants';
 
+/**
+ * The top bar's right side (spec section 3): the model and the result version. The commit's full
+ * value, its link and the test set's SHA-256 are technical details, behind the version button.
+ */
 defineProps<{ version: ResultVersion }>();
 </script>
 
 <template>
-  <!-- On a phone only the short commit stays, so the project's name keeps its room in the top bar. -->
   <div class="flex flex-wrap items-center gap-2 text-sm" data-test="result-version">
-    <UTooltip :text="version.commit">
+    <span v-if="version.model" class="font-mono text-muted" data-test="result-model">{{ version.model }}</span>
+    <UPopover>
       <UButton
-        :to="version.commitUrl"
-        target="_blank"
         color="neutral"
         variant="ghost"
         size="sm"
-        icon="i-lucide-github"
-        class="font-mono"
-        data-test="result-commit"
+        trailing-icon="i-lucide-chevron-down"
+        data-test="result-version-toggle"
+        >{{ VERSION_TEXT.version }} <span class="font-mono">{{ version.shortCommit }}</span></UButton
       >
-        <span class="hidden sm:inline">結果版本 </span>{{ version.shortCommit }}
-      </UButton>
-    </UTooltip>
-    <UBadge v-if="version.uncommitted" color="warning" variant="subtle" data-test="result-uncommitted">
-      匯出時有未提交的變更
-    </UBadge>
-    <UTooltip v-if="version.testSha256" :text="version.testSha256">
-      <span class="hidden font-mono text-muted sm:inline" data-test="result-test-sha256"
-        >測試集 SHA-256 {{ version.shortTestSha256 }}</span
-      >
-    </UTooltip>
-    <span v-else class="hidden text-muted sm:inline" data-test="result-test-sha256">測試集 SHA-256 未記錄</span>
+      <template #content>
+        <dl class="grid max-w-md grid-cols-[auto_1fr] gap-x-3 gap-y-1 p-3 text-xs" data-test="result-version-detail">
+          <dt class="text-muted">{{ VERSION_TEXT.commit }}</dt>
+          <dd>
+            <ULink :to="version.commitUrl" target="_blank" class="font-mono break-all" data-test="result-commit">{{
+              version.commit
+            }}</ULink>
+          </dd>
+          <dt class="text-muted">{{ VERSION_TEXT.testSha256 }}</dt>
+          <dd class="font-mono break-all" data-test="result-test-sha256">
+            {{ version.testSha256 ?? VERSION_TEXT.notRecorded }}
+          </dd>
+        </dl>
+      </template>
+    </UPopover>
+    <UBadge v-if="version.uncommitted" color="warning" variant="subtle" data-test="result-uncommitted">{{
+      VERSION_TEXT.uncommitted
+    }}</UBadge>
   </div>
 </template>

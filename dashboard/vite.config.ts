@@ -27,7 +27,7 @@ export default defineConfig({
     vue(),
     ui({
       ui: {
-        colors: { primary: 'teal', neutral: 'zinc' }
+        colors: { primary: 'brand', neutral: 'slate' }
       },
       // Every icon the page names is built into it. Nuxt UI still asks the Iconify API for an icon
       // that is not, so the scan also reads .ts files, where icon names in lookup tables live.

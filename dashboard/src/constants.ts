@@ -76,6 +76,9 @@ export const SECTION_LABELS: Record<Section, string> = {
 /** How many characters of a commit or a SHA-256 the top bar shows; the full value is in its tooltip. */
 export const SHORT_HASH_LENGTH = 7;
 
+/** The run setting that names the base model, in runs.json. */
+export const MODEL_NAME_FIELD = 'config.model.name';
+
 /** The button that reads a file again after it failed. */
 export const RETRY_LABEL = '重試';
 
