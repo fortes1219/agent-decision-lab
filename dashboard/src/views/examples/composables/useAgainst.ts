@@ -1,7 +1,7 @@
-import { computed, nextTick } from 'vue';
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { sentencesOf } from '@/composables/decision';
-import { restore, useReturnPoint } from '@/composables/useReturnPoint';
+import { goBack, useReturnPoint } from '@/composables/useReturnPoint';
 import { useSelection } from '@/composables/useSelection';
 import { useCaseDetailQuery } from '@/queries/use-case-detail-query';
 import { useCaseIndexQuery } from '@/queries/use-case-index-query';
@@ -31,12 +31,10 @@ export function useAgainst() {
       return shown && { itemId: shown.item_id, prompt: read?.prompt, gold: read && sentencesOf(read.gold) };
     }),
     /** Back to where the reader left, or to that item's scoring when the screen was opened from a link. */
-    back: async () => {
+    back: () => {
       const point = take();
       const scoring = { split: item.value?.split, item: item.value?.item_id };
-      await (point ? router.push(point.location) : show('cases', scoring));
-      await nextTick();
-      return point && restore(point);
+      return point ? goBack(router, point) : show('cases', scoring);
     }
   };
 }

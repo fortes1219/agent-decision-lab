@@ -23,10 +23,10 @@ export interface UseSelection {
   /** Keys whose value in the address is not a valid value. */
   invalid: ComputedRef<SelectionKey[]>;
   /**
-   * Changes some keys and keeps the rest: one history entry, so the back button undoes it. With
-   * `replace`, the entry in view is changed instead, for a value typed one letter at a time.
+   * Changes some keys and keeps the rest in the entry in view: filters add no history entry, so the
+   * back button goes to the screen before, not to the filter before.
    */
-  select: (patch: Selection, options?: { replace: boolean }) => Promise<unknown>;
+  select: (patch: Selection) => Promise<unknown>;
   /** The screen the hash names; the first screen when it names none that is shown. */
   screen: ComputedRef<ShownScreen>;
   /**
@@ -102,8 +102,7 @@ export function useSelection(): UseSelection {
     selection: computed(() => parsed.value.selection),
     invalid: computed(() => parsed.value.invalid),
     screen: computed(() => screenOf(route.hash)),
-    select: (patch, options) =>
-      router[options?.replace ? 'replace' : 'push']({ query: { ...route.query, ...queryOf(patch) }, hash: route.hash }),
+    select: patch => router.replace({ query: { ...route.query, ...queryOf(patch) }, hash: route.hash }),
     show: async (section, selection) => {
       await router.push({ query: selection ? queryOf(selection) : route.query, hash: `#${SCREEN_OF[section]}` });
       await nextTick();

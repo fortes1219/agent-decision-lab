@@ -177,3 +177,9 @@ export const ABLATION_TEXT = {
 
 /** Focusable from a script but not a stop on the Tab key: the chart takes the focus back on return. */
 export const FOCUS_ONLY = -1;
+
+/**
+ * The ablation details open without the slide: a screen shown again replays a CSS animation, and the
+ * slide would push the page after the router has put the scroll position back.
+ */
+export const ACCORDION_UI = { content: 'data-[state=open]:animate-none data-[state=closed]:animate-none' };

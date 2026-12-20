@@ -1,6 +1,5 @@
 import { computed } from 'vue';
 import { DIRECTION_LABELS, METRIC_LABELS } from '@/constants';
-import { useRouter } from 'vue-router';
 import { useReturnPoint } from '@/composables/useReturnPoint';
 import { useSelection } from '@/composables/useSelection';
 import { formatRange } from '@/format';
@@ -188,7 +187,6 @@ export function useGrid() {
   const guide = useGuideQuery();
   const { selection, select, show, canShow } = useSelection();
   const { leave } = useReturnPoint();
-  const router = useRouter();
 
   const grid = computed(() => {
     const data = experiments.data.value;
@@ -221,7 +219,7 @@ export function useGrid() {
       if (!shown) {
         return;
       }
-      leave(router.currentRoute.value.fullPath, from);
+      leave(from);
       show('caselist', casesOf(row, shown.metric));
     }
   };

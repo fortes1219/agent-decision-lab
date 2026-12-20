@@ -1,6 +1,5 @@
 import { computed } from 'vue';
 import { DIRECTION_LABELS, METRIC_LABELS } from '@/constants';
-import { useRouter } from 'vue-router';
 import { useReturnPoint } from '@/composables/useReturnPoint';
 import { useSelection } from '@/composables/useSelection';
 import { useExperimentsQuery } from '@/queries/use-experiments-query';
@@ -48,7 +47,6 @@ export function useAblation() {
   const experiments = useExperimentsQuery();
   const { selection, show, canShow } = useSelection();
   const { leave } = useReturnPoint();
-  const router = useRouter();
   const ablation = computed(() => {
     const data = experiments.data.value;
     return data && ablationOf(data, metricOf(data, selection.value), comparisonOf(data, selection.value));
@@ -64,7 +62,7 @@ export function useAblation() {
       if (!shown) {
         return;
       }
-      leave(router.currentRoute.value.fullPath, from);
+      leave(from);
       show('caselist', casesOf(row, shown.metric));
     }
   };

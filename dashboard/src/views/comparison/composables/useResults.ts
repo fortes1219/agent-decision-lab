@@ -1,5 +1,4 @@
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
 import { useReturnPoint } from '@/composables/useReturnPoint';
 import { useSelection } from '@/composables/useSelection';
 import { useCaseIndexQuery } from '@/queries/use-case-index-query';
@@ -176,7 +175,6 @@ export function useResults() {
   const index = useCaseIndexQuery();
   const { show } = useSelection();
   const { leave } = useReturnPoint();
-  const router = useRouter();
 
   const primary = computed(() => experiments.data.value && primaryOf(experiments.data.value));
   const differing = computed(
@@ -190,7 +188,7 @@ export function useResults() {
     links: computed(() => (primary.value && guide.data.value ? linksOf(primary.value, guide.data.value) : undefined)),
     /** The test library with a link's filters; the way back returns here, to the button that left. */
     openLibrary: (selection: Selection, button: HTMLElement) => {
-      leave(router.currentRoute.value.fullPath, button);
+      leave(button);
       show('caselist', selection);
     },
     /** The item's scoring; the way back returns here, to the button that left. */
@@ -199,7 +197,7 @@ export function useResults() {
       if (!address) {
         return;
       }
-      leave(router.currentRoute.value.fullPath, button);
+      leave(button);
       show('cases', address);
     }
   };

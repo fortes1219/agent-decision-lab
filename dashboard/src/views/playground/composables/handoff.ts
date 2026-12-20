@@ -1,6 +1,6 @@
-import { nextTick, ref, shallowRef } from 'vue';
-import { useRouter, type RouteLocationRaw } from 'vue-router';
-import { restore, useReturnPoint } from '@/composables/useReturnPoint';
+import { ref, shallowRef } from 'vue';
+import { useRouter } from 'vue-router';
+import { goBack, useReturnPoint } from '@/composables/useReturnPoint';
 
 /**
  * A question brought from another screen (spec 4.7, 帶入即時判斷): the box it fills, the focus it
@@ -14,10 +14,10 @@ export const question = ref('');
 const landing = ref(false);
 
 /** The item the question came from, until the reader goes back to it. */
-const origin = shallowRef<{ itemId: string; location: RouteLocationRaw }>();
+const origin = shallowRef<{ itemId: string }>();
 
 /** Puts a question in the box and remembers its item; the reader still sends it. */
-export const prefillQuestion = (text: string, from: { itemId: string; location: RouteLocationRaw }) => {
+export const prefillQuestion = (text: string, from: { itemId: string }) => {
   question.value = text;
   landing.value = true;
   origin.value = from;
@@ -35,18 +35,15 @@ export const landOn = (box: HTMLTextAreaElement | null | undefined) => {
 };
 export const isLanding = () => landing.value;
 
-/** The way back to the item the question came from: its scoring, scroll position and button. */
+/** The way back to the item the question came from: one step back in history, to its scoring and button. */
 export function useOrigin() {
   const router = useRouter();
   const { take } = useReturnPoint();
   return {
     origin,
-    back: async (from: { location: RouteLocationRaw }) => {
-      const point = take();
+    back: () => {
       origin.value = undefined;
-      await router.push(from.location);
-      await nextTick();
-      return point && restore(point);
+      return goBack(router, take());
     }
   };
 }

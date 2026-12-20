@@ -1,7 +1,7 @@
 import { computed, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { FIRST_SCREEN_SCORE_ID } from '@/constants';
-import { restore, useReturnPoint } from '@/composables/useReturnPoint';
+import { goBack, useReturnPoint } from '@/composables/useReturnPoint';
 import { useSelection } from '@/composables/useSelection';
 import { useCaseDetailQuery } from '@/queries/use-case-detail-query';
 import { useCaseIndexQuery } from '@/queries/use-case-index-query';
@@ -94,7 +94,7 @@ export function useCaseScoring() {
       if (!shown) {
         return;
       }
-      leave(router.currentRoute.value.fullPath, button);
+      leave(button);
       show('examples', { example: shown.itemId, against: shown.against });
     },
     rewrites: computed(() => {
@@ -104,9 +104,8 @@ export function useCaseScoring() {
     tryable: computed(() => canShow('playground')),
     /** A wording goes into the live comparison's question box; the reader sends it there and can come back. */
     tryRewrite: (prompt: string, button: HTMLElement) => {
-      const location = router.currentRoute.value.fullPath;
-      leave(location, button);
-      prefillQuestion(prompt, { itemId: target.value?.itemId ?? '', location });
+      leave(button);
+      prefillQuestion(prompt, { itemId: target.value?.itemId ?? '' });
       void show('playground');
     },
     matching: computed(() => target.value?.matching.length),
@@ -121,10 +120,12 @@ export function useCaseScoring() {
     /** Back to where the reader left, or to the first screen when the scoring was opened from a link. */
     back: async () => {
       const point = take();
-      await (point ? router.push(point.location) : show('overview'));
+      if (point) {
+        return goBack(router, point);
+      }
+      await show('overview');
       await nextTick();
-      const comeBack = point ? () => restore(point) : focusFirstScreen;
-      comeBack();
+      return focusFirstScreen();
     }
   };
 }

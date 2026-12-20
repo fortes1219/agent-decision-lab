@@ -4,7 +4,7 @@ import SourceValue from '@/components/SourceValue.vue';
 import { formatNum } from '@/format';
 import { refOf, type RefStep } from '@/service/ref';
 import type { Scalar } from '@/service/schema/common';
-import { ABLATION_TEXT, DIFF_TEXT } from '../constants';
+import { ABLATION_TEXT, ACCORDION_UI, DIFF_TEXT } from '../constants';
 import type { AblationDetail } from '../composables/useAblation';
 import type { DiffRow } from '../composables/diff';
 import VerdictLabel from './VerdictLabel.vue';
@@ -26,7 +26,7 @@ const agreementRef = (comparison: string, run: string, field: string) =>
 </script>
 
 <template>
-  <UAccordion :items="items" type="multiple" :unmount-on-hide="false" data-test="ablation-details">
+  <UAccordion :items="items" type="multiple" :unmount-on-hide="false" :ui="ACCORDION_UI" data-test="ablation-details">
     <template #default="{ item }">
       <span class="flex items-center gap-2">
         <span class="font-medium">{{ item.label }}</span>

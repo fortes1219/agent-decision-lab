@@ -1,5 +1,4 @@
 import { computed } from 'vue';
-import { useRouter } from 'vue-router';
 import { useReturnPoint } from '@/composables/useReturnPoint';
 import { useSelection } from '@/composables/useSelection';
 import { useCaseDetailQuery } from '@/queries/use-case-detail-query';
@@ -54,7 +53,6 @@ export function useCaseList() {
   const experiments = useExperimentsQuery();
   const guide = useGuideQuery();
   const { selection, select, show } = useSelection();
-  const router = useRouter();
   const { leave } = useReturnPoint();
 
   const list = computed(() => {
@@ -115,7 +113,7 @@ export function useCaseList() {
         return;
       }
       const { status, subset, tag, gold, kind, outcome, cell } = shown.chosen;
-      leave(router.currentRoute.value.fullPath, button);
+      leave(button);
       show('cases', {
         cmp: shown.comparison,
         split: picked.item.split,

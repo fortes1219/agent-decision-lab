@@ -22,14 +22,9 @@ const { origin, back } = useOrigin();
         data-test="playground-origin"
       >
         <span class="text-sm">{{ PLAYGROUND_TEXT.from(origin.itemId) }}</span>
-        <UButton
-          size="sm"
-          color="neutral"
-          icon="i-lucide-arrow-left"
-          data-test="playground-back"
-          @click="back(origin)"
-          >{{ PLAYGROUND_TEXT.back }}</UButton
-        >
+        <UButton size="sm" color="neutral" icon="i-lucide-arrow-left" data-test="playground-back" @click="back">{{
+          PLAYGROUND_TEXT.back
+        }}</UButton>
       </div>
       <LiveCompare />
     </div>

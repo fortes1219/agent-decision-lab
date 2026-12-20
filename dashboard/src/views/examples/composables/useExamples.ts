@@ -33,12 +33,11 @@ export function useExamples() {
     search: computed(() => selection.value.q ?? ''),
     setPage: (page: number) => select({ example: undefined, page }),
     setCategory: (category?: Action) => select({ ...fresh, category }),
-    /** Typed one letter at a time, so the entry in view changes instead of adding one per letter. */
-    setSearch: (q: string) => select({ ...fresh, q: q || undefined }, { replace: true }),
+    setSearch: (q: string) => select({ ...fresh, q: q || undefined }),
     /** A row of the list: its item in the drawer, the filters kept. */
     pick: (example: string) => select({ example }),
     /** The drawer's previous or next item, in place of the one shown. */
-    step: (example: string) => select({ example }, { replace: true }),
+    step: (example: string) => select({ example }),
     /** The drawer closes; the list stays on the page it showed. */
     close: (page: number) => select({ example: undefined, page }),
     /** A row of the table: its item, under its action, with the search cleared. */
