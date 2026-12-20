@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SECTION_LABELS } from '@/constants';
-import { SectionSchema } from '@/service/schema/findings';
+import { FIRST_SCREEN_SCORE_ID, SCREEN_LABELS, SCREEN_TITLE_ID, type Screen } from '@/constants';
 import { getExperiments, getManifest } from '@/service/api/data';
 import DashboardPage from '@/views/dashboard/DashboardPage.vue';
 import { serveFixture } from '../../helpers/api';
@@ -17,27 +16,98 @@ vi.mock('@/service/api/data', () => ({
   getCaseDetail: vi.fn()
 }));
 
-/** The sections built so far, in the spec order; each card that builds one adds it here. */
-const BUILT = ['overview', 'grid', 'ablation', 'cases'];
+/** The screens built so far, in menu order; each card that builds one adds it here. */
+const BUILT: Screen[] = ['overview', 'cases', 'results', 'analysis'];
 
 const contractError = { source: 'contract', message: 'response did not match contract' };
 
 let mounted: Awaited<ReturnType<typeof mountPage>> | undefined;
 
-afterEach(() => mounted?.unmount());
+afterEach(() => {
+  mounted?.unmount();
+  window.scrollTo({ top: 0 });
+});
 
-describe('the top bar and the side menu', () => {
-  it('lists only the built sections, in the spec order, in the menu and on the page', async () => {
+/** The sections on the page, by id. */
+const sectionsOn = (host: HTMLElement) =>
+  [...host.querySelectorAll('section[data-test^="section-"]')].map(section => section.id.replace('section-', ''));
+
+/** The top menu's entry for a screen. */
+const menuEntry = (host: HTMLElement, screen: Screen) =>
+  [...(byTest(host, 'screen-menu')?.querySelectorAll<HTMLElement>('a, button') ?? [])].find(
+    entry => entry.textContent?.trim() === SCREEN_LABELS[screen]
+  );
+
+describe('one screen at a time', () => {
+  it('lists only the built screens in the menu, in order', async () => {
     serveFixture('a');
     mounted = await mountPage(DashboardPage);
-    const host = mounted.host;
-    const menu = byTest(host, 'section-menu')?.textContent ?? '';
-    const inMenu = SectionSchema.options.filter(section => menu.includes(SECTION_LABELS[section]));
-    const pageSections = [...host.querySelectorAll('section[data-test^="section-"]')].map(section => section.id);
-    expect(inMenu).toEqual(BUILT);
-    expect(pageSections).toEqual(BUILT);
+    const menu = byTest(mounted.host, 'screen-menu')?.textContent ?? '';
+    const listed = BUILT.filter(screen => menu.includes(SCREEN_LABELS[screen]));
+    expect(listed).toEqual(BUILT);
+    expect(menu).not.toContain(SCREEN_LABELS.examples);
+    const positions = BUILT.map(screen => menu.indexOf(SCREEN_LABELS[screen]));
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 
+  it.each([
+    ['/', ['overview']],
+    ['/#cases', ['cases']],
+    ['/#results', ['grid']],
+    ['/#analysis', ['ablation']],
+    ['/#examples', ['overview']],
+    ['/#nothing', ['overview']]
+  ])('at %s shows only %j', async (path, sections) => {
+    serveFixture('a');
+    mounted = await mountPage(DashboardPage, path);
+    await vi.waitFor(() => expect(sectionsOn(mounted?.host ?? document.body)).toEqual(sections));
+    expect(byTest(mounted.host, 'screen-title')?.textContent?.trim()).not.toBe('');
+  });
+
+  it('opens a screen from the menu at its top with the focus on its heading, keeping the selection', async () => {
+    serveFixture('a');
+    mounted = await mountPage(DashboardPage, '/?metric=macro_f1');
+    const { host, router } = mounted;
+    window.scrollTo({ top: 300 });
+    menuEntry(host, 'results')?.click();
+    await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#results'));
+    expect(router.currentRoute.value.query).toEqual({ metric: 'macro_f1' });
+    await vi.waitFor(() => expect(document.activeElement?.id).toBe(SCREEN_TITLE_ID));
+    expect(document.activeElement?.textContent?.trim()).toBe(SCREEN_LABELS.results);
+    expect(window.scrollY).toBe(0);
+    expect(sectionsOn(host)).toEqual(['grid']);
+  });
+
+  it('opens the screen a section is on when a link names the section', async () => {
+    serveFixture('a');
+    mounted = await mountPage(DashboardPage);
+    const { host, router } = mounted;
+    await vi.waitFor(() => expect(byTest(host, 'to-grid')).toBeTruthy());
+    byTest(host, 'to-grid')?.click();
+    await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#results'));
+    await vi.waitFor(() => expect(sectionsOn(host)).toEqual(['grid']));
+  });
+
+  it('comes back from the scoring to the same place on the guide, with the focus on the button that left', async () => {
+    serveFixture('a');
+    mounted = await mountPage(DashboardPage);
+    const { host, router } = mounted;
+    const button = () => host.querySelector<HTMLElement>(`#${FIRST_SCREEN_SCORE_ID}`);
+    await vi.waitFor(() => expect(button()).toBeTruthy());
+    window.scrollTo({ top: 240 });
+    button()?.click();
+    await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#cases'));
+    await vi.waitFor(() => expect(document.activeElement?.id).toBe(SCREEN_TITLE_ID));
+    expect(window.scrollY).toBe(0);
+    await vi.waitFor(() => expect(byTest(host, 'back-to-overview')).toBeTruthy());
+    byTest(host, 'back-to-overview')?.click();
+    await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe(''));
+    await vi.waitFor(() => expect(document.activeElement).toBe(button()));
+    expect(window.scrollY).toBe(240);
+  });
+});
+
+describe('the top bar', () => {
   it.each(['a', 'b'] as const)('shows the result version and test hash of fixture %s', async variant => {
     const { manifest } = serveFixture(variant);
     mounted = await mountPage(DashboardPage);
@@ -62,17 +132,18 @@ describe('the top bar and the side menu', () => {
   });
 });
 
-describe('a section whose file does not match', () => {
-  it('shows its error and no number, and the other sections stay readable', async () => {
+describe('a screen whose file does not match', () => {
+  it('shows its error and no number, and the other screens stay readable', async () => {
     serveFixture('a');
     vi.mocked(getExperiments).mockRejectedValue(contractError);
-    mounted = await mountPage(DashboardPage);
-    const host = mounted.host;
+    mounted = await mountPage(DashboardPage, '/#results');
+    const { host, router } = mounted;
+    const grid = () => byTest(host, 'section-grid');
+    await vi.waitFor(() => expect(grid()?.querySelector('[data-test="load-error"]')).not.toBeNull());
+    expect(refCount(grid() ?? host)).toBe(0);
+    await router.push({ hash: '' });
     await vi.waitFor(() => expect(host.querySelector('[data-test^="finding-"]')).not.toBeNull());
-    const grid = byTest(host, 'section-grid');
     const overview = byTest(host, 'section-overview');
-    await vi.waitFor(() => expect(grid?.querySelector('[data-test="load-error"]')).not.toBeNull());
-    expect(grid && refCount(grid)).toBe(0);
     expect(overview && refCount(overview)).toBeGreaterThan(0);
   });
 });

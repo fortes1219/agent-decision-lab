@@ -19,10 +19,10 @@ vi.mock('@/service/api/data', () => ({
 let mounted: Awaited<ReturnType<typeof mountPage>> | undefined;
 afterEach(() => mounted?.unmount());
 
-/** Mounts the page on a fixture at an address and waits for the grid. */
+/** Mounts the page on a fixture at an address on the results screen and waits for the grid. */
 async function mountGrid(variant: Variant, path = '/', edit?: (data: FixtureData) => void) {
   const data = serveFixture(variant, edit);
-  mounted = await mountPage(DashboardPage, path);
+  mounted = await mountPage(DashboardPage, `${path}#results`);
   const { host, router } = mounted;
   await vi.waitFor(() => expect(byTest(host, 'grid-table')).not.toBeNull());
   const section = byTest(host, 'section-grid');
@@ -116,7 +116,7 @@ describe('the 2×2 grid and its differences', () => {
     const { section, router } = await gridOf('a');
     const meanRef = () => section.querySelector('[data-test="grid-cell-B"] [data-ref]')?.getAttribute('data-ref');
     expect(meanRef()).toContain('/tool_call_set_exact_match/');
-    await router.push({ query: { metric: 'macro_f1' } });
+    await router.push({ query: { metric: 'macro_f1' }, hash: '#results' });
     await vi.waitFor(() => expect(meanRef()).toContain('/macro_f1/'));
     router.back();
     await vi.waitFor(() => expect(meanRef()).toContain('/tool_call_set_exact_match/'));

@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import type { Component } from 'vue';
+import { computed, type Component } from 'vue';
 import LoadError from '@/components/LoadError.vue';
-import { SECTION_LABELS, type ShownSection } from '@/constants';
+import { SCREEN_OF, ShownSectionSchema, type ShownSection } from '@/constants';
+import { useSelection } from '@/composables/useSelection';
 import CasesSection from '@/views/cases/CasesSection.vue';
 import AblationSection from '@/views/comparison/AblationSection.vue';
 import GridSection from '@/views/comparison/GridSection.vue';
 import OverviewSection from '@/views/overview/OverviewSection.vue';
 import ResultVersion from './components/ResultVersion.vue';
-import { CONTENT_WIDTH } from './constants';
+import ScreenView from './components/ScreenView.vue';
 import SelectionAlert from './components/SelectionAlert.vue';
-import { useHashScroll } from './composables/useHashScroll';
+import { CONTENT_WIDTH, SCREEN_FRAME } from './constants';
 import { useResultVersion } from './composables/useResultVersion';
-import { useSectionMenu } from './composables/useSectionMenu';
+import { useScreenFocus } from './composables/useScreenFocus';
+import { useScreenMenu } from './composables/useScreenMenu';
 import { useSelectionProblems } from './composables/useSelectionProblems';
 
 /** Each shown section's view; the others are not on the page at all. */
@@ -22,47 +24,40 @@ const SECTION_VIEWS: Record<ShownSection, Component> = {
   cases: CasesSection
 };
 
+const { screen } = useSelection();
+const sections = computed(() =>
+  ShownSectionSchema.options
+    .filter(section => SCREEN_OF[section] === screen.value)
+    .map(section => ({ id: section, view: SECTION_VIEWS[section] }))
+);
 const { version, error } = useResultVersion();
-useHashScroll();
-const { sections, items } = useSectionMenu();
+const menu = useScreenMenu();
 const { problems, reset } = useSelectionProblems();
+useScreenFocus();
 </script>
 
 <template>
-  <UDashboardGroup>
-    <UDashboardSidebar collapsible>
-      <template #header>
-        <span class="font-semibold">Agent Decision Lab</span>
-      </template>
-      <UNavigationMenu :items="items" orientation="vertical" data-test="section-menu" />
-    </UDashboardSidebar>
+  <UHeader title="Agent Decision Lab" :ui="{ container: CONTENT_WIDTH }">
+    <UNavigationMenu :items="menu" data-test="screen-menu" />
+    <template #right>
+      <!-- On a narrow screen the version moves into the menu, so the project's name keeps its room. -->
+      <ResultVersion v-if="version" :version="version" class="hidden lg:flex" />
+      <UColorModeButton />
+    </template>
+    <template #body>
+      <UNavigationMenu :items="menu" orientation="vertical" class="-mx-2.5" />
+      <ResultVersion v-if="version" :version="version" class="mt-4" />
+    </template>
+  </UHeader>
 
-    <UDashboardPanel>
-      <template #header>
-        <UDashboardNavbar title="Agent Decision Lab">
-          <template #right>
-            <ResultVersion v-if="version" :version="version" />
-            <UColorModeButton />
-          </template>
-        </UDashboardNavbar>
-      </template>
-
-      <template #body>
-        <div :class="['mx-auto w-full', CONTENT_WIDTH]">
-          <LoadError v-if="error" :error="error" />
-          <SelectionAlert v-if="problems.length" :problems="problems" @reset="reset" />
-          <section
-            v-for="section in sections"
-            :id="section"
-            :key="section"
-            class="scroll-mt-4 border-b border-default py-6 first:pt-0"
-            :data-test="`section-${section}`"
-          >
-            <h2 class="mb-4 text-sm font-semibold text-muted">{{ SECTION_LABELS[section] }}</h2>
-            <component :is="SECTION_VIEWS[section]" />
-          </section>
-        </div>
-      </template>
-    </UDashboardPanel>
-  </UDashboardGroup>
+  <UMain>
+    <div :class="[SCREEN_FRAME, CONTENT_WIDTH]">
+      <LoadError v-if="error" :error="error" />
+      <SelectionAlert v-if="problems.length" :problems="problems" @reset="reset" />
+      <!-- Screens stay alive when left, so the way back finds its button and the reader's place. -->
+      <KeepAlive>
+        <ScreenView :key="screen" :screen="screen" :sections="sections" />
+      </KeepAlive>
+    </div>
+  </UMain>
 </template>

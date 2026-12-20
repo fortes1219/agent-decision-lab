@@ -64,7 +64,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 驗收：`uv run pytest tests/dashboard` 通過。
 - [x] T027 重新匯出 `dashboard/public/data/`：做法與驗收同 T009；前端 Zod schema 加上 `training-examples.json` 與 `guide.json`；重新產生 `dashboard/tests/fixtures/a`、`b`；漂移測試涵蓋這兩份。一次 commit。
   - 驗收：`manifest.json` 的 `exporter_commit` 等於匯出當下的 HEAD、`uncommitted_changes` 為 false；`--check` 結束碼 0；`npm run build` 結束碼 0。
-- [ ] T028 一次一個畫面：`views/dashboard` 改成頂列畫面導覽、依 hash 只顯示一個畫面；深入分析放既有的實驗對照；`useSelection` 的 `show` 改成切畫面；刪除 `useHashScroll`。
+- [x] T028 一次一個畫面：`views/dashboard` 改成頂列畫面導覽、依 hash 只顯示一個畫面；深入分析放既有的實驗對照；`useSelection` 的 `show` 改成切畫面；刪除 `useHashScroll`。
   - 用處：讀者一次只讀一件事；帶 hash 的網址直接落在畫面標題。
   - 測試：導覽只列已完成的畫面；hash 指定的畫面才掛載；沒有 hash 顯示實驗導覽；換畫面後焦點在標題；帶 hash 直接開、重新整理、從導覽進評分再返回，落點都在標題；返回還原位置與焦點。
   - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。

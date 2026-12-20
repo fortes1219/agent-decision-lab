@@ -19,10 +19,10 @@ vi.mock('@/service/api/data', () => ({
 let mounted: Awaited<ReturnType<typeof mountPage>> | undefined;
 afterEach(() => mounted?.unmount());
 
-/** Mounts the page on a fixture and waits for the ablation table; the diff panel shows its table. */
+/** Mounts the page on the analysis screen and waits for the ablation table; the diff panel shows its table. */
 async function ablationOf(variant: Variant, edit?: (data: FixtureData) => void) {
   const data = serveFixture(variant, edit);
-  mounted = await mountPage(DashboardPage);
+  mounted = await mountPage(DashboardPage, '/#analysis');
   const { host, router } = mounted;
   await vi.waitFor(() => expect(byTest(host, 'ablation-details')).not.toBeNull());
   const section = byTest(host, 'section-ablation');

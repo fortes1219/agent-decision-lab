@@ -11,8 +11,8 @@ export const SELECTION_KEY_LABELS: Record<SelectionKey, string> = {
   item: '題目'
 };
 
-/** The content's width on a desktop, about 1240 px (spec section 7). */
-export const CONTENT_WIDTH = 'max-w-310';
+/** The content's width on a desktop: at most 1180 px, and at least 4% clear on each side (spec section 7). */
+export const CONTENT_WIDTH = 'w-[92%] max-w-295';
 
 /** Why a selection in the address cannot be shown, and the way out. */
 export const PROBLEM_TEXT = {
@@ -23,3 +23,9 @@ export const PROBLEM_TEXT = {
   splitMismatch: (id: string, expected: string, given: string) =>
     `比較組 ${id} 用的是${expected}，網址指定的是${given}。`
 };
+
+/** The screen's frame under the top bar. */
+export const SCREEN_FRAME = 'mx-auto py-8';
+
+/** A heading that takes the focus from script but is not a stop on the Tab key. */
+export const SCRIPT_FOCUS_ONLY = -1;

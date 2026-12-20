@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 import type { AppErrorSource } from '@/service/error';
 import type {
   Action,
@@ -14,14 +14,53 @@ import type {
 } from '@/service/schema/common';
 import { SectionSchema, type Section } from '@/service/schema/findings';
 
+/** The page shows one screen at a time; the hash names it (spec section 3). */
+export const ScreenSchema = z.enum(['overview', 'examples', 'cases', 'results', 'analysis']);
+export type Screen = z.infer<typeof ScreenSchema>;
+
 /**
- * The sections built so far, in page order. The side menu, the page and every link to a section
- * list only these, so no link leads to a heading with nothing under it (spec section 3).
+ * The screens built so far, in menu order. The menu and every link list only these, so no link
+ * leads to a screen with nothing on it.
+ */
+export const ShownScreenSchema = ScreenSchema.extract(['overview', 'cases', 'results', 'analysis']);
+export type ShownScreen = z.infer<typeof ShownScreenSchema>;
+
+/** The screen without a hash, or with a hash that names no shown screen. */
+export const FIRST_SCREEN: ShownScreen = 'overview';
+
+/** The top menu's labels. */
+export const SCREEN_LABELS: Record<Screen, string> = {
+  overview: '實驗導覽',
+  examples: '訓練題庫',
+  cases: '逐題評分',
+  results: '整體結果',
+  analysis: '深入分析'
+};
+
+/** The screen each section is on; the deeper analyses share one screen. */
+export const SCREEN_OF: Record<Section, Screen> = {
+  overview: 'overview',
+  grid: 'results',
+  confusion: 'analysis',
+  training: 'analysis',
+  ablation: 'analysis',
+  resources: 'analysis',
+  cases: 'cases',
+  playground: 'analysis',
+  config: 'analysis'
+};
+
+/**
+ * The sections built so far, in page order. A screen shows only these, and every link to a section
+ * checks this list, so no link leads to a heading with nothing under it (spec section 3).
  */
 export const ShownSectionSchema = SectionSchema.extract(['overview', 'grid', 'ablation', 'cases']);
 export type ShownSection = z.infer<typeof ShownSectionSchema>;
 
-/** The side menu, in the order the spec lists the sections (spec section 3). */
+/** The id of each screen's heading, which takes the focus when the screen changes. */
+export const SCREEN_TITLE_ID = 'screen-title';
+
+/** Section headings, shown on a screen that holds more than one section. */
 export const SECTION_LABELS: Record<Section, string> = {
   overview: '研究摘要',
   grid: '2×2 對照',
