@@ -106,7 +106,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 測試：資料替換；清單只請求一次 `cases/index.json`、篩選不請求明細、首次點一題只多一次請求；矩陣點選後篩選連動並清掉衝突的預設；三個 seed 都退化的題目；仍需追問 9 題子集的兩欄與點選後的題號。
   - 驗收：`npm run build` 結束碼 0。
   - 範圍：`dashboard/src/views/confusion/**`、`dashboard/src/views/cases/**`、`dashboard/src/views/dashboard/**`、`dashboard/src/constants.ts`、`dashboard/src/service/schema/selection.ts`、`dashboard/src/queries/**`、`dashboard/src/composables/useSelection.ts`、`dashboard/tests/views/**`、`dashboard/tests/helpers/**`、`dashboard/tests/composables/**`、`specs/004-dashboard/plan.md`
-卡片依 Owner 2026-12-20 的指示合成四組，一組一個 commit。測試只驗運作正常、打包得過、部署得起來。
+卡片合成四組，一組一個 commit。測試只驗運作正常、打包得過、部署得起來。
 
 ## Phase 3: 執行紀錄
 
