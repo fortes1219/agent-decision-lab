@@ -6,7 +6,7 @@
 
 會改畫面的項目，做完時照 `dashboard/README.md` 的指令（`npm install`、`npm run dev`）打開頁面，看過改到的區塊；回報寫出要打的指令與網址。人照 README 打不開的東西不算做完。畫面項目另附 1440 × 900、1366 × 768、390 寬的截圖（plan 的 Execution limits），並以規格第 1 節的十秒標準自查：第一次打開的人十秒內看不出這頁在測什麼、重點數字是哪一個，就不算做完。
 
-Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再做其他區塊。T009 排在 T020 之後，只匯出一次。規格 v0.6 改資訊架構後，依 T025–T030、T032、T033、T031、T024 的順序做，再做 T007、T008。
+Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再做其他區塊。T009 排在 T020 之後，只匯出一次。規格 v0.6 改資訊架構後，依 T025–T030、T032、T033、T031、T034、T024 的順序做，再做 T007、T008。
 
 會改畫面的項目另外逐畫面檢查規格第 3 節的「同時看得到」表，並自查：讀者要先聽人解釋 seed、組別代號或 run ID 才能用，或導覽層出現 LoRA、組別代號、run ID、seed，就不算做完。
 
@@ -91,6 +91,11 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 測試：資料替換；「為什麼」的句型與欄位片段（多做、少做、格式錯誤、動作不對、參數不對、全部符合）；換版本保留題號、原始模型與篩選；慢請求不蓋過新選取；篩選外題目顯示摘要與清除；配對訓練題卡只在導覽那題出現；展開全部明細後題目區仍在畫面內；語法失敗與無效輸出的既有判定；鍵盤可換題、換版本、看明細、返回。
   - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。
   - 範圍：`dashboard/src/views/cases/**`、`dashboard/tests/views/cases/**`
+- [ ] T034 逐題評分的兩欄一律用白話名稱：`configs/dashboard/dashboard.yaml` 加 `plain_labels`，每個實驗的每一格各一個導覽層名稱（e1：B 原始模型、D 微調後，A、C 另註「不限制格式」；追問兩組：old 微調後、new 重訓後；e6a 兩組照格寫出模型與精度）。匯出成 `experiments.json` 每格的 `plain_label`；缺任何一格，或名稱含「LoRA」，匯出停止。逐題評分的答案欄與「這一分怎麼算」改讀 `plain_label`，刪掉前端用 2×2 列名推名稱的 `SIDE_NAMES` 與 `plainNameOf` 查表。深入分析照舊用 `cell_labels`。重新匯出 `dashboard/public/data/`。
+  - 用處：從深入分析點進追問、e6a 或同一列的 2×2 比較時，答案欄不出現「E1 LoRA」「重訓 LoRA」，兩欄名稱也不會一樣。
+  - 測試：Pydantic 與 Zod 合約多一個欄位；缺一格名稱、名稱含 LoRA 時匯出失敗；資料替換；逐題評分在導覽那組、追問那組、C 對 D 三種比較組的兩欄名稱。
+  - 驗收：`uv run pytest tests/dashboard` 與 `npm run build` 通過；匯出 `--check` 回 0；三種尺寸截圖。
+  - 範圍：`configs/dashboard/dashboard.yaml`、`src/dashboard/**`、`tests/dashboard/**`、`dashboard/src/service/schema/**`、`dashboard/src/composables/decision.ts`、`dashboard/src/views/cases/**`、`dashboard/tests/**`、`dashboard/public/data/**`、`specs/004-dashboard/plan.md`
 - [ ] T024 整體結果：`views/comparison` 的 `#results` 畫面（規格第 4.2 節：三個數字、三個版本各答對幾題、2×2 與格式合規卻選錯的題數、可展開的統計方法），點差值進入同組逐題評分；固定條件改成白話標籤，不印設定檔鍵名。
   - 用處：一眼看出微調帶來多少，三個版本是同一份考卷的三次結果。
   - 測試：資料替換；平均用未四捨五入的比率；題數讀匯出欄位；點差值後網址帶比較組並切到逐題評分。
