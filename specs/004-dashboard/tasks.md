@@ -105,6 +105,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 用處：從矩陣格或差值點一路追到單題的標準答案、原始輸出與評分依據。
   - 測試：資料替換；清單只請求一次 `cases/index.json`、篩選不請求明細、首次點一題只多一次請求；矩陣點選後篩選連動並清掉衝突的預設；三個 seed 都退化的題目；仍需追問 9 題子集的兩欄與點選後的題號。
   - 驗收：`npm run build` 結束碼 0。
+  - 範圍：`dashboard/src/views/confusion/**`、`dashboard/src/views/cases/**`、`dashboard/src/views/dashboard/**`、`dashboard/src/constants.ts`、`dashboard/src/service/schema/selection.ts`、`dashboard/src/queries/**`、`dashboard/src/composables/useSelection.ts`、`dashboard/tests/views/**`、`dashboard/tests/helpers/**`、`dashboard/tests/composables/**`、`specs/004-dashboard/plan.md`
 - [ ] T008 其餘區塊：`views/training`、`views/resources`、`views/config`，以及 `views/playground` 的外框（執行紀錄區只有空的外框；即時判斷區只有「沒有邀請」「推論服務離線」兩種狀態）。
   - 用處：九個區塊都在，訓練、資源、設定可以追到來源 run，沒有邀請或服務離線時其他區塊照常可讀。
   - 測試：資料替換、缺值文字、對數軸遇到零或負值的提示、兩個 run 只顯示不同欄位、複製重現指令。
