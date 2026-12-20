@@ -35,3 +35,7 @@ npm run build
 ```
 
 `npm run build` runs the hardcoded-number check, ESLint, the Prettier check, the tests, `vite build`, and then the type check. The type check runs last because Nuxt UI writes its type declaration files only when Vite runs. The output is in `dist/`. To serve the built page, run `npm run preview` and open http://localhost:4173.
+
+## Deploy
+
+The demo runs in Docker with the gateway and two `llama-server` services. See [`deploy/DEPLOY.md`](../deploy/DEPLOY.md).

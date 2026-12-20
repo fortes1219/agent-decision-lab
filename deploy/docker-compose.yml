@@ -1,0 +1,65 @@
+# The demo: the gateway (the only published port) and two llama-server services on an internal
+# network. See deploy/DEPLOY.md.
+name: agent-decision-lab
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-llama: &llama
+  <<: *hardening
+  # llama.cpp build 13368 (commit 7b923e60a), the same build as the Windows binary the results used.
+  image: ghcr.io/ggml-org/llama.cpp:server-v1.2.0@sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca
+  user: "65534:65534"
+  networks: [inference]
+  volumes:
+    - ${ADL_MODELS:-../models}:/models:ro
+  tmpfs: [/tmp]
+  cpus: 1.0
+  mem_limit: 768m
+  healthcheck:
+    test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+    interval: 10s
+    timeout: 3s
+    retries: 3
+    start_period: 60s
+
+services:
+  gateway:
+    <<: *hardening
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: agent-decision-lab-gateway:local
+    ports:
+      - "${ADL_BIND:-127.0.0.1}:${ADL_PORT:-8080}:8080"
+    volumes:
+      - ./gateway.config.json:/app/config.json:ro
+    environment:
+      ADL_MASTER_KEY_SHA256: ${ADL_MASTER_KEY_SHA256:-}
+    networks: [public, inference]
+    cpus: 0.5
+    mem_limit: 128m
+
+  llama-base:
+    <<: *llama
+    command: ["-m", "/models/base-q4_k_m.gguf", "--host", "0.0.0.0", "--port", "8080",
+              "-c", "2048", "-np", "1", "-t", "2", "--jinja", "--offline"]
+
+  llama-ft:
+    <<: *llama
+    command: ["-m", "/models/ft-q4_k_m.gguf", "--host", "0.0.0.0", "--port", "8080",
+              "-c", "2048", "-np", "1", "-t", "2", "--jinja", "--offline"]
+
+networks:
+  public: {}
+  # No route out: the llama-server services reach only the gateway.
+  inference:
+    internal: true

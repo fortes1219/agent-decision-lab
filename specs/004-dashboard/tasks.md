@@ -129,7 +129,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
 
 ## Phase 5: Docker
 
-- [ ] T017＋T018 Docker 與本機驗證：`deploy/Dockerfile`、`deploy/docker-compose.yml`、`deploy/DEPLOY.md`；本機起得來（Docker Desktop 沒開就先停下回報）、兩個模型以 validation 前 10 題比對 Windows 執行檔的輸出、重啟後恢復、`down` 乾淨。
+- [x] T017＋T018 Docker 與本機驗證：`deploy/Dockerfile`、`deploy/docker-compose.yml`、`deploy/DEPLOY.md`；本機起得來（Docker Desktop 沒開就先停下回報）、兩個模型以 validation 前 10 題比對 Windows 執行檔的輸出、重啟後恢復、`down` 乾淨。
   - 範圍：`deploy/**`、`dashboard/README.md`、`gateway/**`、`specs/004-dashboard/plan.md`
 
 ## 之後再說

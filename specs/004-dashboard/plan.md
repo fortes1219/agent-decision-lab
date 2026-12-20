@@ -258,4 +258,6 @@ flowchart LR
 ### 6. Docker
 
 - `docker-compose.yml`：gateway 一個服務（唯一對外的 port）、llama-server 兩個服務（`ghcr.io/ggml-org/llama.cpp:server-v1.2.0` 以 digest 鎖定，`-c 2048 -np 1 -t 2 --jinja --offline`，只接內部網路），模型檔唯讀掛載，非 root、`read_only`、`cap_drop: ALL`、`no-new-privileges`、`/health` healthcheck、`restart: unless-stopped`、日誌大小上限、CPU 與記憶體上限。
-- `Dockerfile` 的 node 建置階段用 `engines` 範圍內的映像檔，以 digest 鎖定。
+- `Dockerfile` 的 node 建置階段用 `engines` 範圍內的映像檔（`node:24-alpine`，24.24.0），以 digest 鎖定；Rust 階段 `rust:1.95-slim-bookworm`、執行階段 `gcr.io/distroless/cc-debian12:nonroot`，都以 digest 鎖定。建置只讀 `dashboard/` 與 `gateway/`（`deploy/Dockerfile.dockerignore`）。
+- llama-server 映像檔是 llama.cpp build 13368（commit 7b923e60a），和結果用的 Windows 執行檔同一個 build。gateway 的執行階段沒有 shell 與 curl，不設 healthcheck；它不依賴兩個模型先起來，模型離線時靜態報告照常可用。
+- gateway 的設定是 `deploy/gateway.config.json`（不進 git，範例是 `deploy/gateway.config.example.json`，沒有任何邀請），master key 的雜湊放 `deploy/.env`。對外的 port 預設只綁 `127.0.0.1:8080`。
