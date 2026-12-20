@@ -289,6 +289,58 @@ def test_export_refuses_to_replace_a_folder_that_is_not_an_export(built, tmp_pat
     assert E.on_disk(tmp_path / "out") == files
 
 
+def fail_once(monkeypatch, failing, times=1) -> None:
+    """Path.rename raises PermissionError the first `times` times failing(source, target) holds, as
+    Windows does when a running dev server holds the folder."""
+    rename = Path.rename
+    failed = []
+
+    def flaky(self, target):
+        if len(failed) < times and failing(Path(self), Path(target)):
+            failed.append(True)
+            raise PermissionError(13, "Access is denied", str(target))
+        return rename(self, target)
+
+    monkeypatch.setattr(Path, "rename", flaky)
+
+
+@pytest.mark.parametrize(
+    "step",
+    [
+        pytest.param(lambda out: lambda source, target: target == out, id="moving the new data in"),
+        pytest.param(lambda out: lambda source, target: source == out, id="moving the old data aside"),
+    ],
+)
+def test_a_failed_replace_keeps_the_previous_export(built, tmp_path, monkeypatch, step):
+    root, _ = built
+    out = tmp_path / "public" / "data"
+    monkeypatch.setattr(E, "git_head", lambda _: ("0" * 40, False))
+    E.main(["--root", str(root), "--out", str(out)])
+    before = E.on_disk(out)
+    monkeypatch.setattr(E, "git_head", lambda _: ("1" * 40, False))
+    fail_once(monkeypatch, step(out))
+    with pytest.raises(SystemExit, match="previous export is unchanged"):
+        E.main(["--root", str(root), "--out", str(out)])
+    assert E.on_disk(out) == before
+    assert [p.name for p in out.parent.iterdir()] == ["data"]
+
+
+
+def test_when_the_old_export_cannot_be_put_back_it_is_kept_aside(built, tmp_path, monkeypatch):
+    root, _ = built
+    out = tmp_path / "public" / "data"
+    monkeypatch.setattr(E, "git_head", lambda _: ("0" * 40, False))
+    E.main(["--root", str(root), "--out", str(out)])
+    before = E.on_disk(out)
+    monkeypatch.setattr(E, "git_head", lambda _: ("1" * 40, False))
+    fail_once(monkeypatch, lambda source, target: target == out, times=2)
+    with pytest.raises(SystemExit, match="previous export is in") as stop:
+        E.main(["--root", str(root), "--out", str(out)])
+    kept = [p for p in out.parent.iterdir()]
+    assert not out.exists() and len(kept) == 1
+    assert kept[0].as_posix() in str(stop.value)
+    assert E.on_disk(kept[0]) == before
+
 def check(root: Path, out: Path) -> int:
     with pytest.raises(SystemExit) as stop:
         E.main(["--root", str(root), "--out", str(out), "--check"])

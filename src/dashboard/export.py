@@ -92,23 +92,53 @@ def build_all(reader: Reader, head: tuple[str, bool] | None = None) -> dict[str,
 
 
 def write(files: dict[str, bytes], out: Path) -> None:
-    """Replaces out with exactly these files; a failed write leaves the old directory in place.
+    """Replaces out with exactly these files. The old directory is moved aside, not deleted, until
+    the new one is in place: if a rename fails (on Windows, a running dev server can hold the
+    folder), the old directory is back where it was and the export stops.
     Only a directory holding a previous export's manifest.json is replaced."""
     if out.exists() and not (out / "manifest.json").is_file():
         raise SourceError(f"{out.as_posix()} exists and is not a previous export (no manifest.json); not replacing it")
     out.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix="dashboard-data-", dir=out.parent))
+    previous = staging.with_name(f"{staging.name}-previous")
     try:
         for name, data in files.items():
             path = staging / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
-        if out.exists():
-            shutil.rmtree(out)
-        staging.rename(out)
+        replace(staging, out, previous)
     finally:
         if staging.exists():
             shutil.rmtree(staging)
+        # previous is deleted only once out holds an export again; otherwise it is the only copy.
+        if previous.exists() and out.exists():
+            shutil.rmtree(previous)
+
+
+def replace(new: Path, out: Path, previous: Path) -> None:
+    """Moves out to previous and new to out; puts previous back when the second move fails."""
+    try:
+        if out.exists():
+            out.rename(previous)
+    except OSError as error:
+        raise SourceError(f"could not move {out.as_posix()} aside ({error}); the previous export is unchanged") from None
+    try:
+        new.rename(out)
+    except OSError as error:
+        restore(previous, out, error)
+
+
+def restore(previous: Path, out: Path, error: OSError) -> None:
+    if not previous.exists():
+        raise SourceError(f"could not move the new export into {out.as_posix()} ({error})") from None
+    try:
+        previous.rename(out)
+    except OSError:
+        raise SourceError(
+            f"could not move the new export into {out.as_posix()} ({error}) nor put the previous one back;"
+            f" the previous export is in {previous.as_posix()}"
+        ) from None
+    raise SourceError(f"could not move the new export into {out.as_posix()} ({error}); the previous export is unchanged") from None
 
 
 def on_disk(out: Path) -> dict[str, bytes]:
