@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui';
-import { dot, defineChart, link, ruleX } from '@tanstack/charts';
+import { dot, defineChart, link, ruleX, text } from '@tanstack/charts';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { scaleOrdinal } from '@tanstack/charts/scales/ordinal';
 import { scalePoint } from '@tanstack/charts/scales/point';
@@ -12,8 +12,11 @@ import { VerdictSchema } from '@/service/schema/common';
 import { SPLIT_LABELS } from '@/constants';
 import {
   DIFF_AXIS_PADDING,
+  DIFF_CHART_INSET,
   DIFF_CHART_PADDING,
   DIFF_DOT_RADIUS,
+  DIFF_LABEL_OFFSET,
+  DIFF_LABEL_SIZE,
   DIFF_ROW_HEIGHT,
   DIFF_STROKE_WIDTH,
   DIFF_TEXT,
@@ -53,10 +56,28 @@ const points = computed(() =>
   )
 );
 
+/**
+ * Each comparison's name sits above its interval, from the chart's left edge, so a long name never
+ * narrows the plot on a phone.
+ */
+const domain = computed(() => [
+  Math.min(0, ...points.value.map(point => point.low)),
+  Math.max(0, ...points.value.map(point => point.high))
+]);
+const left = computed(() => domain.value[0]);
+
 const definition = computed(() =>
   defineChart({
     marks: [
       ruleX([0]),
+      text(points.value, {
+        x: () => left.value,
+        y: 'label',
+        text: 'label',
+        anchor: 'start',
+        dy: -DIFF_LABEL_OFFSET,
+        fontSize: DIFF_LABEL_SIZE
+      }),
       link(points.value, {
         x1: 'low',
         x2: 'high',
@@ -69,12 +90,12 @@ const definition = computed(() =>
     ],
     scales: {
       x: {
-        scale: scaleLinear,
-        nice: true,
+        scale: () => scaleLinear().domain(domain.value),
         axis: { label: DIFF_TEXT.axis, ticks: { format: (value: number) => formatPp(value / PERCENT_POINTS) } }
       },
-      y: { scale: () => scalePoint().padding(DIFF_AXIS_PADDING) }
+      y: { scale: () => scalePoint().padding(DIFF_AXIS_PADDING), axis: false }
     },
+    margin: { left: DIFF_CHART_INSET, right: DIFF_CHART_INSET },
     color: {
       scale: scaleOrdinal()
         .domain(VerdictSchema.options)

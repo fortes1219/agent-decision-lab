@@ -96,7 +96,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 測試：Pydantic 與 Zod 合約多一個欄位；缺一格名稱、名稱含 LoRA 時匯出失敗；資料替換；逐題評分在導覽那組、追問那組、C 對 D 三種比較組的兩欄名稱。
   - 驗收：`uv run pytest tests/dashboard` 與 `npm run build` 通過；匯出 `--check` 回 0；三種尺寸截圖。
   - 範圍：`configs/dashboard/dashboard.yaml`、`src/dashboard/**`、`tests/dashboard/**`、`dashboard/src/service/schema/**`、`dashboard/src/composables/decision.ts`、`dashboard/src/views/cases/**`、`dashboard/tests/**`、`dashboard/public/data/**`、`specs/004-dashboard/plan.md`
-- [ ] T024 整體結果：`views/comparison` 的 `#results` 畫面（規格第 4.2 節：三個數字、三個版本各答對幾題、2×2 與格式合規卻選錯的題數、可展開的統計方法），點差值進入同組逐題評分；固定條件改成白話標籤，不印設定檔鍵名。
+- [x] T024 整體結果：`views/comparison` 的 `#results` 畫面（規格第 4.2 節：三個數字、三個版本各答對幾題、2×2 與格式合規卻選錯的題數、可展開的統計方法），點差值進入同組逐題評分；固定條件改成白話標籤，不印設定檔鍵名。
   - 用處：一眼看出微調帶來多少，三個版本是同一份考卷的三次結果。
   - 測試：資料替換；平均用未四捨五入的比率；題數讀匯出欄位；點差值後網址帶比較組並切到逐題評分。
   - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。

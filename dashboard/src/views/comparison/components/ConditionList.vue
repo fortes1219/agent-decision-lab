@@ -6,7 +6,7 @@ import type { Scalar } from '@/service/schema/common';
 import { GRID_TEXT } from '../constants';
 import type { GridCondition } from '../composables/useGrid';
 
-/** The settings every run of the grid shares, then the ones its design changes, per cell. */
+/** The settings every run of the grid shares, then the ones its design changes, per cell, each by its plain name. */
 const props = defineProps<{ conditions: GridCondition[]; promptFile?: string }>();
 
 /** A shared setting has one value; the first run's stands for all. */
@@ -17,7 +17,7 @@ const shared = computed(() =>
       condition.values
         .flatMap(value => value.runs)
         .slice(0, 1)
-        .map(run => ({ field: condition.field, run }))
+        .map(run => ({ field: condition.field, label: condition.label, run }))
     )
 );
 const changed = computed(() => props.conditions.filter(condition => !condition.shared));
@@ -37,8 +37,8 @@ const text = (value: Scalar | undefined) => (value === undefined ? MISSING_LABEL
           <dt class="text-muted">{{ GRID_TEXT.prompt }}</dt>
           <dd class="font-mono">{{ promptFile }}</dd>
         </template>
-        <template v-for="{ field, run } in shared" :key="field">
-          <dt class="font-mono text-muted">{{ field }}</dt>
+        <template v-for="{ field, label, run } in shared" :key="field">
+          <dt class="text-muted">{{ label }}</dt>
           <dd><SourceValue :text="text(run.value)" :data-ref="run.ref" format="scalar" /></dd>
         </template>
       </dl>
@@ -47,10 +47,10 @@ const text = (value: Scalar | undefined) => (value === undefined ? MISSING_LABEL
       <p class="mb-1 font-medium">{{ GRID_TEXT.changed }}</p>
       <dl class="grid gap-x-3 gap-y-0.5 sm:grid-cols-[auto_1fr]">
         <template v-for="condition in changed" :key="condition.field">
-          <dt class="font-mono text-muted">{{ condition.field }}</dt>
+          <dt class="text-muted">{{ condition.label }}</dt>
           <dd class="space-y-0.5">
             <div v-for="value in condition.values" :key="value.cell">
-              <span class="font-mono text-muted">{{ value.cell }}</span>
+              <span class="text-muted">{{ value.cell }}</span>
               <template v-for="run in value.runs" :key="run.run">
                 ·
                 <SourceValue :text="text(run.value)" :data-ref="run.ref" format="scalar" />

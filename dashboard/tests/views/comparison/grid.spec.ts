@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DIFF_TEXT } from '@/views/comparison/constants';
+import { CONDITION_LABELS, DIFF_TEXT, RESULTS_TEXT } from '@/views/comparison/constants';
 import DashboardPage from '@/views/dashboard/DashboardPage.vue';
 import { serveFixture } from '../../helpers/api';
 import { documentsOf, firstCaseOf, fixtureData, type FixtureData, type Variant } from '../../helpers/fixtures';
@@ -44,6 +44,24 @@ async function gridOf(variant: Variant, path = '/', edit?: (data: FixtureData) =
   return mountedGrid;
 }
 
+/** Opens the statistics and conditions under the grid. */
+async function openDetails(section: HTMLElement) {
+  section.querySelector<HTMLElement>('[data-test="result-details-toggle"]')?.click();
+  await vi.waitFor(() => expect(section.querySelector('[data-test="result-details-content"]')).not.toBeNull());
+}
+
+/** The section's text outside the folded details, the part a reader sees without asking. */
+function visibleText(section: HTMLElement) {
+  const copy = section.cloneNode(true);
+  if (!(copy instanceof HTMLElement)) {
+    throw new Error('no copy');
+  }
+  copy.querySelector('[data-test="result-details"]')?.remove();
+  return copy.textContent ?? '';
+}
+
+const textOf = (root: ParentNode, test: string) => root.querySelector(`[data-test="${test}"]`)?.textContent ?? '';
+
 /** The comparison's value for a metric, to edit in a test. */
 const metricOf = (data: FixtureData, comparison: string, metric: string) => {
   const found = data.experiments.comparisons
@@ -79,11 +97,13 @@ describe('the 2×2 grid and its differences', () => {
 
   it('lists precision, recall and support per action only for macro F1', async () => {
     const { data, section } = await gridOf('a', '/?metric=macro_f1');
+    await openDetails(section);
     const cells = data.experiments.experiments.find(e => e.id === 'e1')?.cells ?? [];
     const rows = section.querySelectorAll('[data-test="per-class"] tbody tr');
     expect(rows).toHaveLength(cells.reduce((total, cell) => total + cell.per_class.length, 0));
     mounted?.unmount();
     const other = await gridOf('a', '/?metric=action_accuracy');
+    await openDetails(other.section);
     expect(other.section.querySelector('[data-test="per-class"]')).toBeNull();
   });
 
@@ -173,6 +193,80 @@ describe('the 2×2 grid and its differences', () => {
     expect(router.currentRoute.value.hash).toBe('#cases');
     const first = firstCaseOf(data, 'e1-A..e1-C', data.caseIndex.defaults.seed);
     await vi.waitFor(() => expect(byTest(host, 'scoring-item')?.textContent).toBe(first?.item_id));
+  });
+});
+
+describe('the whole results in plain words', () => {
+  it.each(['a', 'b'] as const)(
+    'shows fixture %s: the three numbers, each version and the 2×2 from the export',
+    async variant => {
+      const { data, section } = await gridOf(variant);
+      const b = cellOf(data, 'B');
+      const d = cellOf(data, 'D');
+      expect(textOf(section, 'headline-baseline')).toContain(b.plain_label);
+      expect(textOf(section, 'headline-average')).toContain(d.plain_label);
+      const bars = [...section.querySelectorAll('[data-test^="version-bar-"]')];
+      expect(bars).toHaveLength(data.guide.versions.length);
+      data.guide.versions.forEach((version, index) => expect(bars[index]?.textContent).toContain(version.name));
+      expect(section.querySelector('[data-test="grid-cell-B"]')?.getAttribute('data-selected')).toBe('true');
+      expect(section.querySelector('[data-test="grid-cell-A"]')?.getAttribute('data-selected')).toBe('false');
+      expect(textOf(section, 'valid-wrong-B')).toContain(String(b.counts[0]?.valid_not_exact));
+      expect(visibleText(section)).not.toMatch(/LoRA|seed|e1-|config\.|env\./);
+      expect(wrongRefs(section, documentsOf(variant, data))).toEqual([]);
+    }
+  );
+
+  it('reads every count from the export, not from a rate: an edited copy shows its own counts', async () => {
+    const { data, section } = await gridOf('a', '/', edited => {
+      const total = 200;
+      cellOf(edited, 'B').counts.forEach(count => Object.assign(count, { exact: 11, total, valid_not_exact: 77 }));
+      cellOf(edited, 'D').counts.forEach((count, index) => Object.assign(count, { exact: 150 + index, total }));
+      edited.experiments.experiments.forEach(experiment => Object.assign(experiment, { count: total }));
+    });
+    expect(textOf(section, 'headline-baseline')).toMatch(/11\D+200/);
+    cellOf(data, 'D').counts.forEach((count, index) =>
+      expect(textOf(section, `version-bar-${count.run}`)).toMatch(new RegExp(`${150 + index}\\D+200`))
+    );
+    expect(textOf(section, 'valid-wrong-B')).toContain('77');
+    expect(textOf(section, 'versions-note')).toContain('200');
+    expect(textOf(section, 'results-title')).toContain('200');
+  });
+
+  it('writes the average from the unrounded rates, not from the rounded ones shown', async () => {
+    const runs = [0.80004, 0.80004, 0.80014];
+    const { section } = await gridOf('a', '/', edited => {
+      const d = cellOf(edited, 'D').metrics.tool_call_set_exact_match;
+      d.runs.forEach((run, index) => Object.assign(run, { value: runs[index] }));
+      d.mean = runs.reduce((total, value) => total + value, 0) / runs.length;
+    });
+    expect(textOf(section, 'headline-average')).toContain('80.01%');
+    expect(textOf(section, 'headline-subtraction')).toContain('80.01%');
+  });
+
+  it('opens an item the versions answered differently and comes back to the button', async () => {
+    const { data, host, section, router } = await gridOf('a');
+    const button = () => section.querySelector<HTMLElement>('[data-test="to-differing"]');
+    expect(button()?.textContent).toContain(RESULTS_TEXT.differing);
+    button()?.click();
+    await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#cases'));
+    const item = data.caseIndex.items.find(candidate => candidate.item_id === router.currentRoute.value.query.item);
+    const verdicts = item?.comparisons
+      .filter(row => row.comparison === data.experiments.primary.comparison)
+      .map(row => item.runs[row.candidate_run]?.exact);
+    expect(new Set(verdicts).size).toBeGreaterThan(1);
+    await vi.waitFor(() => expect(byTest(host, 'scoring-item')?.textContent).toBe(item?.item_id));
+    byTest(host, 'back-to-overview')?.click();
+    await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#results'));
+    await vi.waitFor(() => expect(document.activeElement).toBe(button()));
+  });
+
+  it('names the settings by plain words, never by their keys in the run files', async () => {
+    const { section } = await gridOf('a');
+    expect(textOf(section, 'conditions-summary')).toContain(CONDITION_LABELS['env.inference.constrained']);
+    await openDetails(section);
+    const listed = textOf(section, 'conditions-shared') + textOf(section, 'conditions-changed');
+    expect(listed).toContain(CONDITION_LABELS['config.model.name']);
+    expect(listed).not.toMatch(/config\.|env\.|generation_config/);
   });
 });
 
