@@ -6,12 +6,25 @@ import { VERSION_TEXT } from '../constants';
  * The top bar's right side (spec section 3): the model and the result version. The commit's full
  * value, its link and the test set's SHA-256 are technical details, behind the version button.
  */
-defineProps<{ version: ResultVersion }>();
+defineProps<{
+  version: ResultVersion;
+  /** In the top bar: one line, and the model's name only where the bar has room for it. */
+  inBar?: boolean;
+}>();
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center gap-2 text-sm" data-test="result-version">
-    <span v-if="version.model" class="font-mono text-muted" data-test="result-model">{{ version.model }}</span>
+  <div
+    class="flex items-center gap-2 text-sm"
+    :class="inBar ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'"
+    data-test="result-version"
+  >
+    <span
+      v-if="version.model"
+      :class="['font-mono text-muted', inBar && 'hidden xl:inline']"
+      data-test="result-model"
+      >{{ version.model }}</span
+    >
     <UPopover>
       <UButton
         color="neutral"

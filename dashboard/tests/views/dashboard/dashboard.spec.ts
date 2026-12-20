@@ -19,7 +19,7 @@ vi.mock('@/service/api/data', () => ({
 }));
 
 /** The screens built so far, in menu order; each card that builds one adds it here. */
-const BUILT: Screen[] = ['overview', 'cases', 'results', 'analysis'];
+const BUILT: Screen[] = ['overview', 'examples', 'cases', 'results', 'analysis'];
 
 const contractError = { source: 'contract', message: 'response did not match contract' };
 
@@ -50,7 +50,6 @@ describe('one screen at a time', () => {
     const menu = byTest(mounted.host, 'screen-menu')?.textContent ?? '';
     const listed = BUILT.filter(screen => menu.includes(SCREEN_LABELS[screen]));
     expect(listed).toEqual(BUILT);
-    expect(menu).not.toContain(SCREEN_LABELS.examples);
     const positions = BUILT.map(screen => menu.indexOf(SCREEN_LABELS[screen]));
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
@@ -60,7 +59,7 @@ describe('one screen at a time', () => {
     ['/#cases', ['cases']],
     ['/#results', ['grid']],
     ['/#analysis', ['ablation']],
-    ['/#examples', ['overview']],
+    ['/#examples', ['examples']],
     ['/#nothing', ['overview']]
   ])('at %s shows only %j', async (path, sections) => {
     serveFixture('a');

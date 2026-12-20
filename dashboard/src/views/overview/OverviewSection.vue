@@ -21,8 +21,9 @@ import { useTotals } from './composables/useTotals';
 const { error, detailError, retry, split, trainCount, testCount, teaching, exam, regressed } = useGuide();
 const { error: totalsError, totals, toGrid } = useTotals();
 const { version } = useResultVersion();
-const { canShow } = useSelection();
+const { canShow, show } = useSelection();
 const scorable = canShow('cases');
+const linkable = canShow('examples');
 const score = useScoreEntry();
 </script>
 
@@ -42,7 +43,13 @@ const score = useScoreEntry();
 
     <LoadError v-if="error" :error="error" />
     <div v-else :class="GUIDE_GRID">
-      <TeachingCard v-if="teaching" :teaching="teaching" :count="trainCount" />
+      <TeachingCard
+        v-if="teaching"
+        :teaching="teaching"
+        :count="trainCount"
+        :linkable="linkable"
+        @examples="show('examples', { example: teaching.itemId })"
+      />
       <ExamCard
         v-if="exam"
         :exam="exam"

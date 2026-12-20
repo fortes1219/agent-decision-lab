@@ -12,7 +12,7 @@ import type {
   Status,
   Verdict
 } from '@/service/schema/common';
-import { SectionSchema, type Section } from '@/service/schema/findings';
+import { SectionSchema } from '@/service/schema/findings';
 
 /** The page shows one screen at a time; the hash names it (spec section 3). */
 export const ScreenSchema = z.enum(['overview', 'examples', 'cases', 'results', 'analysis']);
@@ -22,7 +22,7 @@ export type Screen = z.infer<typeof ScreenSchema>;
  * The screens built so far, in menu order. The menu and every link list only these, so no link
  * leads to a screen with nothing on it.
  */
-export const ShownScreenSchema = ScreenSchema.extract(['overview', 'cases', 'results', 'analysis']);
+export const ShownScreenSchema = ScreenSchema.extract(['overview', 'examples', 'cases', 'results', 'analysis']);
 export type ShownScreen = z.infer<typeof ShownScreenSchema>;
 
 /** The screen without a hash, or with a hash that names no shown screen. */
@@ -37,9 +37,17 @@ export const SCREEN_LABELS: Record<Screen, string> = {
   analysis: '深入分析'
 };
 
+/**
+ * The page's sections: the ones a finding's evidence can name, and the training examples, which no
+ * finding points to.
+ */
+export const PageSectionSchema = z.enum([...SectionSchema.options, 'examples']);
+export type PageSection = z.infer<typeof PageSectionSchema>;
+
 /** The screen each section is on; the deeper analyses share one screen. */
-export const SCREEN_OF: Record<Section, Screen> = {
+export const SCREEN_OF: Record<PageSection, Screen> = {
   overview: 'overview',
+  examples: 'examples',
   grid: 'results',
   confusion: 'analysis',
   training: 'analysis',
@@ -54,15 +62,16 @@ export const SCREEN_OF: Record<Section, Screen> = {
  * The sections built so far, in page order. A screen shows only these, and every link to a section
  * checks this list, so no link leads to a heading with nothing under it (spec section 3).
  */
-export const ShownSectionSchema = SectionSchema.extract(['overview', 'grid', 'ablation', 'cases']);
+export const ShownSectionSchema = PageSectionSchema.extract(['overview', 'examples', 'grid', 'ablation', 'cases']);
 export type ShownSection = z.infer<typeof ShownSectionSchema>;
 
 /** The id of each screen's heading, which takes the focus when the screen changes. */
 export const SCREEN_TITLE_ID = 'screen-title';
 
 /** Section headings, shown on a screen that holds more than one section. */
-export const SECTION_LABELS: Record<Section, string> = {
+export const SECTION_LABELS: Record<PageSection, string> = {
   overview: '研究摘要',
+  examples: '訓練題庫',
   grid: '2×2 對照',
   confusion: '混淆矩陣',
   training: '訓練曲線',

@@ -10,6 +10,7 @@ export const dataKeys = {
   runs: () => [...dataKeys.all, 'runs'] as const,
   caseIndex: () => [...dataKeys.all, 'case-index'] as const,
   guide: () => [...dataKeys.all, 'guide'] as const,
+  trainingExamples: () => [...dataKeys.all, 'training-examples'] as const,
   /** One item's detail, by the dataset version, split and id, so two versions never share an entry. */
   caseDetail: (datasetSha256: string, input: CaseDetailInput) =>
     [...dataKeys.all, 'case-detail', datasetSha256, input.split, input.item] as const

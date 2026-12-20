@@ -6,9 +6,16 @@ import type { teachingOf } from '../composables/guide';
 
 /**
  * The left card (spec 4.1, item 2): a training item as it was written, the gold answer the model was
- * taught, and the note from the config. Below the roomy breakpoint the note is left out.
+ * taught, and the note from the config. Below the roomy breakpoint the note is left out. The link
+ * opens the training examples at this item.
  */
-defineProps<{ teaching: ReturnType<typeof teachingOf>; count?: { value: number; ref: string } }>();
+defineProps<{
+  teaching: ReturnType<typeof teachingOf>;
+  count?: { value: number; ref: string };
+  /** Whether the training examples are on the page, so the link leads somewhere. */
+  linkable: boolean;
+}>();
+defineEmits<{ examples: [] }>();
 </script>
 
 <template>
@@ -31,6 +38,15 @@ defineProps<{ teaching: ReturnType<typeof teachingOf>; count?: { value: number; 
       <p class="hidden text-sm text-muted roomy:flex roomy:gap-2" data-test="teaching-note">
         <UIcon name="i-lucide-lightbulb" class="mt-0.5 shrink-0" />{{ teaching.note }}
       </p>
+      <UButton
+        v-if="linkable"
+        variant="link"
+        class="p-0"
+        trailing-icon="i-lucide-arrow-right"
+        data-test="to-examples"
+        @click="$emit('examples')"
+        >{{ GUIDE_TEXT.toExamples }}</UButton
+      >
     </div>
   </UCard>
 </template>

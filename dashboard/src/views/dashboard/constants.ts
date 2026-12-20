@@ -8,11 +8,27 @@ export const SELECTION_KEY_LABELS: Record<SelectionKey, string> = {
   seed: 'seed',
   status: '狀態',
   subset: '子集',
-  item: '題目'
+  item: '題目',
+  example: '訓練題',
+  category: '分類',
+  q: '搜尋',
+  page: '頁碼',
+  against: '對照的測試題'
 };
 
 /** The content's width on a desktop: at most 1180 px, and at least 4% clear on each side (spec section 7). */
 export const CONTENT_WIDTH = 'w-[92%] max-w-295';
+
+/**
+ * The top bar: the name and the right side take the room they need and the menu the rest, so the
+ * model and the version stay on one line.
+ */
+export const HEADER_UI = {
+  container: CONTENT_WIDTH,
+  left: 'lg:flex-none',
+  center: 'lg:flex-1 lg:justify-center',
+  right: 'lg:flex-none'
+};
 
 /** Why a selection in the address cannot be shown, and the way out. */
 export const PROBLEM_TEXT = {

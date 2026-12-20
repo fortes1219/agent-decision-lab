@@ -57,6 +57,12 @@ const EXPECTED: Record<string, (raw: unknown) => string> = {
   ),
   count: raw => (Array.isArray(raw) ? formatCount(raw.length) : formatNum(NumSchema.parse(raw), 'count')),
   range: raw => formatRange([Math.min(...numbers.parse(raw)), Math.max(...numbers.parse(raw))]),
+  /** A record of counts shown as their total, such as every action's calls added up. */
+  sum: raw =>
+    formatNum(
+      Object.values(z.record(z.string(), z.number()).parse(raw)).reduce((total, value) => total + value, 0),
+      'count'
+    ),
   text: raw => String(raw),
   scalar: raw => (raw === undefined ? MISSING_LABELS.not_recorded : String(raw))
 };

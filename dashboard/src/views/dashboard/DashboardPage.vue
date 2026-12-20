@@ -7,11 +7,12 @@ import FindingsPanel from '@/views/analysis/FindingsPanel.vue';
 import CasesSection from '@/views/cases/CasesSection.vue';
 import AblationSection from '@/views/comparison/AblationSection.vue';
 import GridSection from '@/views/comparison/GridSection.vue';
+import ExamplesSection from '@/views/examples/ExamplesSection.vue';
 import OverviewSection from '@/views/overview/OverviewSection.vue';
 import ResultVersion from './components/ResultVersion.vue';
 import ScreenView from './components/ScreenView.vue';
 import SelectionAlert from './components/SelectionAlert.vue';
-import { CONTENT_WIDTH, SCREEN_FRAME } from './constants';
+import { CONTENT_WIDTH, HEADER_UI, SCREEN_FRAME } from './constants';
 import { useResultVersion } from '@/composables/useResultVersion';
 import { useScreenFocus } from './composables/useScreenFocus';
 import { useScreenMenu } from './composables/useScreenMenu';
@@ -20,6 +21,7 @@ import { useSelectionProblems } from './composables/useSelectionProblems';
 /** Each shown section's view; the others are not on the page at all. */
 const SECTION_VIEWS: Record<ShownSection, Component> = {
   overview: OverviewSection,
+  examples: ExamplesSection,
   grid: GridSection,
   ablation: AblationSection,
   cases: CasesSection
@@ -41,11 +43,11 @@ useScreenFocus();
 </script>
 
 <template>
-  <UHeader title="Agent Decision Lab" :ui="{ container: CONTENT_WIDTH }">
+  <UHeader title="Agent Decision Lab" :ui="HEADER_UI">
     <UNavigationMenu :items="menu" data-test="screen-menu" />
     <template #right>
       <!-- On a narrow screen the version moves into the menu, so the project's name keeps its room. -->
-      <ResultVersion v-if="version" :version="version" class="hidden lg:flex" />
+      <ResultVersion v-if="version" :version="version" in-bar class="hidden lg:flex" />
       <UColorModeButton />
     </template>
     <template #body>

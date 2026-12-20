@@ -19,7 +19,8 @@ export const GUIDE_TEXT = {
   tuned: '微調後',
   loading: '讀取這題的輸出…',
   regressed: '看微調後退步的例子',
-  compare: '比較不同答案'
+  compare: '比較不同答案',
+  toExamples: '看全部訓練題與標準答案'
 };
 
 /** The fine-tuned row by what can be said about its versions (spec 4.1, item 3). */

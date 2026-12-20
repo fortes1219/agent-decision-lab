@@ -22,6 +22,13 @@ export default defineConfigWithVueTs(
       complexity: ['error', 5],
       // A value that may be missing is checked, not asserted present with `!`.
       '@typescript-eslint/no-non-null-assertion': 'error',
+      // Pages are built from Nuxt UI and Tailwind: a table, a select or a button is the Nuxt UI one.
+      'vue/no-restricted-html-elements': [
+        'error',
+        { element: ['table', 'thead', 'tbody', 'tr', 'th', 'td'], message: 'Use UTable.' },
+        { element: ['select', 'option'], message: 'Use USelect or USelectMenu.' },
+        { element: ['button'], message: 'Use UButton.' }
+      ],
       // Every request goes through src/service/request.ts.
       'no-restricted-imports': [
         'error',
