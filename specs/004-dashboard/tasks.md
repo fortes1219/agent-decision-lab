@@ -161,7 +161,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
 - [x] T046 顯示複核限制：深入分析的限制清單顯示 `generated-data` 那一則（從 `STATED_ELSEWHERE` 拿掉），寫明哪些資料由作者一人在評測後複核、哪些沒有；各畫面的資料來源說明不變。
   - 驗收：`npm run build` 結束碼 0；深入分析的限制清單出現這一則，題數來自資料，其他限制都還在；1366 與 390 截圖不橫捲。
   - 範圍：`dashboard/src/views/analysis/**`、`dashboard/tests/**`
-- [ ] T047 乾淨的匯出：T046 commit 之後，從沒有未提交變更的工作目錄重新匯出一次，頂列不再顯示「匯出時有未提交的變更」。
+- [x] T047 乾淨的匯出：T046 commit 之後，從沒有未提交變更的工作目錄重新匯出一次，頂列不再顯示「匯出時有未提交的變更」。
   - 驗收：`manifest.json` 的 `uncommitted_changes` 為 `false`，`exporter_commit` 等於當時的 HEAD；`git diff` 只有 `manifest.json`。
   - 範圍：`dashboard/public/data/**`
 
