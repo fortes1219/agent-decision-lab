@@ -6,6 +6,8 @@ import type {
   Direction,
   DocType,
   MarketField,
+  MatrixColumn,
+  MatrixRow,
   Metric,
   MissingInfo,
   Split,
@@ -41,7 +43,7 @@ export const SCREEN_LABELS: Record<Screen, string> = {
  * The page's sections: the ones a finding's evidence can name, and the training examples, which no
  * finding points to.
  */
-export const PageSectionSchema = z.enum([...SectionSchema.options, 'examples']);
+export const PageSectionSchema = z.enum([...SectionSchema.options, 'examples', 'caselist']);
 export type PageSection = z.infer<typeof PageSectionSchema>;
 
 /** The screen each section is on; the deeper analyses share one screen. */
@@ -55,14 +57,23 @@ export const SCREEN_OF: Record<PageSection, Screen> = {
   resources: 'analysis',
   cases: 'cases',
   playground: 'analysis',
-  config: 'analysis'
+  config: 'analysis',
+  caselist: 'analysis'
 };
 
 /**
  * The sections built so far, in page order. A screen shows only these, and every link to a section
  * checks this list, so no link leads to a heading with nothing under it (spec section 3).
  */
-export const ShownSectionSchema = PageSectionSchema.extract(['overview', 'examples', 'grid', 'ablation', 'cases']);
+export const ShownSectionSchema = PageSectionSchema.extract([
+  'overview',
+  'examples',
+  'grid',
+  'ablation',
+  'confusion',
+  'caselist',
+  'cases'
+]);
 export type ShownSection = z.infer<typeof ShownSectionSchema>;
 
 /** The id of each screen's heading, which takes the focus when the screen changes. */
@@ -79,7 +90,8 @@ export const SECTION_LABELS: Record<PageSection, string> = {
   resources: '資源用量',
   cases: '逐題評分',
   playground: '即時判斷與執行紀錄',
-  config: '設定與重現'
+  config: '設定與重現',
+  caselist: '逐題案例'
 };
 
 /** How many characters of a commit or a SHA-256 the top bar shows; the full value is in its tooltip. */
@@ -173,6 +185,16 @@ export const ACTION_LABELS: Record<Action, string> = {
   retrieve: '文件',
   clarify: '反問',
   out_of_scope: '越界'
+};
+
+/** The decision matrix's rows: the gold action, or a predicted call the gold answer has no match for. */
+export const MATRIX_ROW_LABELS: Record<MatrixRow, string> = { ...ACTION_LABELS, extra: '多出' };
+
+/** The decision matrix's columns: the predicted action, a gold call left out, or an output that is not a decision. */
+export const MATRIX_COLUMN_LABELS: Record<MatrixColumn, string> = {
+  ...ACTION_LABELS,
+  missed: '漏掉',
+  format_error: '格式錯誤'
 };
 
 /** What a clarify asks for, as a decision's plain sentence says it. */

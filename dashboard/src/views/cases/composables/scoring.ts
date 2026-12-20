@@ -24,28 +24,7 @@ import {
   type Check
 } from '../constants';
 import { answersOf } from './answers';
-
-type Entry = ReturnType<typeof rowsAt>[number];
-
-/** Filters the address may carry; each passes every item when the address leaves it out. */
-const FILTERS: ((entry: Entry, selection: Selection, index: CaseIndex) => boolean)[] = [
-  (entry, selection) => selection.status === undefined || entry.row.status === selection.status,
-  (entry, selection, index) =>
-    selection.subset === undefined ||
-    index.subsets.some(
-      subset =>
-        subset.id === selection.subset && subset.split === entry.item.split && subset.items.includes(entry.item.item_id)
-    ),
-  (entry, selection, index) =>
-    selection.seed !== 'all' || (index.all_seeds_regressed[entry.row.comparison] ?? []).includes(entry.item.item_id)
-];
-
-/** The address's seed when the comparison has it, else the cases' default seed, else its first. */
-const seedOf = (seeds: (number | null)[], wanted: Selection['seed'], fallback: number) =>
-  seeds.find(seed => seed === wanted) ?? seeds.find(seed => seed === fallback) ?? seeds[0] ?? null;
-
-const byStatus = (entries: Entry[]) =>
-  CASE_STATUS_ORDER.flatMap(status => entries.filter(entry => entry.row.status === status));
+import { byStatus, passes, seedOf, type Entry } from './filters';
 
 /** The search's groups by status; an item shown outside the filters heads them in its own group. */
 const groupsOf = (matching: Entry[], outsideItem?: IndexItem) =>
@@ -81,18 +60,10 @@ export function targetOf(index: CaseIndex, selection: Selection) {
   const seeds = seedsOf(index, comparison);
   const seed = seedOf(seeds, selection.seed, index.showcase.featured.seed);
   const entries = rowsAt(index, comparison, seed);
-  const matching = byStatus(entries.filter(entry => FILTERS.every(filter => filter(entry, selection, index))));
+  const matching = byStatus(entries.filter(passes(selection, index)));
   const shown = shownOf(entries, matching, selection.item ?? guideItemOf(index, comparison, matching));
   return { comparison, seeds, seed, matching, ...shown, groups: groupsOf(matching, shown.outside) };
 }
-
-/** The filters the address carries, named as the page names them. */
-export const filtersOf = (selection: Selection) =>
-  [
-    selection.status && STATUS_STYLES[selection.status].label,
-    selection.subset && SCORING_TEXT.subset(selection.subset),
-    selection.seed === 'all' && SCORING_TEXT.everySeed
-  ].filter((label): label is string => typeof label === 'string');
 
 const markOf = (ok: boolean) => CHECK_MARKS[ok ? 'true' : 'false'];
 

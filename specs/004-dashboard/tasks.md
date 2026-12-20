@@ -101,7 +101,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 測試：資料替換；平均用未四捨五入的比率；題數讀匯出欄位；點差值後網址帶比較組並切到逐題評分。
   - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。
   - 範圍：`dashboard/src/views/comparison/**`、`dashboard/tests/views/**`、`specs/004-dashboard/plan.md`
-- [ ] T007 混淆矩陣與案例清單：深入分析裡的 `views/confusion`、`views/cases` 的清單與篩選（單題評分已在 T023、T031）。
+- [x] T007 混淆矩陣與案例清單：深入分析裡的 `views/confusion`、`views/cases` 的清單與篩選（單題評分已在 T023、T031）。
   - 用處：從矩陣格或差值點一路追到單題的標準答案、原始輸出與評分依據。
   - 測試：資料替換；清單只請求一次 `cases/index.json`、篩選不請求明細、首次點一題只多一次請求；矩陣點選後篩選連動並清掉衝突的預設；三個 seed 都退化的題目；仍需追問 9 題子集的兩欄與點選後的題號。
   - 驗收：`npm run build` 結束碼 0。

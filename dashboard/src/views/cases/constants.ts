@@ -1,4 +1,4 @@
-import type { Status } from '@/service/schema/common';
+import type { ErrorTag, Kind, Status } from '@/service/schema/common';
 
 export const SCORING_TEXT = {
   title: '這題怎麼評分',
@@ -44,6 +44,67 @@ export const SCORING_TEXT = {
   everySeed: '每個 seed 都退化',
   notFound: (item: string) => `找不到題目 ${item}：它不在這組比較所選的 seed 裡。請從選單另選一題。`
 };
+
+/** The error tags as the cases name them (spec 4.7). */
+export const ERROR_TAG_LABELS: Record<ErrorTag, string> = {
+  format: '格式',
+  clarify_timing: '反問時機',
+  action: '動作',
+  company: '公司',
+  other_params: '其他參數',
+  missed: '漏選',
+  extra: '多選'
+};
+
+/** The item kinds as the cases name them. */
+export const KIND_LABELS: Record<Kind, string> = {
+  single: '單一動作',
+  multi: '多意圖',
+  clarify: '資訊不足',
+  out_of_scope: '超出範圍'
+};
+
+/** The case filters' names in the filter note. */
+export const FILTER_TEXT = {
+  tag: (label: string) => `錯誤類型：${label}`,
+  gold: (label: string) => `標準動作：${label}`,
+  kind: (label: string) => `題型：${label}`,
+  cell: (row: string, column: string) => `矩陣格：${row} → ${column}`
+};
+
+/** The case list's words (spec 4.7). */
+export const LIST_TEXT = {
+  question: '同一組比較裡，哪些題目改善、哪些退化？',
+  howToRead: '先選比較組與篩選條件，再點清單裡的題目，就會並排列出兩邊的判斷。',
+  comparisonLabel: '比較組',
+  comparison: (baseline: string, candidate: string, split: string) => `${baseline} → ${candidate} · ${split}`,
+  split: '資料集',
+  seed: '訓練 seed',
+  once: '只推論一次',
+  tag: '錯誤類型',
+  gold: '標準動作',
+  kind: '題型',
+  any: '全部',
+  all: '全部',
+  statuses: '狀態',
+  items: '題',
+  pick: '點清單裡的題目，這裡會並排列出兩邊的判斷。',
+  open: '看這題怎麼評分',
+  live: (item: string) => `顯示 ${item} 的兩邊判斷`,
+  subsetTitle: (id: string, total: string) => `子集 ${id}，共 ${total} 題`,
+  asked: '反問',
+  exact: '完全命中',
+  of: '／'
+};
+
+/** The case list scrolls on its own, so the picked item's decisions stay near it. */
+export const CASE_ROWS_HEIGHT = 'max-h-96 lg:max-h-[36rem]';
+
+/** The case list beside the picked item from a wide screen; the list first on a phone (spec section 7). */
+export const CASE_LIST_LAYOUT = 'grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start [&>*]:min-w-0';
+
+/** A subset's table: the seed, then one column per side. */
+export const SUBSET_GRID = 'grid grid-cols-[auto_1fr_1fr] gap-x-4 gap-y-1 text-sm';
 
 /** The arguments a call is written with, as the "why" sentence names them, in the order a call is written. */
 export const ARGUMENT_NAMES = [

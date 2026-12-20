@@ -221,6 +221,8 @@ flowchart LR
   - 「為什麼」那句由 `views/cases/composables/verdict.ts` 產生：句型表以配對規則為 key（`missed`、`extra`、`format_error`；其餘看 `different_fields` 是否含 `action`）；欄位表以 `Call` 的欄位名稱為 key，產生「應該是 X，模型填了 Y」，用 `CALL_JOINER` 接起來。
   - 技術明細用 `UCollapsible`，內含既有的檢查表、原始輸出、比較組與 run ID。檢查列沿用既有的表：語法失敗時，Schema、動作、參數三列回「未能判定」；Schema 失敗時，動作與參數兩列寫「無效輸出，視為零次呼叫」；整題完全命中列一律取索引的 `exact`；參數列只在動作相同的配對上判定。
   - 原始 JSON 以文字插值呈現，不用 `v-html`。結果區加 `aria-live="polite"`。導覽與評分共用的呼叫寫法、判決與格子名稱放在 `src/composables/decision.ts`。
+- 混淆矩陣（`views/confusion`）：讀 `confusion.json`。左右的 run 取網址的 `left`、`right`，沒給時用 `default_left`、`default_right`；選單依資料集分組，名稱取該 run 第一個所屬格的 `plain_label` 與 seed，表頭再寫 2×2 的模型列名與解碼欄名。每格是按鈕，`data-ref` 指向該格 `decisions`，標籤寫出決策數與涉及題數。點一格寫入 `cell=run~列~欄`、`status=all`，比較組取左右兩個 run 構成的比較，沒有就取含該 run 的第一個比較，再捲到逐題案例。
+- 逐題案例（`views/cases` 的 `CaseListSection`，深入分析畫面）：比較組、seed、狀態沒給時用 `cases/index.json` 的 `defaults`；`status=all` 拿掉預設狀態。篩選表在 `views/cases/composables/filters.ts`，逐題評分共用：狀態、子集、每個 seed 都退化、錯誤標籤（任一側）、標準動作、題型、矩陣格。狀態按鈕的題數取其他篩選之後的題目。點題目才讀明細，右側並排兩邊的判斷，「看這題怎麼評分」帶同樣的篩選開逐題評分並記下返回點。網址有 `subset` 時列出該子集每個 seed 兩邊的反問與完全命中題數。
 - 整體結果（`views/comparison` 的 `#results` 畫面）：三個數字讀主比較的 `observed_diff`、兩端格的 `metrics` 平均與基準端的 `counts`；三條版本長條讀候選端每個 run 的 `counts` 與比率，名稱以 seed 查 `guide.versions`；「看同一題出現不同答案」連到主比較裡第一道候選端各版本 `exact` 不同的題目，並記下返回點。
   - 2×2 的列名取主比較那一欄的格的 `plain_label`，每格寫出「格式合規卻選錯」（`counts[*].valid_not_exact` 的範圍），所選比較的兩格著色；四個比較的名稱也用 `plain_label`。差值圖把比較名稱放在區間上方，x 軸範圍取各區間與零，名稱從圖的左緣起。
   - 條件以 `CONDITION_LABELS` 查白話名稱，只列表中的欄位；畫面上寫一句「只改了」哪些條件，完整清單、統計方法、原始報表、表格代號、逐類表與格式診斷收在可展開的「統計方法與實驗條件」。

@@ -9,6 +9,7 @@ export const dataKeys = {
   formatErrors: () => [...dataKeys.all, 'format-errors'] as const,
   runs: () => [...dataKeys.all, 'runs'] as const,
   caseIndex: () => [...dataKeys.all, 'case-index'] as const,
+  confusion: () => [...dataKeys.all, 'confusion'] as const,
   guide: () => [...dataKeys.all, 'guide'] as const,
   trainingExamples: () => [...dataKeys.all, 'training-examples'] as const,
   /** One item's detail, by the dataset version, split and id, so two versions never share an entry. */

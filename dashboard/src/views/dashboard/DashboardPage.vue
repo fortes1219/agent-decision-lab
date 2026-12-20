@@ -4,8 +4,10 @@ import LoadError from '@/components/LoadError.vue';
 import { SCREEN_OF, ShownSectionSchema, type ShownScreen, type ShownSection } from '@/constants';
 import { useSelection } from '@/composables/useSelection';
 import FindingsPanel from '@/views/analysis/FindingsPanel.vue';
+import CaseListSection from '@/views/cases/CaseListSection.vue';
 import CasesSection from '@/views/cases/CasesSection.vue';
 import AblationSection from '@/views/comparison/AblationSection.vue';
+import ConfusionSection from '@/views/confusion/ConfusionSection.vue';
 import GridSection from '@/views/comparison/GridSection.vue';
 import ExamplesSection from '@/views/examples/ExamplesSection.vue';
 import OverviewSection from '@/views/overview/OverviewSection.vue';
@@ -24,6 +26,8 @@ const SECTION_VIEWS: Record<ShownSection, Component> = {
   examples: ExamplesSection,
   grid: GridSection,
   ablation: AblationSection,
+  confusion: ConfusionSection,
+  caselist: CaseListSection,
   cases: CasesSection
 };
 

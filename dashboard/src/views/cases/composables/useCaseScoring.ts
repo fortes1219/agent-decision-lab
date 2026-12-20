@@ -10,7 +10,8 @@ import { useGuideQuery } from '@/queries/use-guide-query';
 import type { Selection } from '@/service/schema/selection';
 import { SCORING_TEXT, VERSION_MODES } from '../constants';
 import { pairedOf, shortcutsOf, versionDecisionsOf, versionModeOf, versionsOf } from './answers';
-import { filtersOf, scoringOf, targetOf } from './scoring';
+import { filtersOf, NO_FILTERS } from './filters';
+import { scoringOf, targetOf } from './scoring';
 
 const focusFirstScreen = () => document.getElementById(FIRST_SCREEN_SCORE_ID)?.focus({ preventScroll: true });
 
@@ -102,7 +103,7 @@ export function useCaseScoring() {
     setItem: (id: string) => choose({ item: id }),
     setSeed: (value: number) => choose({ seed: value }),
     /** Drops the filters and keeps the item and seed in view. */
-    clear: () => choose({ status: undefined, subset: undefined }),
+    clear: () => choose(NO_FILTERS),
     /** Back to where the reader left, or to the first screen when the scoring was opened from a link. */
     back: async () => {
       const point = take();
