@@ -19,3 +19,8 @@ export const dataKeys = {
   caseDetail: (datasetSha256: string, input: CaseDetailInput) =>
     [...dataKeys.all, 'case-detail', datasetSha256, input.split, input.item] as const
 };
+
+/** TanStack Query keys for the gateway. */
+export const liveKeys = {
+  session: () => ['live', 'session'] as const
+};

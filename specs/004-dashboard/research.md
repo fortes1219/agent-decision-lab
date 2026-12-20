@@ -21,14 +21,27 @@
 | Lint the page | eslint, eslint-plugin-vue, @vue/eslint-config-typescript (brings typescript-eslint), @eslint/js, globals, eslint-config-prettier | 10.17.0, 10.13.0, 14.9.0, 10.0.1, 17.15.0, 10.2.0 | MIT | 2.99 MB, 1.19 MB, 86 KB, 16 KB, 259 KB, 98 KB (dev only) | `vuejs/create-vue@4a0464c:template/linting/core/ts/package.json:3-5`; `template/linting/core/js/package.json:3`, `:6`; `template/linting/formatter/package.json:3` | `vuejs/create-vue@4a0464c:template/linting/core/ts/eslint.config.js.ejs:2`, `:13`; `template/linting/core/js/eslint.config.js.ejs:2`, `:19`; `template/linting/formatter/eslint.config.js.data.mjs:7-8` |
 | Format the page | prettier | 3.10.3 | MIT | 11.5 MB (dev only) | `vuejs/core@7de9e41:package.json:97` | `vuejs/core@7de9e41:package.json:17-18` |
 | Test the page's layers and views | vitest, happy-dom | 5.1.2, 21.0.4 | MIT | 2.90 MB, 9.19 MB (test only) | `vuejs/create-vue@4a0464c:template/config/vitest/package.json:11`; `nuxt/ui@422d015:package.json:225` | `vuejs/create-vue@4a0464c:template/config/vitest/src/components/__tests__/HelloWorld.spec.js:1`; `nuxt/ui@422d015:vitest.config.ts:48` |
+| Gateway: routes for `/api` and `/invite/<token>`, and the request log layer | axum | 0.8.9 | MIT | 181 KB | `tokio-rs/axum@b04b298:examples/todos/Cargo.toml:8` | `tokio-rs/axum@b04b298:examples/print-request-response/src/main.rs:32` |
+| Gateway: the async runtime, the per-model queue and the timeouts | tokio | 1.54.2 | MIT | 988 KB | `tokio-rs/axum@b04b298:examples/todos/Cargo.toml:10` | `tokio-rs/axum@b04b298:examples/reqwest-response/src/main.rs:36` |
+| Gateway: serve the built page, with `index.html` for any other path | tower-http (fs) | 0.7.1 | MIT | 197 KB | `tokio-rs/axum@b04b298:examples/static-file-server/Cargo.toml:11` | `tokio-rs/axum@b04b298:examples/static-file-server/src/main.rs:55`, `:60` |
+| Gateway: call the two llama-server services on the internal network | reqwest | 0.13.5 | MIT OR Apache-2.0 | 161 KB | `tokio-rs/axum@b04b298:examples/reqwest-response/Cargo.toml:9` | `tokio-rs/axum@b04b298:examples/reqwest-response/src/main.rs:54` |
+| Gateway: stream each side's result as NDJSON lines | tokio-stream | 0.1.19 | MIT | 48 KB | `tokio-rs/axum@b04b298:examples/reqwest-response/Cargo.toml:11` | `tokio-rs/axum@b04b298:examples/reqwest-response/src/main.rs:71`, `:75` |
+| Gateway: read the settings, the request and llama-server's reply | serde, serde_json | 1.0.230, 1.0.157 | MIT OR Apache-2.0 | 83 KB, 160 KB | `tokio-rs/axum@b04b298:examples/todos/Cargo.toml:9`; `examples/testing/Cargo.toml:12` | `tokio-rs/axum@b04b298:examples/todos/src/main.rs:24`; `examples/testing/src/main.rs:43` |
+| Gateway: a random session id behind the httpOnly cookie | uuid (v4) | 1.29.3 | Apache-2.0 OR MIT | 70 KB | `tokio-rs/axum@b04b298:examples/todos/Cargo.toml:15` | `tokio-rs/axum@b04b298:examples/todos/src/main.rs:105` |
+| Gateway: compare an invite with the SHA-256 the settings keep | sha2, hex | 0.11.3, 0.4.3 | MIT OR Apache-2.0 | 34 KB, 13 KB | `rust-lang/cargo@6467ce4:Cargo.toml:107`, `:63` | `rust-lang/cargo@6467ce4:crates/cargo-util/src/sha256.rs:14`, `:47` |
+| Gateway tests: call the router without a socket and read the body | tower (util), http-body-util | 0.5.3, 0.1.5 | MIT | 110 KB, 19 KB (test only) | `tokio-rs/axum@b04b298:examples/testing/Cargo.toml:19`, `:9` | `tokio-rs/axum@b04b298:examples/testing/src/main.rs:74`, `:80` |
 
 版本、授權與大小取自 npm registry（`npm view <package> version license dist.unpackedSize`），大小是解壓後的大小。TypeScript 照 chat-vue 範本用 6.x（`package.json:48` 是 `^6.0.3`），不用 7.x。@types/node 跟著 Node.js 24 用 24.x。每個行號都是在該 commit 的原始檔上確認過。
+
+gateway 的 crate 版本、授權與大小取自 crates.io（`cargo info <crate>` 與 `https://crates.io/api/v1/crates/<crate>/<version>` 的 `crate_size`，壓縮後的大小）。
 
 Python 端不加套件：匯出程式只用專案已有的 pydantic 與 PyYAML。
 
 ## Advisories
 
 2026-12-18 以 GitHub Advisory Database API（`/advisories?ecosystem=npm&affects=<package>@<version>`）查詢，以下版本皆為 0 筆：vue 3.5.47、vite 8.4.4、@vitejs/plugin-vue 6.1.1、@nuxt/ui 4.13.3、tailwindcss 4.3.5、@tanstack/charts 1.5.1、@iconify-json/lucide 1.2.167、vue-router 5.7.5、zod 4.6.7、@orpc/contract 1.17.4、axios 1.22.0、@tanstack/vue-query 5.108.8、@vueuse/core 14.4.0、typescript 6.0.3、vue-tsc 3.4.3、@vue/tsconfig 0.9.1、@types/node 24.19.5、eslint 10.17.0、eslint-plugin-vue 10.13.0、@vue/eslint-config-typescript 14.9.0、@eslint/js 10.0.1、globals 17.15.0、eslint-config-prettier 10.2.0、prettier 3.10.3、vitest 5.1.2、happy-dom 21.0.4。
+
+同日以 `/advisories?ecosystem=rust&affects=<crate>@<version>` 查詢 gateway 的 crate，以下版本皆為 0 筆：axum 0.8.9、tokio 1.54.2、tower-http 0.7.1、reqwest 0.13.5、tokio-stream 0.1.19、serde 1.0.230、serde_json 1.0.157、uuid 1.29.3、sha2 0.11.3、hex 0.4.3、tower 0.5.3、http-body-util 0.1.5（2026-12-20 查詢）。
 
 安裝後以 `npm audit` 檢查整棵依賴樹，結果記在 T005 的回報。
 
@@ -54,11 +67,11 @@ Python 端不加套件：匯出程式只用專案已有的 pydantic 與 PyYAML�
 - **Decision**: 頁面元件只收 props、發 emit，邏輯放 composable；一個區塊一個功能資料夾（`views/overview`、`comparison`、`confusion`、`training`、`resources`、`cases`、`playground`、`config`）。跨區塊共用的只有選取狀態的 composable 與顯示數值來源的元件，放在 `src/composables`、`src/components`。
   **Rationale**: 區塊之間的連動（摘要 → 案例、矩陣 → 案例、比較 → 案例）都經過網址，區塊之間不用互相 import。
   **Alternatives**: 一個 `sections/` 資料夾加多個頂層的共用模組，改一個區塊要跨多個檔，捨棄。
-- **Decision**: 執行紀錄的播放器是狀態機：狀態是字串 union（`stopped`、`playing`、`ended`），事件用以型別為 key 的處理表，計時器由外部注入。
-  **Rationale**: 規格第 4.8 節要求上一步、下一步、播放、暫停，開啟時不自動播放；注入計時器後，測試可以一步一步推進時間，不用真的等。
-  **Alternatives**: 在元件裡用 `setInterval` 與多個布林旗標，狀態組合會出現不合法的情況，也難測，捨棄。
-- **Decision**: 即時判斷的送出是 mutation，不重試；邀請狀態是字串 union，由網址 fragment 與服務的查詢結果派生。
-  **Rationale**: 每次送出都會扣額度（規格第 6 節），自動重試會替讀者多扣；重試只在讀者按下時發生。
+- **Decision**: 執行紀錄的播放器只有兩個狀態：目前的步數與是否播放；播放用瀏覽器的 `setInterval`，到最後一步自動停。
+  **Rationale**: 規格第 4.8 節要求上一步、下一步、播放、暫停，開啟時不自動播放。「播完」就是步數等於最後一步，不需要另一個狀態；播放器的驗收是看畫面，不寫推進時間的測試。
+  **Alternatives**: 狀態 union（`stopped`、`playing`、`ended`）加處理表與注入的計時器，是為了測試才有的結構，捨棄。
+- **Decision**: 即時判斷的送出是 mutation，不重試；邀請狀態是字串 union，由 `GET /api/session` 的結果派生。邀請連結是 `/invite/<token>`，gateway 第一次收到時換成 httpOnly cookie，再導向乾淨網址 `/#analysis`。
+  **Rationale**: 每次送出都會扣額度（規格第 6 節），自動重試會替讀者多扣；重試只在讀者按下時發生。連結形式照 `docs/experiment-design.md` 的存取控制表（「專屬連結 `/invite/<token>`，第一次開啟時換成 httpOnly cookie 並導向乾淨網址」）。用 fragment 的話，頁面的 hash 已經用來指定畫面，帶著憑證的 hash 會落到第一個畫面，即時判斷區不在那裡；gateway 的存取紀錄把這條路徑記成 `/invite/{token}`，不記憑證。
   **Alternatives**: 用 query 送出，失敗會自動重試，捨棄。
 - **Decision**: `package.json` 的 `engines` 是 `^22.24.0 || ^24.24.0 || >=26.15.1`，Docker 建置用的 node 映像檔同樣在這個範圍內。
   **Rationale**: 2026-12-09 的安全更新修在 22.24.0、24.24.0、26.15.0（https://nodejs.org/en/blog/vulnerability/december-2026-security-releases）。另一篇公告說明 `JSON.parse()` 的記憶體損毀 CVE-2026-143945（Critical），影響 26.x 到 26.15.0，修正隨 2026-12-12 釋出的 26.15.1 發布，頁面最後更新於 2026-12-17；22.x 與 24.x 不受影響（https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability）。

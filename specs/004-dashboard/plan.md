@@ -249,11 +249,11 @@ flowchart LR
 
 ### 5. 即時判斷與 gateway
 
-- Rust gateway：提供靜態檔與 `/api`。邀請碼以 URL fragment 帶入，前端送到 `/api/session` 換成 httpOnly cookie 後清掉 fragment；設定只存邀請碼的 SHA-256 與到期日。每組每天 200 次、同時 5 個工作階段、台北時間午夜重置；全站並行、佇列、token 上限與逾時由設定檔提供。
-- 一輪輸入送一個請求，回應以 NDJSON 串流兩側各自的排隊與結果；取消或逾時就中止上游請求並釋放名額。
-- 前端：gateway 的路由加進 `service/contract/`；送出是 mutation，不重試；邀請狀態是字串 union，由 fragment 與 session 查詢的結果派生。
-- system prompt 與 Decision schema 由 Python 匯出成 gateway 讀的檔，pytest 檢查與 `src/prompts.py`、`src/infer_llama.py` 一致。
-- 日誌只記方法、路徑（不含 query）、狀態碼、耗時。
+- Rust gateway（`gateway/`，axum）：提供靜態檔、`/invite/<token>`、`GET /api/session`、`POST /api/decide`。邀請連結照 `docs/experiment-design.md` 的存取控制表是 `/invite/<token>`：gateway 驗過後設 httpOnly cookie，303 導向 `/#analysis`；連結無效、撤銷、過期或同時使用已滿時，改設一個 60 秒的 httpOnly cookie 記下原因，由 `GET /api/session` 讀一次後清掉。設定檔（`gateway/config.example.json`）只存邀請碼的 SHA-256 與最後一天（台北時間）；master key 的 SHA-256 放環境變數 `ADL_MASTER_KEY_SHA256`。每組每天 200 次、同時 5 個工作階段、台北時間午夜重置，都在記憶體裡算；排隊上限、逾時、輸入長度上限由設定檔提供。
+- 一輪輸入送一個請求（一側或兩側），先佔排隊名額，佔不到回 503、不計次；佔到才計一次。每個模型一次只跑一個請求（對應 llama-server 的 `-np 1`）。回應是 NDJSON：`accepted`（剩餘次數），每側 `queued`、`started`、`done` 或 `failed`（`timeout`、`offline`、`upstream`）。頁面關掉或逾時就丟掉上游請求並釋放名額。`online` 是至少一個模型的 `/health` 回 200；只有一個模型掛掉時，那一側單獨失敗並可重試。
+- 前端：gateway 的兩條路由加進 `service/contract/`；`service/api/live.ts` 讀 session 與 NDJSON（axios 的 fetch adapter 以 stream 讀）；送出是 mutation，不重試；可用狀態是字串 union，由 session 查詢派生。兩側各自更新；需要反問的一側顯示缺少的資訊與補充欄，兩側都需要時共用一份補充；兩側對話不同時只寫「對話內容已不同」，不比較；被拒時保留輸入並顯示一句原因。
+- system prompt、decoding schema 與取樣設定存在 `gateway/decision.json`，由 `src/prompts.py` 的 `SYSTEM_PROMPT` 與 `src/infer_llama.py` 的 `llama_schema()`、`SAMPLING` 匯出（指令寫在 `deploy/DEPLOY.md`）。`cargo test` 只檢查這個檔讀得進來；和 Python 端一致的 pytest 不在這張卡的範圍內。
+- 日誌只記方法、路徑（不含 query；`/invite/<token>` 記成 `/invite/{token}`）、狀態碼、耗時。
 
 ### 6. Docker
 

@@ -27,3 +27,11 @@ export async function request<TResponse, TData = unknown>(config: RequestConfig<
   const response = await http.request<TResponse>(config);
   return response.data;
 }
+
+/** A response read as it arrives, for the gateway's NDJSON: the body as a stream of bytes. */
+export async function requestStream<TData = unknown>(
+  config: RequestConfig<TData>
+): Promise<ReadableStream<Uint8Array>> {
+  const response = await http.request<ReadableStream<Uint8Array>>({ ...config, responseType: 'stream' });
+  return response.data;
+}

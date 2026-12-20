@@ -1,0 +1,17 @@
+{
+  "listen": "127.0.0.1:8080",
+  "static_dir": "../dashboard/dist",
+  "decision_file": "decision.json",
+  "models": [
+    { "id": "base", "label": "原始模型 Qwen2.5-0.5B-Instruct · Q4_K_M", "url": "http://127.0.0.1:8081" },
+    { "id": "ft", "label": "重訓模型 seed 17 · Q4_K_M", "url": "http://127.0.0.1:8082" }
+  ],
+  "invites": [],
+  "daily_limit": 200,
+  "max_sessions": 5,
+  "session_idle_s": 1800,
+  "queue_max": 8,
+  "timeout_s": 60,
+  "max_input_chars": 200,
+  "secure_cookie": false
+}

@@ -58,7 +58,7 @@ export type FormatErrors = FormatErrorsFile['runs'][number];
 export type RunRecord = Runs['runs'][number];
 
 /** A route's path with its `{name}` parts filled in; every route in the contract names a path. */
-function urlOf(procedure: AnyContractProcedure, params: Record<string, string>): string {
+export function urlOf(procedure: AnyContractProcedure, params: Record<string, string>): string {
   const template = procedure['~orpc'].route.path;
   if (template === undefined) {
     throw { source: 'contract', message: 'the route names no path' } satisfies AppError;

@@ -5,6 +5,7 @@ import { TrainingExamplesSchema } from '@/service/schema/examples';
 import { ExperimentsSchema, FormatErrorsFileSchema } from '@/service/schema/experiments';
 import { FindingsSchema } from '@/service/schema/findings';
 import { GuideSchema } from '@/service/schema/guide';
+import { LineSchema, RoundSchema, SessionSchema } from '@/service/schema/live';
 import { ManifestSchema } from '@/service/schema/manifest';
 import { ResourcesSchema } from '@/service/schema/resources';
 import { RunsSchema } from '@/service/schema/runs';
@@ -12,8 +13,9 @@ import { TraceInputSchema, TraceSchema } from '@/service/schema/traces';
 import { TrainingSchema } from '@/service/schema/training';
 
 /**
- * The exported files as GET routes (oRPC, types only: no oRPC client calls them). The API module
- * reads each route's path from here, and the schema tests match every exported file to a route.
+ * The exported files as GET routes, then the gateway's two routes (oRPC, types only: no oRPC client
+ * calls them). The API module reads each route's path from here, and the schema tests match every
+ * exported file to a route.
  */
 export const contract = {
   manifest: oc.route({ method: 'GET', path: '/data/manifest.json' }).output(ManifestSchema),
@@ -31,5 +33,8 @@ export const contract = {
     .route({ method: 'GET', path: '/data/cases/{split}/{item}.json' })
     .input(CaseDetailInputSchema)
     .output(CaseDetailSchema),
-  trace: oc.route({ method: 'GET', path: '/data/traces/{trace}.json' }).input(TraceInputSchema).output(TraceSchema)
+  trace: oc.route({ method: 'GET', path: '/data/traces/{trace}.json' }).input(TraceInputSchema).output(TraceSchema),
+  session: oc.route({ method: 'GET', path: '/api/session' }).output(SessionSchema),
+  /** Answers with NDJSON: one line per step of each side. */
+  decide: oc.route({ method: 'POST', path: '/api/decide' }).input(RoundSchema).output(LineSchema.array())
 };

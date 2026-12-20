@@ -123,7 +123,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
 
 ## Phase 4: 即時判斷與 gateway
 
-- [ ] T015＋T016 gateway 與即時判斷區：`research.md` 補 gateway 的 crate；`gateway/` 實作；前端即時判斷區接同一個 API：兩側各自更新、反問補充、對話不同時停止差值、單側失敗與重試、各種不可用狀態。
+- [x] T015＋T016 gateway 與即時判斷區：`research.md` 補 gateway 的 crate；`gateway/` 實作；前端即時判斷區接同一個 API：兩側各自更新、反問補充、對話不同時停止差值、單側失敗與重試、各種不可用狀態。
   - 驗收：`cargo test` 與 `npm run build` 通過。
   - 範圍：`gateway/**`、`dashboard/src/views/playground/**`、`dashboard/src/service/**`、`dashboard/src/queries/**`、`dashboard/src/components/**`、`dashboard/src/constants.ts`、`dashboard/vite.config.ts`、`dashboard/tests/**`、`specs/004-dashboard/plan.md`
 

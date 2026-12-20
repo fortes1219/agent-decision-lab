@@ -1,0 +1,165 @@
+{
+  "system_prompt": "你是金融查詢的決策模組。只輸出一個 JSON：{\"tool_calls\":[...]}，含 1～8 個不重複的 tool call，每個是下列之一：\n{\"action\":\"market_data\",\"company\":公司,\"field\":\"price\"|\"volume\"|\"change\"} 查股價、成交量、漲跌\n{\"action\":\"retrieve\",\"doc_type\":\"financial_report\"|\"news\"|\"research\",\"company\":公司或null} 找財報、新聞、研究報告；問整個市場或產業時 company 為 null\n{\"action\":\"clarify\",\"missing\":[\"company\"|\"time_range\"|\"metric\"]} 資訊不足時列出缺的項目\n{\"action\":\"out_of_scope\"} 不是查數字，也不是找文件\n規則：\ncompany 照抄原文，不改寫、不換成代號。\n營收、EPS 算 financial_report；目標價、評等算 research。\n有公司但只說表現、狀況、怎麼樣、分析一下：缺 metric。\n問一段期間的漲跌而期間模糊（最近、這陣子）：缺 time_range；期間明確或沒提期間不缺。\n「它」「那家」前面有唯一一家公司就照抄那家，沒有就缺 company；市場數字和財報沒給公司也缺 company。\n多個要求時一個要求一個 tool call，資訊不足的部分輸出 clarify。\n問該不該買或預測漲跌：out_of_scope。",
+  "schema": {
+    "$defs": {
+      "Clarify": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "clarify",
+            "title": "Action",
+            "type": "string"
+          },
+          "missing": {
+            "items": {
+              "enum": [
+                "company",
+                "time_range",
+                "metric"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Missing",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "action",
+          "missing"
+        ],
+        "title": "Clarify",
+        "type": "object"
+      },
+      "MarketData": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "market_data",
+            "title": "Action",
+            "type": "string"
+          },
+          "company": {
+            "title": "Company",
+            "type": "string"
+          },
+          "field": {
+            "enum": [
+              "price",
+              "volume",
+              "change"
+            ],
+            "title": "Field",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "company",
+          "field"
+        ],
+        "title": "MarketData",
+        "type": "object"
+      },
+      "OutOfScope": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "out_of_scope",
+            "title": "Action",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "OutOfScope",
+        "type": "object"
+      },
+      "Retrieve": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "const": "retrieve",
+            "title": "Action",
+            "type": "string"
+          },
+          "doc_type": {
+            "enum": [
+              "financial_report",
+              "news",
+              "research"
+            ],
+            "title": "Doc Type",
+            "type": "string"
+          },
+          "company": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          }
+        },
+        "required": [
+          "action",
+          "doc_type",
+          "company"
+        ],
+        "title": "Retrieve",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "tool_calls": {
+        "items": {
+          "discriminator": {
+            "mapping": {
+              "clarify": "#/$defs/Clarify",
+              "market_data": "#/$defs/MarketData",
+              "out_of_scope": "#/$defs/OutOfScope",
+              "retrieve": "#/$defs/Retrieve"
+            },
+            "propertyName": "action"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/MarketData"
+            },
+            {
+              "$ref": "#/$defs/Retrieve"
+            },
+            {
+              "$ref": "#/$defs/Clarify"
+            },
+            {
+              "$ref": "#/$defs/OutOfScope"
+            }
+          ]
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "title": "Tool Calls",
+        "type": "array"
+      }
+    },
+    "required": [
+      "tool_calls"
+    ],
+    "title": "Decision",
+    "type": "object"
+  },
+  "sampling": {
+    "temperature": 0,
+    "top_k": 1,
+    "repeat_penalty": 1.0,
+    "max_tokens": 64,
+    "seed": 0
+  }
+}

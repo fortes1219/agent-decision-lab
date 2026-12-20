@@ -41,6 +41,13 @@ export default defineConfig({
     }),
     refuseTestModules()
   ],
+  // In development the gateway runs beside the page (gateway/config.example.json listens on 8080).
+  server: {
+    proxy: {
+      '/api': 'http://127.0.0.1:8080',
+      '/invite': 'http://127.0.0.1:8080'
+    }
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
