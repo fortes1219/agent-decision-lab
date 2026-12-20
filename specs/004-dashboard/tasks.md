@@ -149,12 +149,12 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 每種問法有「帶入即時判斷」。
   - 驗收：`npm run build` 結束碼 0；用真的匯出檔看 te-0121 與 te-0290，1366 與 390 截圖。
   - 範圍：`configs/experiments/**`、`src/evaluate.py`、`src/infer_llama.py`、`src/config.py`、`scripts/run_rewrites.py`、`results/rewrites-*/**`、`configs/dashboard/**`、`src/dashboard/**`、`tests/dashboard/**`、`dashboard/public/data/**`、`dashboard/src/views/cases/**`、`dashboard/src/views/playground/**`、`dashboard/src/service/schema/**`、`dashboard/tests/**`
-- [ ] T043 訓練題詳情：訓練題清單加操作欄「查看詳情 →」，整列可點；抽屜顯示訓練原文、教給模型的 JSON 標註、每個工具呼叫的參數表、上一題／下一題，網址帶題號。
+- [x] T043 訓練題詳情：訓練題清單加操作欄「查看詳情 →」，整列可點；抽屜顯示訓練原文、教給模型的 JSON 標註、每個工具呼叫的參數表、上一題／下一題，網址帶題號。
   - 驗收：`npm run build` 結束碼 0；1366 與 390 截圖。
   - 範圍：`dashboard/src/views/examples/**`、`dashboard/src/components/**`、`dashboard/tests/**`
-- [ ] T044 整體結果追溯：三個數字、三個版本的長條、差值圖每一列都能點進測試題庫並套好條件。原始模型 → 原始模型答錯的題；微調平均與各版本 → 該版本答錯的題；差值 → 改善與退化。新增篩選「哪一邊答對或答錯」（`outcome`）。
+- [ ] T044 整體結果追溯：三個數字、三個版本的長條、差值圖每一列都能點進測試題庫並套好條件。原始模型 → 原始模型答錯的題；微調平均與各版本 → 該版本答錯的題；差值 → 改善與退化。新增篩選「哪一邊答對或答錯」（`outcome`）。另修標準答案句子：不指定公司的文件不再印出空引號（`ACTION_SENTENCES.retrieve`）。
   - 驗收：`npm run build` 結束碼 0；每個入口點一次，落點的篩選與題數對得上畫面上的數字。
-  - 範圍：`dashboard/src/views/comparison/**`、`dashboard/src/views/cases/**`、`dashboard/src/service/schema/selection.ts`、`dashboard/src/views/dashboard/**`、`dashboard/tests/**`
+  - 範圍：`dashboard/src/views/comparison/**`、`dashboard/src/views/cases/**`、`dashboard/src/service/schema/selection.ts`、`dashboard/src/views/dashboard/**`、`dashboard/tests/**`、`dashboard/src/constants.ts`
 
 ## 之後再說
 

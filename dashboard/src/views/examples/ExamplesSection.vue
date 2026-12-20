@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { nextTick, onActivated, onDeactivated, ref } from 'vue';
 import LoadError from '@/components/LoadError.vue';
 import ActionTable from './components/ActionTable.vue';
 import AgainstBar from './components/AgainstBar.vue';
+import ExampleDrawer from './components/ExampleDrawer.vue';
 import ExampleList from './components/ExampleList.vue';
 import { EXAMPLES_TEXT } from './constants';
 import { useAgainst } from './composables/useAgainst';
@@ -24,9 +26,36 @@ const {
   setPage,
   setCategory,
   setSearch,
-  open
+  open,
+  pick,
+  step,
+  close
 } = useExamples();
 const { against, settled, back } = useAgainst();
+
+/**
+ * The drawer opens on a click in the list, never from the address alone: a link names an item to
+ * mark in the list. It shows only while this screen does; closing it gives the focus to the shown
+ * item's button.
+ */
+const active = ref(true);
+onActivated(() => (active.value = true));
+onDeactivated(() => (active.value = false));
+const opened = ref<string>();
+const openItem = (itemId: string) => {
+  opened.value = itemId;
+  pick(itemId);
+};
+const stepTo = (itemId: string) => {
+  opened.value = itemId;
+  step(itemId);
+};
+const shut = async (page: number, itemId: string) => {
+  opened.value = undefined;
+  await close(page);
+  await nextTick();
+  document.querySelector<HTMLElement>(`[data-item="${itemId}"] [data-test="example-detail"]`)?.focus();
+};
 </script>
 
 <template>
@@ -51,6 +80,14 @@ const { against, settled, back } = useAgainst();
         @page="setPage"
         @category="setCategory"
         @search="setSearch"
+        @open="openItem"
+      />
+      <ExampleDrawer
+        v-if="active && library?.detail && library.detail.itemId === opened"
+        :detail="library.detail"
+        :neighbours="library.neighbours"
+        @item="stepTo"
+        @close="shut(library.page, library.detail.itemId)"
       />
     </template>
   </div>
