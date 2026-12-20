@@ -27,7 +27,17 @@ export default defineConfig({
     vue(),
     ui({
       ui: {
-        colors: { primary: 'brand', neutral: 'slate' }
+        colors: { primary: 'brand', neutral: 'slate' },
+        // Overlay content has no z-index of its own, so the sticky question bars (z-10) and the top
+        // bar (z-50) covered open menus. Every overlay sits above both.
+        popover: { slots: { content: 'z-60' } },
+        select: { slots: { content: 'z-60' } },
+        selectMenu: { slots: { content: 'z-60' } },
+        inputMenu: { slots: { content: 'z-60' } },
+        dropdownMenu: { slots: { content: 'z-60' } },
+        tooltip: { slots: { content: 'z-60' } },
+        slideover: { slots: { overlay: 'z-60', content: 'z-60' } },
+        modal: { slots: { overlay: 'z-60', content: 'z-60' } }
       },
       // Every icon the page names is built into it. Nuxt UI still asks the Iconify API for an icon
       // that is not, so the scan also reads .ts files, where icon names in lookup tables live.
