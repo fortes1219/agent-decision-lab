@@ -31,10 +31,22 @@ const onOpen = (event: MouseEvent) => event.currentTarget instanceof HTMLElement
 const onOpenChange = (open: boolean) => open || emit('close');
 
 const NO_COLUMN_VERSION = [false, false] as const;
+
+/**
+ * Closing does not hand the focus back to what had it before the drawer opened: after a visit to the
+ * scoring that is the screen's heading, at the top. The list gives the focus to the item's row itself.
+ */
+const KEEP_FOCUS_ON_CLOSE = { onCloseAutoFocus: (event: Event) => event.preventDefault() };
 </script>
 
 <template>
-  <USlideover :open="true" :ui="DRAWER_UI" :title="preview.itemId" @update:open="onOpenChange">
+  <USlideover
+    :open="true"
+    :ui="DRAWER_UI"
+    :title="preview.itemId"
+    :content="KEEP_FOCUS_ON_CLOSE"
+    @update:open="onOpenChange"
+  >
     <template #title>
       <span class="flex items-center gap-2">
         <span class="font-mono" data-test="case-preview-item">{{ preview.itemId }}</span>

@@ -8,7 +8,7 @@ import { useExperimentsQuery } from '@/queries/use-experiments-query';
 import { useGuideQuery } from '@/queries/use-guide-query';
 import type { IndexItem } from '@/service/api/data';
 import { ActionSchema, ErrorTagSchema, KindSchema, type Status } from '@/service/schema/common';
-import type { Selection } from '@/service/schema/selection';
+import { OutcomeSchema, type Selection } from '@/service/schema/selection';
 import { caseListOf, type CaseList } from './caseList';
 import { ERROR_TAG_LABELS } from '../constants';
 import { NO_FILTERS } from './filters';
@@ -19,7 +19,8 @@ import { scoringOf, type Scoring } from './scoring';
 const FILTER_PATCHES = {
   tag: (value: unknown): Selection => ({ tag: ErrorTagSchema.safeParse(value).data }),
   gold: (value: unknown): Selection => ({ gold: ActionSchema.safeParse(value).data }),
-  kind: (value: unknown): Selection => ({ kind: KindSchema.safeParse(value).data })
+  kind: (value: unknown): Selection => ({ kind: KindSchema.safeParse(value).data }),
+  outcome: (value: unknown): Selection => ({ outcome: OutcomeSchema.safeParse(value).data })
 };
 export type FilterMenuKey = keyof typeof FILTER_PATCHES;
 
@@ -113,7 +114,7 @@ export function useCaseList() {
       if (!shown || !picked) {
         return;
       }
-      const { status, subset, tag, gold, kind, cell } = shown.chosen;
+      const { status, subset, tag, gold, kind, outcome, cell } = shown.chosen;
       leave(router.currentRoute.value.fullPath, button);
       show('cases', {
         cmp: shown.comparison,
@@ -125,6 +126,7 @@ export function useCaseList() {
         tag,
         gold,
         kind,
+        outcome,
         cell
       });
     }

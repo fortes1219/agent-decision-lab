@@ -11,7 +11,11 @@ import VerdictLabel from './VerdictLabel.vue';
 
 /** Each ablation, expandable: what it asks, what changed, every metric and how often raw outputs agreed. */
 const props = defineProps<{ details: AblationDetail[]; openable: boolean }>();
-defineEmits<{ open: [row: DiffRow] }>();
+const emit = defineEmits<{ open: [row: DiffRow, from: HTMLElement] }>();
+
+/** The button that opened the cases takes the focus back on return. */
+const onOpen = (row: DiffRow, event: MouseEvent) =>
+  event.currentTarget instanceof HTMLElement && emit('open', row, event.currentTarget);
 
 const items = computed(() => props.details.map(detail => ({ label: detail.title, value: detail.comparison, detail })));
 const scalar = (value: Scalar) => String(value);
@@ -95,7 +99,7 @@ const agreementRef = (comparison: string, run: string, field: string) =>
           size="xs"
           variant="soft"
           trailing-icon="i-lucide-arrow-down-right"
-          @click="$emit('open', item.detail.metrics[0])"
+          @click="onOpen(item.detail.metrics[0], $event)"
           >{{ DIFF_TEXT.open }}</UButton
         >
       </div>

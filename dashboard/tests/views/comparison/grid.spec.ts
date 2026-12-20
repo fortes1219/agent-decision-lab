@@ -192,7 +192,8 @@ describe('the 2×2 grid and its differences', () => {
         metric: 'tool_call_set_exact_match',
         cmp: 'e1-A..e1-C',
         split: 'test',
-        status: 'all'
+        status: 'all',
+        outcome: 'changed'
       })
     );
     expect(router.currentRoute.value.hash).toBe('#tests');

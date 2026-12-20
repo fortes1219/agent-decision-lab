@@ -31,7 +31,7 @@ const {
   openable,
   open
 } = useGrid();
-const { headline, versions, differing, openDiffering } = useResults();
+const { headline, versions, differing, openDiffering, links, openLibrary } = useResults();
 
 /** The select gives back a string; only a metric name changes the selection. */
 const onMetric = (value: unknown) => {
@@ -54,14 +54,16 @@ const onMetric = (value: unknown) => {
           />
           {{ RESULTS_TEXT.title }}
         </h3>
-        <ResultHeadline :headline="headline" />
+        <ResultHeadline :headline="headline" :links="openable ? links : undefined" @open="openLibrary" />
       </div>
       <VersionBars
         v-if="versions.length"
         :versions="versions"
         :count="headline.count"
         :linkable="openable && Boolean(differing)"
+        :links="openable ? links?.versions : undefined"
         @differing="openDiffering"
+        @open="openLibrary"
       />
       <div class="space-y-4">
         <h3 class="text-xl font-bold">{{ RESULTS_TEXT.gridTitle }}</h3>

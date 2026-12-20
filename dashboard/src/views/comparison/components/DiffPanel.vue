@@ -4,7 +4,7 @@ import { dot, defineChart, link, ruleX, text } from '@tanstack/charts';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { scaleOrdinal } from '@tanstack/charts/scales/ordinal';
 import { scalePoint } from '@tanstack/charts/scales/point';
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef } from 'vue';
 import SourceValue from '@/components/SourceValue.vue';
 import { formatNum, formatPp, formatRange } from '@/format';
 import { PERCENT_POINTS } from '@/format/constants';
@@ -20,6 +20,7 @@ import {
   DIFF_ROW_HEIGHT,
   DIFF_STROKE_WIDTH,
   DIFF_TEXT,
+  FOCUS_ONLY,
   VERDICT_COLORS
 } from '../constants';
 import { rangeOf, type DiffRow } from '../composables/diff';
@@ -30,7 +31,10 @@ import VerdictLabel from './VerdictLabel.vue';
  * the same rows. When openable, each row opens its pair of runs in the cases section.
  */
 const props = defineProps<{ rows: DiffRow[]; openable: boolean; selected?: string; showSplit?: boolean }>();
-const emit = defineEmits<{ open: [row: DiffRow] }>();
+const emit = defineEmits<{ open: [row: DiffRow, from: HTMLElement] }>();
+
+/** The chart itself takes the focus back when the reader returns from a point it opened. */
+const chartBox = useTemplateRef('chartBox');
 
 const mode = ref<'chart' | 'table'>('chart');
 const modes = [
@@ -108,7 +112,7 @@ const height = computed(() => props.rows.length * DIFF_ROW_HEIGHT + DIFF_CHART_P
 
 function openPoint(point: { datum: { id: string } } | null) {
   const row = props.rows.find(candidate => candidate.id === point?.datum.id);
-  return props.openable && row && emit('open', row);
+  return props.openable && row && chartBox.value && emit('open', row, chartBox.value);
 }
 
 const columns = computed<TableColumn<DiffRow>[]>(() => [
@@ -123,6 +127,10 @@ const columns = computed<TableColumn<DiffRow>[]>(() => [
   ...(props.openable ? [{ id: 'open', header: '' }] : [])
 ]);
 
+/** A row's button opens its cases; it takes the focus back on return. */
+const onOpen = (row: DiffRow, event: MouseEvent) =>
+  event.currentTarget instanceof HTMLElement && emit('open', row, event.currentTarget);
+
 /** The table's slots give the row untyped; this reads it back as a DiffRow. */
 const rowOf = (row: { original: DiffRow }) => row.original;
 
@@ -134,14 +142,15 @@ const meta = computed(() => ({
 <template>
   <div class="space-y-3">
     <UTabs v-model="mode" :items="modes" :content="false" size="xs" class="w-fit" data-test="diff-mode" />
-    <UChart
-      v-if="mode === 'chart'"
-      :definition="definition"
-      :height="height"
-      :aria-label="DIFF_TEXT.diff"
-      data-test="diff-chart"
-      @select="openPoint"
-    />
+    <div v-if="mode === 'chart'" ref="chartBox" :tabindex="FOCUS_ONLY" class="outline-none">
+      <UChart
+        :definition="definition"
+        :height="height"
+        :aria-label="DIFF_TEXT.diff"
+        data-test="diff-chart"
+        @select="openPoint"
+      />
+    </div>
     <UTable v-else :data="rows" :columns="columns" :meta="meta" class="text-sm" data-test="diff-table">
       <template #label-cell="{ row }">
         <span class="font-medium">{{ rowOf(row).label }}</span>
@@ -193,7 +202,7 @@ const meta = computed(() => ({
           variant="ghost"
           trailing-icon="i-lucide-arrow-down-right"
           :data-test="`open-cases-${rowOf(row).id}`"
-          @click="emit('open', rowOf(row))"
+          @click="onOpen(rowOf(row), $event)"
           >{{ DIFF_TEXT.open }}</UButton
         >
       </template>

@@ -1,5 +1,6 @@
 import type { RewriteLevel, SliceId } from '@/service/schema/cases';
 import type { ErrorTag, Kind, Status } from '@/service/schema/common';
+import type { Outcome } from '@/service/schema/selection';
 
 export const SCORING_TEXT = {
   title: '這題怎麼評分',
@@ -57,6 +58,13 @@ export const ERROR_TAG_LABELS: Record<ErrorTag, string> = {
   extra: '多選'
 };
 
+/** Which side got an item wrong, as the filter names it. */
+export const OUTCOME_LABELS: Record<Outcome, string> = {
+  base_wrong: '比較前答錯',
+  ft_wrong: '比較後答錯',
+  changed: '改善或退化'
+};
+
 /** The item kinds as the cases name them. */
 export const KIND_LABELS: Record<Kind, string> = {
   single: '單一動作',
@@ -86,6 +94,7 @@ export const LIST_TEXT = {
   tag: '錯誤類型',
   gold: '標準動作',
   kind: '題型',
+  outcome: '哪一邊答錯',
   any: '全部',
   all: '全部',
   statuses: '狀態',
@@ -295,3 +304,6 @@ export const REWRITE_SOURCES = [
     href: 'https://arxiv.org/abs/2005.04118'
   }
 ];
+
+/** Focusable from a script but not a stop on the Tab key: a row takes the focus back when the drawer closes. */
+export const FOCUS_ONLY = -1;

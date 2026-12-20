@@ -2,14 +2,28 @@
 import SourceValue from '@/components/SourceValue.vue';
 import { formatNum } from '@/format';
 import { RESULTS_TEXT, VERSION_BAR_UI } from '../constants';
-import type { Headline, VersionBar } from '../composables/useResults';
+import type { Selection } from '@/service/schema/selection';
+import type { Headline, ResultLinks, VersionBar } from '../composables/useResults';
 
 /**
  * The three versions (spec 4.2, item 2): one bar each with its items right, all items and its rate;
- * the three took the same test, and a way to an item they answered differently.
+ * the three took the same test, each version's wrong items in the test library, and a way to an
+ * item they answered differently.
  */
-defineProps<{ versions: VersionBar[]; count: Headline['count']; linkable: boolean }>();
-const emit = defineEmits<{ differing: [button: HTMLElement] }>();
+const props = defineProps<{
+  versions: VersionBar[];
+  count: Headline['count'];
+  linkable: boolean;
+  links?: ResultLinks['versions'];
+}>();
+const emit = defineEmits<{ differing: [button: HTMLElement]; open: [selection: Selection, button: HTMLElement] }>();
+
+/** A version's wrong items in the test library, found by its run. */
+const linkAt = (run: string) => props.links?.find(entry => entry.run === run)?.link;
+const onOpen = (run: string, event: MouseEvent) => {
+  const link = linkAt(run);
+  return link && event.currentTarget instanceof HTMLElement && emit('open', link.selection, event.currentTarget);
+};
 
 /** The button that left, so the way back can put the focus on it. */
 const onClick = (event: MouseEvent) =>
@@ -44,6 +58,16 @@ const onClick = (event: MouseEvent) =>
         </span>
       </div>
       <UProgress v-if="typeof version.rate === 'number'" :model-value="version.rate" :max="1" :ui="VERSION_BAR_UI" />
+      <UButton
+        v-if="linkAt(version.run)"
+        variant="link"
+        size="sm"
+        class="p-0"
+        trailing-icon="i-lucide-arrow-right"
+        :data-test="`open-version-wrong-${version.run}`"
+        @click="onOpen(version.run, $event)"
+        >{{ linkAt(version.run)?.text }}</UButton
+      >
     </div>
     <p class="text-xs text-muted" data-test="versions-note">
       {{ RESULTS_TEXT.versionsNote

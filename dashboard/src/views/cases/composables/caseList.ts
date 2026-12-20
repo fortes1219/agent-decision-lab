@@ -4,13 +4,14 @@ import { formatNum } from '@/format';
 import type { CaseIndex, Experiments, Guide } from '@/service/api/data';
 import { refOf } from '@/service/ref';
 import { ActionSchema, ErrorTagSchema, KindSchema, type Status } from '@/service/schema/common';
-import type { Selection } from '@/service/schema/selection';
+import { OutcomeSchema, type Selection } from '@/service/schema/selection';
 import {
   ANSWER_TEXT,
   CASE_STATUS_ORDER,
   ERROR_TAG_LABELS,
   KIND_LABELS,
   LIST_TEXT,
+  OUTCOME_LABELS,
   OUTCOME_MARKS,
   SCORING_TEXT,
   STATUS_OUTCOMES
@@ -56,11 +57,12 @@ const menuOf = <K extends string>(values: readonly K[], labels: Record<K, string
   ...values.map(value => ({ value, label: labels[value] }))
 ];
 
-/** The filter menus besides the comparison and seed (spec 4.7): error tag, gold action and item kind. */
+/** The filter menus besides the comparison and seed (spec 4.7): error tag, gold action, item kind and which side got it wrong. */
 export const FILTER_MENUS = [
   { key: 'tag', label: LIST_TEXT.tag, items: menuOf(ErrorTagSchema.options, ERROR_TAG_LABELS) },
   { key: 'gold', label: LIST_TEXT.gold, items: menuOf(ActionSchema.options, ACTION_LABELS) },
-  { key: 'kind', label: LIST_TEXT.kind, items: menuOf(KindSchema.options, KIND_LABELS) }
+  { key: 'kind', label: LIST_TEXT.kind, items: menuOf(KindSchema.options, KIND_LABELS) },
+  { key: 'outcome', label: LIST_TEXT.outcome, items: menuOf(OutcomeSchema.options, OUTCOME_LABELS) }
 ] as const;
 
 /** The status buttons: every item, then each status, each with how many items pass the other filters. */

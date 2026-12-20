@@ -1,5 +1,7 @@
 import { computed } from 'vue';
 import { DIRECTION_LABELS, METRIC_LABELS } from '@/constants';
+import { useRouter } from 'vue-router';
+import { useReturnPoint } from '@/composables/useReturnPoint';
 import { useSelection } from '@/composables/useSelection';
 import { formatRange } from '@/format';
 import { useExperimentsQuery } from '@/queries/use-experiments-query';
@@ -185,6 +187,8 @@ export function useGrid() {
   const formatErrors = useFormatErrorsQuery();
   const guide = useGuideQuery();
   const { selection, select, show, canShow } = useSelection();
+  const { leave } = useReturnPoint();
+  const router = useRouter();
 
   const grid = computed(() => {
     const data = experiments.data.value;
@@ -211,6 +215,14 @@ export function useGrid() {
     setMetric: (metric: Metric) => select({ metric }),
     /** Whether a comparison can open its cases: only once the cases section is on the page. */
     openable: canShow('caselist'),
-    open: (row: DiffRow) => grid.value && show('caselist', casesOf(row, grid.value.metric))
+    /** The comparison's changed items in the test library; the way back returns here, to what opened it. */
+    open: (row: DiffRow, from: HTMLElement) => {
+      const shown = grid.value;
+      if (!shown) {
+        return;
+      }
+      leave(router.currentRoute.value.fullPath, from);
+      show('caselist', casesOf(row, shown.metric));
+    }
   };
 }

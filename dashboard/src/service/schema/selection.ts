@@ -29,6 +29,10 @@ export type MatrixCellSelection = z.output<typeof MatrixCellSchema>;
 /** The address form of a matrix cell. */
 export const cellText = (cell: MatrixCellSelection) => [cell.run, cell.row, cell.column].join(CELL_JOINER);
 
+/** Which side of a pair got the item wrong, or whether the pair's answers changed at all (improved or regressed). */
+export const OutcomeSchema = z.enum(['base_wrong', 'ft_wrong', 'changed']);
+export type Outcome = z.infer<typeof OutcomeSchema>;
+
 /**
  * The page's selection as the address keeps it. Only public identifiers: a comparison, a metric, a
  * split, a seed, a status, a subset and an item id. `seed=all` with `status=regressed` means the items
@@ -36,7 +40,7 @@ export const cellText = (cell: MatrixCellSelection) => [cell.run, cell.row, cell
  * add a training item, an action to filter by, the search text, the page and the test item being
  * compared, by its index key (spec 4.10). The decision matrices add the run on each side and the
  * cell picked; the cases add an error tag, a gold action and an item kind to filter by (spec 4.3,
- * 4.7). Each key is read on its own, so one bad value does not throw away the others.
+ * 4.7) and which side got it wrong. Each key is read on its own, so one bad value does not throw away the others.
  */
 export const SelectionSchema = z
   .object({
@@ -60,7 +64,8 @@ export const SelectionSchema = z
     cell: MatrixCellSchema,
     tag: ErrorTagSchema,
     gold: ActionSchema,
-    kind: KindSchema
+    kind: KindSchema,
+    outcome: OutcomeSchema
   })
   .partial();
 export type Selection = z.output<typeof SelectionSchema>;

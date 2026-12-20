@@ -242,7 +242,8 @@ export const ACTION_SENTENCES: Record<
   (args: { company: string; field: string; doc: string; asks: string }) => string
 > = {
   market_data: ({ company, field }) => `查「${company}」的${field}`,
-  retrieve: ({ company, doc }) => `找「${company}」的${doc}`,
+  /** A document search names no company when the question asks about the market as a whole. */
+  retrieve: ({ company, doc }) => (company ? `找「${company}」的${doc}` : `找${doc}，不指定公司`),
   clarify: ({ asks }) => `先追問使用者${asks}`,
   out_of_scope: () => '判定問題超出服務範圍'
 };

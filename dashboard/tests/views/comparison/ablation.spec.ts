@@ -88,7 +88,8 @@ describe('the ablation table', () => {
         metric: 'tool_call_set_exact_match',
         cmp: 'followup-old..followup-new',
         split: 'test_followup',
-        status: 'all'
+        status: 'all',
+        outcome: 'changed'
       })
     );
     expect(router.currentRoute.value.hash).toBe('#tests');
