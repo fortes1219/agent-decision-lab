@@ -5,8 +5,10 @@ import { parseContract, parseInput, type AppError } from '@/service/error';
 import { request } from '@/service/request';
 import { CaseDetailInputSchema, CaseDetailSchema, CaseIndexSchema } from '@/service/schema/cases';
 import { ConfusionSchema } from '@/service/schema/confusion';
+import { TrainingExamplesSchema } from '@/service/schema/examples';
 import { ExperimentsSchema, FormatErrorsFileSchema } from '@/service/schema/experiments';
 import { FindingsSchema, type RefSegmentSchema } from '@/service/schema/findings';
+import { GuideSchema } from '@/service/schema/guide';
 import { ManifestSchema } from '@/service/schema/manifest';
 import { ResourcesSchema } from '@/service/schema/resources';
 import { RunsSchema } from '@/service/schema/runs';
@@ -24,6 +26,11 @@ export type Confusion = Outputs['confusion'];
 export type Training = Outputs['training'];
 export type Resources = Outputs['resources'];
 export type Runs = Outputs['runs'];
+export type TrainingExamples = Outputs['trainingExamples'];
+export type TrainingExample = TrainingExamples['items'][number];
+export type Guide = Outputs['guide'];
+export type Version = Guide['versions'][number];
+export type Shortcut = Guide['shortcuts'][number];
 export type CaseIndex = Outputs['caseIndex'];
 export type CaseDetail = Outputs['caseDetail'];
 export type CaseDetailInput = Inputs['caseDetail'];
@@ -77,6 +84,9 @@ export const getConfusion = (signal?: AbortSignal) => read(contract.confusion, C
 export const getTraining = (signal?: AbortSignal) => read(contract.training, TrainingSchema, signal);
 export const getResources = (signal?: AbortSignal) => read(contract.resources, ResourcesSchema, signal);
 export const getRuns = (signal?: AbortSignal) => read(contract.runs, RunsSchema, signal);
+export const getTrainingExamples = (signal?: AbortSignal) =>
+  read(contract.trainingExamples, TrainingExamplesSchema, signal);
+export const getGuide = (signal?: AbortSignal) => read(contract.guide, GuideSchema, signal);
 export const getCaseIndex = (signal?: AbortSignal) => read(contract.caseIndex, CaseIndexSchema, signal);
 
 /** One item's detail; the split and id are checked before anything is requested. */
