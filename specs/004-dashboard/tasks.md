@@ -81,7 +81,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 測試：換資料夾那一步失敗時，舊資料夾的每個檔都還在且內容不變、沒有留下暫存資料夾；成功時輸出與現在相同。
   - 驗收：`uv run pytest tests/dashboard` 通過；`uv run --no-sync python -m src.dashboard.export --check` 結束碼 0。
   - 範圍：`src/dashboard/export.py`、`tests/dashboard/test_export.py`
-- [ ] T033 型別檢查看得到 Nuxt UI 元件：`dashboard/package.json` 的 `build` 改成 `vite build` 之後才跑 `vue-tsc`（Nuxt UI 的 Vue 安裝頁：型別宣告檔只在 Vite 執行時產生，型別檢查放在 build 之後）；`plan.md` 的 build 順序同步。
+- [x] T033 型別檢查看得到 Nuxt UI 元件：`dashboard/package.json` 的 `build` 改成 `vite build` 之後才跑 `vue-tsc`（Nuxt UI 的 Vue 安裝頁：型別宣告檔只在 Vite 執行時產生，型別檢查放在 build 之後）；`plan.md` 的 build 順序同步。
   - 用處：從乾淨的 clone 跑 `npm run build`，型別檢查讀到完整的 `components.d.ts`，Nuxt UI 元件的屬性與事件參數真的被檢查。
   - 測試：刪掉 `components.d.ts` 與 `auto-imports.d.ts` 後跑 `npm run build`，結束碼 0，且型別檢查讀到的 `components.d.ts` 列出樣板用到的每一個 Nuxt UI 元件；在一個 Nuxt UI 元件上傳錯型別的屬性（scratch 複本），`npm run build` 失敗。
   - 驗收：上述兩項；`npm run build` 結束碼 0。
