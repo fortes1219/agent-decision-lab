@@ -1,0 +1,111 @@
+{
+  "recording": {
+    "trace_id": "retry",
+    "title": "失敗重試",
+    "behavior": "retry",
+    "commit": "d52658f009c01802015d4da82885160b528d6650",
+    "model": "ft-q4_k_m.gguf",
+    "model_sha256": "049cfc8e7a5120555f7f39c27383d8d1650d798a4c5d601b0e97f03b83ca1e3d",
+    "backend": "version: 1.2.0-dev (build 13368, commit 7b923e60a)",
+    "threads": 2,
+    "tool_errors": {
+      "market_data": [
+        "TransientToolError"
+      ]
+    },
+    "tool_delays_s": {},
+    "questions_tried": 1,
+    "questions": [
+      "台積電現在股價多少"
+    ],
+    "supplements": []
+  },
+  "events": [
+    {
+      "seq": 0,
+      "type": "decision",
+      "node": "decide",
+      "branch": null,
+      "attempt": null,
+      "start_ms": 5.631999985780567,
+      "end_ms": 487.56280000088736,
+      "data": {
+        "question": "台積電現在股價多少",
+        "raw_output": "{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"台積電\",\"field\":\"price\"}]}",
+        "valid": true,
+        "calls": [
+          {
+            "action": "market_data",
+            "company": "台積電",
+            "field": "price"
+          }
+        ],
+        "dispatch": [
+          "market_data"
+        ],
+        "then": "respond"
+      }
+    },
+    {
+      "seq": 1,
+      "type": "tool_attempt",
+      "node": "market_data",
+      "branch": "{\"action\": \"market_data\", \"company\": \"台積電\", \"field\": \"price\"}",
+      "attempt": 1,
+      "start_ms": 488.07839999790303,
+      "end_ms": 488.0964999902062,
+      "data": {
+        "call": {
+          "action": "market_data",
+          "company": "台積電",
+          "field": "price"
+        },
+        "ok": false,
+        "error": "TransientToolError"
+      }
+    },
+    {
+      "seq": 2,
+      "type": "tool_attempt",
+      "node": "market_data",
+      "branch": "{\"action\": \"market_data\", \"company\": \"台積電\", \"field\": \"price\"}",
+      "attempt": 2,
+      "start_ms": 989.2364999977872,
+      "end_ms": 989.4226999895182,
+      "data": {
+        "call": {
+          "action": "market_data",
+          "company": "台積電",
+          "field": "price"
+        },
+        "waited_ms": 501.14000000758097,
+        "result": "台積電 股價：467.32 元（示範用假資料）",
+        "ok": true
+      }
+    },
+    {
+      "seq": 3,
+      "type": "end",
+      "node": "respond",
+      "branch": null,
+      "attempt": null,
+      "start_ms": 989.8888999887276,
+      "end_ms": 989.8894999932963,
+      "data": {
+        "outcome": "answered",
+        "rounds": 0,
+        "results": [
+          {
+            "call": {
+              "action": "market_data",
+              "company": "台積電",
+              "field": "price"
+            },
+            "ok": true
+          }
+        ],
+        "reply": "台積電 股價：467.32 元（示範用假資料）"
+      }
+    }
+  ]
+}
