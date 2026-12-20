@@ -1,12 +1,13 @@
 import { computed, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
-import { FIRST_SCREEN_SCORE_ID } from '@/constants';
+import { FIRST_SCREEN_SCORE_ID, reviewNoteOf } from '@/constants';
 import { goBack, useReturnPoint } from '@/composables/useReturnPoint';
 import { useSelection } from '@/composables/useSelection';
 import { useCaseDetailQuery } from '@/queries/use-case-detail-query';
 import { useCaseIndexQuery } from '@/queries/use-case-index-query';
 import { useExperimentsQuery } from '@/queries/use-experiments-query';
 import { useGuideQuery } from '@/queries/use-guide-query';
+import { useRunsQuery } from '@/queries/use-runs-query';
 import type { Selection } from '@/service/schema/selection';
 import { prefillQuestion } from '@/views/playground/composables/handoff';
 import { SCORING_TEXT, VERSION_MODES } from '../constants';
@@ -25,6 +26,7 @@ export function useCaseScoring() {
   const index = useCaseIndexQuery();
   const experiments = useExperimentsQuery();
   const guide = useGuideQuery();
+  const runs = useRunsQuery();
   const { selection, select, show, canShow } = useSelection();
   const router = useRouter();
   const { take, leave } = useReturnPoint();
@@ -68,6 +70,8 @@ export function useCaseScoring() {
   return {
     error: computed(() => index.error.value ?? experiments.error.value),
     scoring,
+    /** Whether the item was checked by hand, from its split's entry in runs.json. */
+    reviewNote: computed(() => reviewNoteOf(runs.data.value?.datasets, item.value?.split)),
     detailError: computed(() => detail.error.value),
     retry: () => detail.refetch(),
     itemId: computed(() => target.value?.itemId),

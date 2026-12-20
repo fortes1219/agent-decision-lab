@@ -2,7 +2,7 @@
 import ItemSwitcher from '@/components/ItemSwitcher.vue';
 import LoadError from '@/components/LoadError.vue';
 import WrittenCall from '@/components/WrittenCall.vue';
-import { LABELLED_NOTE, SPLIT_LABELS } from '@/constants';
+import { SPLIT_LABELS } from '@/constants';
 import { useSelection } from '@/composables/useSelection';
 import AnswerSides from './components/AnswerSides.vue';
 import CheckTable from './components/CheckTable.vue';
@@ -22,6 +22,7 @@ import { useCaseScoring } from './composables/useCaseScoring';
 const {
   error,
   scoring,
+  reviewNote,
   detailError,
   retry,
   itemId,
@@ -133,7 +134,8 @@ const { canShow } = useSelection();
           <SeedResults :rows="scoring.seeds" :baseline="scoring.sides[0]?.id" />
         </TechnicalDetails>
         <p class="text-xs text-muted" data-test="scoring-source">
-          {{ SCORING_TEXT.source }}：{{ SPLIT_LABELS[scoring.split] }} · {{ scoring.itemId }} · {{ LABELLED_NOTE }}
+          {{ SCORING_TEXT.source }}：{{ SPLIT_LABELS[scoring.split] }} · {{ scoring.itemId
+          }}<template v-if="reviewNote"> · {{ reviewNote }}</template>
         </p>
       </template>
     </template>

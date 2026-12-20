@@ -15,6 +15,7 @@ import type {
   Verdict
 } from '@/service/schema/common';
 import { SectionSchema } from '@/service/schema/findings';
+import type { HumanReview } from '@/service/schema/runs';
 
 /** The page shows one screen at a time; the hash names it (spec section 3). */
 export const ScreenSchema = z.enum(['overview', 'examples', 'tests', 'cases', 'results', 'analysis']);
@@ -286,5 +287,17 @@ export const SWITCHER_TEXT = {
   seedOption: (seed: number) => `seed ${seed}`
 };
 
-/** Said wherever items or their labels are shown: nobody has checked them by hand yet. */
-export const LABELLED_NOTE = '題目與標註由模型產生，尚未經人工複核';
+/** Said wherever items or their labels are shown, by whether their split was checked by hand (runs.json). */
+export const REVIEW_NOTES: Record<HumanReview, string> = {
+  not_reviewed: '題目與標註由模型產生，尚未經人工複核',
+  author_reviewed: '題目與標註由模型產生，已由作者逐題複核'
+};
+
+/** The note for a split, from its entry in runs.json; none while that is not read. */
+export const reviewNoteOf = (
+  entries: { split: Split; human_review: HumanReview }[] | undefined,
+  split: Split | undefined
+) => {
+  const review = entries?.find(entry => entry.split === split)?.human_review;
+  return review && REVIEW_NOTES[review];
+};

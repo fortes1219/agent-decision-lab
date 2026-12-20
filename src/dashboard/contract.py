@@ -31,6 +31,8 @@ Num = float | Absent
 Count = int | Absent
 Scalar = str | int | float | bool | None
 Split = Literal["train", "validation", "test", "train_followup", "validation_followup", "test_followup"]
+# Whether a person checked a split's items and labels: nobody yet, or the project's author alone.
+HumanReview = Literal["not_reviewed", "author_reviewed"]
 MetricName = Literal[
     "tool_call_set_exact_match",
     "action_accuracy",
@@ -647,7 +649,7 @@ class DatasetInfo(Strict):
     groups: int
     generation: str
     labeling: str
-    human_review: Literal["not_reviewed"]
+    human_review: HumanReview
     exact_duplicates_across_splits: int
     template_overlap: Literal["not_checked"]
     semantic_similarity: Literal["not_checked"]

@@ -1,8 +1,10 @@
 import { computed } from 'vue';
+import { reviewNoteOf } from '@/constants';
 import { useCaseDetailQuery } from '@/queries/use-case-detail-query';
 import { useCaseIndexQuery } from '@/queries/use-case-index-query';
 import { useGuideQuery } from '@/queries/use-guide-query';
 import { useManifestQuery } from '@/queries/use-manifest-query';
+import { useRunsQuery } from '@/queries/use-runs-query';
 import { countOf, examOf, featuredOf, regressedOf, teachingOf } from './guide';
 
 /**
@@ -13,6 +15,7 @@ export function useGuide() {
   const guide = useGuideQuery();
   const index = useCaseIndexQuery();
   const manifest = useManifestQuery();
+  const runs = useRunsQuery();
   const detail = useCaseDetailQuery(computed(() => index.data.value && featuredOf(index.data.value)));
   const split = computed(() => index.data.value?.showcase.split);
   const countAt = (wanted?: 'train') =>
@@ -27,6 +30,8 @@ export function useGuide() {
     detailError: computed(() => detail.error.value),
     retry: () => detail.refetch(),
     split,
+    /** Whether the shown items were checked by hand, from their split's entry in runs.json. */
+    reviewNote: computed(() => reviewNoteOf(runs.data.value?.datasets, split.value)),
     trainCount: countAt('train'),
     testCount: countAt(),
     teaching: computed(() => guide.data.value && teachingOf(guide.data.value)),

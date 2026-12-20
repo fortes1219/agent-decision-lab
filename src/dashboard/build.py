@@ -841,7 +841,7 @@ def dataset_info(ctx: Context, split: str, prompts_elsewhere: Counter) -> K.Data
         groups=len({r.group_id for r in records}),
         generation=ctx.config.datasets[split].generation,
         labeling="datasets/LABELING.md",
-        human_review="not_reviewed",
+        human_review=ctx.config.datasets[split].human_review,
         exact_duplicates_across_splits=sum(prompts_elsewhere[r.prompt] - own[r.prompt] > 0 for r in records),
         template_overlap="not_checked",
         semantic_similarity="not_checked",
