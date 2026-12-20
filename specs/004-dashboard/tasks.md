@@ -132,6 +132,23 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
 - [x] T017＋T018 Docker 與本機驗證：`deploy/Dockerfile`、`deploy/docker-compose.yml`、`deploy/DEPLOY.md`；本機起得來（Docker Desktop 沒開就先停下回報）、兩個模型以 validation 前 10 題比對 Windows 執行檔的輸出、重啟後恢復、`down` 乾淨。
   - 範圍：`deploy/**`、`dashboard/README.md`、`gateway/**`、`specs/004-dashboard/plan.md`
 
+## Phase 6: 追溯路徑
+
+從統計結果一路點到原始資料：發現異常 → 定位題目 → 查看證據 → 理解錯誤 → 評估改善方式。訓練題庫展示模型學了什麼，測試題庫展示模型學得怎麼樣。
+
+- [ ] T040 彈出層圖層：下拉選單、彈出框、提示框的內容蓋在黏住的題目列、對照列與頁首之上。
+  - 驗收：`npm run build` 結束碼 0；逐題評分的題目選單、往下捲後的「實驗版本」彈出框（逐題評分與訓練題庫對照列）都不被蓋住。
+  - 範圍：`dashboard/vite.config.ts`
+- [ ] T041 測試題庫畫面：逐題案例從深入分析移成頂列的獨立畫面「測試題庫」（`#tests`）。清單改成表格：題目、預期動作、原始模型、微調後（✓／✗）、結果、操作「查看詳情 →」；整列可點、有 hover。打開時預設「原始模型 → 微調後」、版本甲，先列退化（改匯出設定的預設）。這個畫面屬於導覽層：比較組與 seed 改用「原始模型／微調後」「版本甲／乙／丙」，不出現 seed、run ID、E1、B、D；技術名稱放進可展開的技術細節。篩選、狀態、網址照舊。混淆矩陣的格子、差值圖、結論的「看證據」改連到這個畫面。
+  - 驗收：`npm run build` 結束碼 0；1366 與 390 截圖。
+  - 範圍：`configs/dashboard/**`、`src/dashboard/**`、`tests/dashboard/**`、`dashboard/public/data/**`、`dashboard/src/views/cases/**`、`dashboard/src/views/dashboard/**`、`dashboard/src/views/confusion/**`、`dashboard/src/views/comparison/**`、`dashboard/src/views/analysis/**`、`dashboard/src/constants.ts`、`dashboard/src/service/schema/selection.ts`、`dashboard/src/composables/useSelection.ts`、`dashboard/tests/**`
+- [ ] T043 訓練題詳情：訓練題清單加操作欄「查看詳情 →」，整列可點；抽屜顯示訓練原文、教給模型的 JSON 標註、每個工具呼叫的參數表、上一題／下一題，網址帶題號。
+  - 驗收：`npm run build` 結束碼 0；1366 與 390 截圖。
+  - 範圍：`dashboard/src/views/examples/**`、`dashboard/src/components/**`、`dashboard/tests/**`
+- [ ] T044 整體結果追溯：三個數字、三個版本的長條、差值圖每一列都能點進測試題庫並套好條件。原始模型 → 原始模型答錯的題；微調平均與各版本 → 該版本答錯的題；差值 → 改善與退化。新增篩選「哪一邊答對或答錯」（`outcome`）。
+  - 驗收：`npm run build` 結束碼 0；每個入口點一次，落點的篩選與題數對得上畫面上的數字。
+  - 範圍：`dashboard/src/views/comparison/**`、`dashboard/src/views/cases/**`、`dashboard/src/service/schema/selection.ts`、`dashboard/src/views/dashboard/**`、`dashboard/tests/**`
+
 ## 之後再說
 
 - 第 10 節 few-shot 對照（規格標為待決定）。
