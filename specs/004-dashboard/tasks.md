@@ -6,7 +6,7 @@
 
 會改畫面的項目，做完時照 `dashboard/README.md` 的指令（`npm install`、`npm run dev`）打開頁面，看過改到的區塊；回報寫出要打的指令與網址。人照 README 打不開的東西不算做完。畫面項目另附 1440 × 900、1366 × 768、390 寬的截圖（plan 的 Execution limits），並以規格第 1 節的十秒標準自查：第一次打開的人十秒內看不出這頁在測什麼、重點數字是哪一個，就不算做完。
 
-Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再做其他區塊。T009 排在 T020 之後，只匯出一次。規格 v0.6 改資訊架構後，依 T025–T030、T032、T031、T024 的順序做，再做 T007、T008。
+Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再做其他區塊。T009 排在 T020 之後，只匯出一次。規格 v0.6 改資訊架構後，依 T025–T030、T032、T033、T031、T024 的順序做，再做 T007、T008。
 
 會改畫面的項目另外逐畫面檢查規格第 3 節的「同時看得到」表，並自查：讀者要先聽人解釋 seed、組別代號或 run ID 才能用，或導覽層出現 LoRA、組別代號、run ID、seed，就不算做完。
 
@@ -81,6 +81,11 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 測試：換資料夾那一步失敗時，舊資料夾的每個檔都還在且內容不變、沒有留下暫存資料夾；成功時輸出與現在相同。
   - 驗收：`uv run pytest tests/dashboard` 通過；`uv run --no-sync python -m src.dashboard.export --check` 結束碼 0。
   - 範圍：`src/dashboard/export.py`、`tests/dashboard/test_export.py`
+- [ ] T033 型別檢查看得到 Nuxt UI 元件：`dashboard/package.json` 的 `build` 改成 `vite build` 之後才跑 `vue-tsc`（Nuxt UI 的 Vue 安裝頁：型別宣告檔只在 Vite 執行時產生，型別檢查放在 build 之後）；`plan.md` 的 build 順序同步。
+  - 用處：從乾淨的 clone 跑 `npm run build`，型別檢查讀到完整的 `components.d.ts`，Nuxt UI 元件的屬性與事件參數真的被檢查。
+  - 測試：刪掉 `components.d.ts` 與 `auto-imports.d.ts` 後跑 `npm run build`，結束碼 0，且型別檢查讀到的 `components.d.ts` 列出樣板用到的每一個 Nuxt UI 元件；在一個 Nuxt UI 元件上傳錯型別的屬性（scratch 複本），`npm run build` 失敗。
+  - 驗收：上述兩項；`npm run build` 結束碼 0。
+  - 範圍：`dashboard/package.json`
 - [ ] T031 逐題評分改版：`views/cases` 改成規格第 4.7 節「逐題評分」（題目區固定在上方、兩邊答案與「為什麼」、版本按鈕、三個版本並排、配對訓練題卡、技術明細可展開、捷徑、篩選外題目的摘要）。
   - 用處：讀者不用讀五列檢查就知道哪個值錯了、應該是什麼。
   - 測試：資料替換；「為什麼」的句型與欄位片段（多做、少做、格式錯誤、動作不對、參數不對、全部符合）；換版本保留題號、原始模型與篩選；慢請求不蓋過新選取；篩選外題目顯示摘要與清除；配對訓練題卡只在導覽那題出現；展開全部明細後題目區仍在畫面內；語法失敗與無效輸出的既有判定；鍵盤可換題、換版本、看明細、返回。
