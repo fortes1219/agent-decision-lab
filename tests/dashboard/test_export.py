@@ -542,3 +542,25 @@ def test_the_two_variants_differ_in_their_training_items_and_guide(built, tmp_pa
     for name in ("training-examples.json", "guide.json"):
         assert doc(a, name) != doc(b, name)
     assert doc(a, "training-examples.json")["action_counts"] != doc(b, "training-examples.json")["action_counts"]
+
+
+def test_every_cell_carries_its_plain_name_from_the_config(built):
+    root, files = built
+    plain = yaml.safe_load((root / "configs" / "dashboard" / "dashboard.yaml").read_text(encoding="utf-8"))["plain_labels"]
+    for experiment in doc(files, "experiments.json")["experiments"]:
+        for cell in experiment["cells"]:
+            assert cell["plain_label"] == plain[experiment["id"]][cell["id"]]
+
+
+PLAIN_STOPS = {
+    "a cell without a plain name": (lambda c: c["plain_labels"]["followup"].pop("old"), "plain_labels has no name for followup old"),
+    "a plain name that says LoRA": (set_in("plain_labels", "followup", "new", "重訓 LoRA"), "plain_labels.followup.new"),
+}
+
+
+@pytest.mark.parametrize("case", PLAIN_STOPS)
+def test_a_plain_name_that_is_missing_or_technical_stops_the_export(root, case):
+    change, message = PLAIN_STOPS[case]
+    edit_config(root, change)
+    with pytest.raises(SourceError, match=message):
+        export(root)

@@ -27,6 +27,15 @@ cell_labels:
   e6a: {hf-base: 原始模型 Transformers, base-f16: 原始模型 llama.cpp F16, base-q4: 原始模型 Q4_K_M, hf-ft: 重訓模型 Transformers, ft-f16: 重訓模型 llama.cpp F16, ft-q4: 重訓模型 Q4_K_M}
   e6a-followup: {hf-ft: 重訓模型 Transformers, base-f16: 原始模型 llama.cpp F16, base-q4: 原始模型 Q4_K_M, ft-f16: 重訓模型 llama.cpp F16, ft-q4: 重訓模型 Q4_K_M}
 
+# Each cell's name where the page speaks plainly (the guide, the training items, the item scoring and
+# the results): no LoRA, group letter, run ID or seed. The analysis keeps cell_labels.
+plain_labels:
+  e1: {A: 原始模型（不限制格式）, B: 原始模型, C: 微調後（不限制格式）, D: 微調後}
+  followup: {old: 微調後, new: 重訓後}
+  followup-regression: {old: 微調後, new: 重訓後}
+  e6a: {hf-base: 原始模型（Transformers）, base-f16: 原始模型（llama.cpp F16）, base-q4: 原始模型（Q4_K_M）, hf-ft: 重訓後（Transformers）, ft-f16: 重訓後（llama.cpp F16）, ft-q4: 重訓後（Q4_K_M）}
+  e6a-followup: {hf-ft: 重訓後（Transformers）, base-f16: 原始模型（llama.cpp F16）, base-q4: 原始模型（Q4_K_M）, ft-f16: 重訓後（llama.cpp F16）, ft-q4: 重訓後（Q4_K_M）}
+
 grid:
   experiment: e1
   columns: [不限制格式, 限制 JSON 格式]

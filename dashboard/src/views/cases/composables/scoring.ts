@@ -23,7 +23,7 @@ import {
   SCORING_TEXT,
   type Check
 } from '../constants';
-import { answersOf, plainNameOf } from './answers';
+import { answersOf } from './answers';
 
 type Entry = ReturnType<typeof rowsAt>[number];
 
@@ -197,7 +197,7 @@ function countsOf(experiments: Experiments, experimentId: string, side: Decision
     ? [
         {
           id: side.id,
-          name: plainNameOf(experiments, side),
+          name: side.plain,
           run: side.run,
           exact: counts.exact,
           total: counts.total,
@@ -240,7 +240,7 @@ export function scoringOf(
     status: STATUS_STYLES[row.status],
     sides,
     read: detail && readOf(detail, pair.baseline, pair.candidate),
-    answers: answersOf(experiments, sides, detail),
+    answers: answersOf(sides, detail),
     seeds: seedRowsOf(item, comparison, seed),
     counts: sides.flatMap(side => countsOf(experiments, pair.comparison.experiment, side))
   };

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EXACT_VERDICTS, FIRST_SCREEN_SCORE_ID, STATUS_STYLES } from '@/constants';
 import { getCaseDetail, type CaseDetail, type RunDetail } from '@/service/api/data';
-import { ANSWER_TEXT, SCORING_TEXT, SIDE_NAMES, VERSION_MODES, WHY_TEXT } from '@/views/cases/constants';
+import { ANSWER_TEXT, SCORING_TEXT, VERSION_MODES, WHY_TEXT } from '@/views/cases/constants';
 import DashboardPage from '@/views/dashboard/DashboardPage.vue';
 import { serveFixture } from '../../helpers/api';
 import { documentsOf, fixtureData, fixtureDetail, type FixtureData, type Variant } from '../../helpers/fixtures';
@@ -140,6 +140,26 @@ function bothSidesOf(variant: Variant) {
   return { ...found, named, other };
 }
 
+/** The plain names of a comparison's two cells, baseline first, as the export gives them. */
+function plainNamesOf(data: FixtureData, id: string) {
+  const comparison = data.experiments.comparisons.find(candidate => candidate.id === id);
+  const cells = data.experiments.experiments.find(experiment => experiment.id === comparison?.experiment)?.cells ?? [];
+  return [comparison?.baseline, comparison?.candidate].map(
+    cellId => cells.find(cell => cell.id === cellId)?.plain_label
+  );
+}
+
+/** The first item of a comparison at its first seed, as a link to its scoring. */
+function firstLinkOf(data: FixtureData, id: string) {
+  const found = data.caseIndex.items.flatMap(item =>
+    item.comparisons.filter(row => row.comparison === id).map(row => ({ item, row }))
+  )[0];
+  if (!found) {
+    throw new Error(`fixture has no item in ${id}`);
+  }
+  return `/?cmp=${id}&split=${found.item.split}&seed=${found.row.seed}&item=${found.item.item_id}#cases`;
+}
+
 const otherAction = (run: RunDetail) =>
   run.pairs.some(pair => pair.gold && pair.prediction && pair.gold.action !== pair.prediction.action);
 
@@ -158,8 +178,9 @@ describe('the scoring of one item', () => {
       expect(textOf(section, 'scoring-item')).toBe(featured.item_id);
       expect(textOf(section, 'scoring-status')).toBe(STATUS_STYLES[entry.row.status].label);
       expect(textOf(section, 'scoring-prompt')).toContain(entry.detail.prompt);
+      const names = plainNamesOf(data, MAIN);
       sidesOf(entry).forEach(({ side, run }, index) => {
-        expect(textOf(section, `answer-name-${side}`)).toContain(SIDE_NAMES[index]);
+        expect(textOf(section, `answer-name-${side}`)).toContain(names[index]);
         expect(textOf(section, `answer-score-${side}`)).toContain(
           EXACT_VERDICTS[entry.item.runs[run]?.exact ? 'true' : 'false'].score
         );
@@ -271,6 +292,33 @@ describe('the scoring of one item', () => {
     expect(textOf(section, 'raw-json-B')).toBe(raw);
     expect(byTest(section, 'raw-json-B')?.querySelector('b')).toBeNull();
   });
+});
+
+describe('the names of the two columns', () => {
+  it.each([MAIN, 'followup-regression-old..followup-regression-new', 'e1-C..e1-D', 'e6a-ft-f16..e6a-ft-q4'])(
+    'reads both plain names of %s from the export: an edited copy shows its own names',
+    async comparison => {
+      const { data, section } = await scoringAt('a', firstLinkOf(fixtureData('a'), comparison), edited =>
+        edited.experiments.experiments.forEach(experiment =>
+          experiment.cells.forEach(cell => Object.assign(cell, { plain_label: `${experiment.id} 的 ${cell.id} 格` }))
+        )
+      );
+      const [baseline, candidate] = plainNamesOf(data, comparison);
+      expect(textOf(section, 'answer-name-baseline')).toContain(baseline);
+      expect(textOf(section, 'answer-name-candidate')).toContain(candidate);
+      expect(textOf(section, 'point-rule')).toContain(candidate);
+    }
+  );
+
+  it.each(['followup-regression-old..followup-regression-new', 'e1-C..e1-D', 'e6a-ft-f16..e6a-ft-q4'])(
+    'names the two columns of %s apart and without LoRA',
+    async comparison => {
+      const { section } = await scoringAt('a', firstLinkOf(fixtureData('a'), comparison));
+      const names = ['baseline', 'candidate'].map(side => textOf(section, `answer-name-${side}`));
+      expect(names[0]).not.toBe(names[1]);
+      expect(guideText(section)).not.toMatch(/LoRA/);
+    }
+  );
 });
 
 describe('the paired training item', () => {

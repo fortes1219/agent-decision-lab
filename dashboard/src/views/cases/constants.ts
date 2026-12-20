@@ -45,9 +45,6 @@ export const SCORING_TEXT = {
   notFound: (item: string) => `找不到題目 ${item}：它不在這組比較所選的 seed 裡。請從選單另選一題。`
 };
 
-/** The 2×2 grid's rows in plain words: the base model's row first, then the fine-tuned row (spec section 2.7). */
-export const SIDE_NAMES = ['原始模型', '微調後'];
-
 /** The arguments a call is written with, as the "why" sentence names them, in the order a call is written. */
 export const ARGUMENT_NAMES = [
   { field: 'company', name: '公司' },

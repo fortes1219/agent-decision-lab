@@ -1,17 +1,8 @@
 import { DOC_TYPE_LABELS, EXACT_VERDICTS, MARKET_FIELD_LABELS, MISSING_ASK_LABELS } from '@/constants';
 import { labelOf, runViewOf, sentencesOf, type DecisionSide } from '@/composables/decision';
-import type {
-  Call,
-  CaseDetail,
-  CaseIndex,
-  Experiments,
-  Guide,
-  IndexItem,
-  PairDetail,
-  RunDetail
-} from '@/service/api/data';
+import type { Call, CaseDetail, CaseIndex, Guide, IndexItem, PairDetail, RunDetail } from '@/service/api/data';
 import { DocTypeSchema, MarketFieldSchema, MissingInfoSchema } from '@/service/schema/common';
-import { ANSWER_TEXT, ARGUMENT_NAMES, SIDE_NAMES, VERSION_MODES, WHY_TEXT } from '../constants';
+import { ANSWER_TEXT, ARGUMENT_NAMES, VERSION_MODES, WHY_TEXT } from '../constants';
 
 /**
  * What the scoring says about each side in plain words (spec 4.7, 逐題評分): who answered, what it
@@ -66,22 +57,13 @@ export function whyOf(run: RunDetail) {
   return clauses.length ? clauses.join('。') : WHY_TEXT.match;
 }
 
-/**
- * A side's plain name: on the 2×2 grid the base model's row is the original model and the other
- * row is the fine-tuned one; another experiment keeps its cell's name.
- */
-export function plainNameOf(experiments: Experiments, side: DecisionSide) {
-  const rowIndex = experiments.grid.rows.findIndex(row => row.label === side.model);
-  return SIDE_NAMES[rowIndex] ?? side.model;
-}
-
 /** Both sides as the scoring shows them: the plain name, the verdict, what it did and why. */
-export const answersOf = (experiments: Experiments, sides: DecisionSide[], detail?: CaseDetail) =>
+export const answersOf = (sides: DecisionSide[], detail?: CaseDetail) =>
   sides.map(side => {
     const run = detail?.runs[side.run];
     return {
       id: side.id,
-      name: plainNameOf(experiments, side),
+      name: side.plain,
       verdict: side.verdict,
       view: side.detail,
       why: run && whyOf(run)

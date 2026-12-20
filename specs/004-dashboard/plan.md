@@ -127,6 +127,7 @@ tests/dashboard/            # 匯出的 pytest
 - 匯出時逐題核對索引與明細：鍵唯一、路徑不衝突、四類題數合計等於配對題數，否則停止。
 - 首屏預選：`dashboard.yaml` 的 `showcase` 有 `experiment`、`pair`（寫法同 `cases.default`），以及 `featured`、`regressed` 兩筆，各自是 `{seed, item}`（`featured` 是 te-0121 seed 17，`regressed` 是 te-0243 seed 17）。匯出成 `cases/index.json` 的 `showcase`：比較 ID、split，與兩筆 `{seed, item_id}`。任一筆不在索引裡，或 `regressed` 那筆在該比較組與 seed 的狀態不是 `regressed`，就停止。
 - 題數：`experiments.json` 每格加 `counts`，每個 run 一筆：`run`、`total`、`exact`、`valid`、`valid_not_exact`。由逐題的 `exact` 與 `valid` 旗標計數。比率由同一批逐題結果重算並與 `metrics.json` 比對，不一致時匯出已經停止，所以題數不另設停止條件，由測試確認題數與比率乘回題數一致。
+- 白話名稱：`dashboard.yaml` 的 `plain_labels` 給每個實驗的每一格一個導覽層名稱，匯出成 `experiments.json` 每格的 `plain_label`。缺任何一格，或名稱含「LoRA」，匯出停止。深入分析照舊用 `cell_labels`。
 
 **訓練題庫與導覽設定**
 
@@ -216,6 +217,7 @@ flowchart LR
   - 上方：捷徑讀 `guide.shortcuts`；搜尋用 `ItemSwitcher`，目前題目不在篩選內時以索引的摘要顯示「摘要 · 不在目前篩選內」。
   - 題目區用 `sticky top-0`。版本按鈕讀 `guide.versions`，每顆的分數取索引該 run 的 `exact`；三個版本的動作不同時，列出三個 run 的 `normalized`。
   - 配對訓練題卡只在題目等於 `showcase.featured` 時顯示。
+  - 兩欄與「這一分怎麼算」的名稱讀該格的 `plain_label`，不從 2×2 的列名推。
   - 「為什麼」那句由 `views/cases/composables/verdict.ts` 產生：句型表以配對規則為 key（`missed`、`extra`、`format_error`；其餘看 `different_fields` 是否含 `action`）；欄位表以 `Call` 的欄位名稱為 key，產生「應該是 X，模型填了 Y」，用 `CALL_JOINER` 接起來。
   - 技術明細用 `UCollapsible`，內含既有的檢查表、原始輸出、比較組與 run ID。檢查列沿用既有的表：語法失敗時，Schema、動作、參數三列回「未能判定」；Schema 失敗時，動作與參數兩列寫「無效輸出，視為零次呼叫」；整題完全命中列一律取索引的 `exact`；參數列只在動作相同的配對上判定。
   - 原始 JSON 以文字插值呈現，不用 `v-html`。結果區加 `aria-live="polite"`。導覽與評分共用的呼叫寫法、判決與格子名稱放在 `src/composables/decision.ts`。

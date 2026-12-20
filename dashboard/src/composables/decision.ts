@@ -86,16 +86,23 @@ const gridRowOf = (experiments: Experiments, experimentId: string, cellId: strin
     ? experiments.grid.rows.find(row => row.cells.includes(cellId))
     : undefined;
 
-const cellLabelOf = (experiments: Experiments, experimentId: string, cellId: string) =>
-  experiments.experiments.find(experiment => experiment.id === experimentId)?.cells.find(cell => cell.id === cellId)
-    ?.label ?? cellId;
+const cellOf = (experiments: Experiments, experimentId: string, cellId: string) =>
+  experiments.experiments.find(experiment => experiment.id === experimentId)?.cells.find(cell => cell.id === cellId);
 
-/** A cell's names as the 2×2 grid gives them: the model's row and the setting's column. */
+/** A cell's label and plain name; a cell the export lacks is named by its id. */
+const labelsOf = (cellId: string, cell: ReturnType<typeof cellOf>) =>
+  cell ? { label: cell.label, plain: cell.plain_label } : { label: cellId, plain: cellId };
+
+/**
+ * A cell's names: the model's row and the setting's column as the 2×2 grid gives them, else the
+ * cell's label; and its plain name for the plain-language screens.
+ */
 export function cellNameOf(experiments: Experiments, experimentId: string, cellId: string) {
   const row = gridRowOf(experiments, experimentId, cellId);
+  const { label, plain } = labelsOf(cellId, cellOf(experiments, experimentId, cellId));
   return row
-    ? { id: cellId, model: row.label, setting: experiments.grid.columns[row.cells.indexOf(cellId)] }
-    : { id: cellId, model: cellLabelOf(experiments, experimentId, cellId), setting: undefined };
+    ? { id: cellId, plain, model: row.label, setting: experiments.grid.columns[row.cells.indexOf(cellId)] }
+    : { id: cellId, plain, model: label, setting: undefined };
 }
 export type CellName = ReturnType<typeof cellNameOf>;
 
