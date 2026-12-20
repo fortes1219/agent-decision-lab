@@ -1,0 +1,300 @@
+{"id":"te-0001","output":"{\"tool_calls\":[ \"market_data\", \"company\", \"price\" ] }"}
+{"id":"te-0002","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0003","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"興興\",\"field\":\"price\"}"}
+{"id":"te-0004","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"堤維西\",\"field\":\"price\",\"time_range\":\"最近\"}"}
+{"id":"te-0005","output":"{\"tool_calls\":[ \"market_data\", \"company\", \"price\" ] }"}
+{"id":"te-0006","output":"{\"tool_calls\":[\"market_data\",\"company\",\"price\"]}"}
+{"id":"te-0007","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"宏全\",\"field\":\"price\"}"}
+{"id":"te-0008","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"信驊\",\"field\":\"price\"}"}
+{"id":"te-0009","output":"{\"tool_calls\":[\"market_data\",\"price\"]}"}
+{"id":"te-0010","output":"{\"tool_calls\":[\"market_data\",\"price\"]}"}
+{"id":"te-0011","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"上銀\",\"field\":\"price\"}"}
+{"id":"te-0012","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"儒鴻\",\"field\":\"close\"}"}
+{"id":"te-0013","output":"{\"tool_calls\":[ \"market_data\", \"price\", \"上周五\"] }"}
+{"id":"te-0014","output":"{\"tool_calls\":[ \"market_data\", \"date\", \"price\"] }"}
+{"id":"te-0015","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"黑松\",\"field\":\"price\"}"}
+{"id":"te-0016","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"健策\",\"field\":\"price\",\"time_range\":\"3个月前\"}"}
+{"id":"te-0017","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0018","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"發哥\"}"}
+{"id":"te-0019","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0020","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"護國神山\",\"field\":\"price\"}"}
+{"id":"te-0021","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"小七\",\"field\":\"price\"}"}
+{"id":"te-0022","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0023","output":"{\"tool_calls\":[ \"market_data\", \"company\", \"price\" ] }"}
+{"id":"te-0024","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"2308\",\"field\":\"price\"}"}
+{"id":"te-0025","output":"{\"tool_calls\":[\"market_data\",\"price\"]}"}
+{"id":"te-0026","output":"{\"tool_calls\":[\"market_data\",\"company\"]}"}
+{"id":"te-0027","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"豐泰\",\"field\":\"volume\"}"}
+{"id":"te-0028","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\",\"market_data\"]}"}
+{"id":"te-0029","output":"{\"action\":\"market_data\",\"company\":\"官田鋼\",\"field\":\"volume\"}"}
+{"id":"te-0030","output":"{\"action\":\"market_data\",\"company\":\"東哥遊艇\",\"field\":\"volume\"}"}
+{"id":"te-0031","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"威剛\",\"field\":\"volume\"}"}
+{"id":"te-0032","output":"{\"action\":\"market_data\",\"company\":\"海光\",\"field\":\"volume\"}"}
+{"id":"te-0033","output":"{\"tool_calls\":[\"retrieve\",\"market_data\",\"volume\"]}"}
+{"id":"te-0034","output":"{\"tool_calls\":[\"market_data\",\"volume\"]}"}
+{"id":"te-0035","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0036","output":"{\"tool_calls\":[\"retrieve\",\"volume\"]}"}
+{"id":"te-0037","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"華邦\",\"field\":\"volume\"}"}
+{"id":"te-0038","output":"{\"action\":\"market_data\",\"company\":\"京元電\",\"field\":\"volume\"}"}
+{"id":"te-0039","output":"{\"action\":\"market_data\",\"company\":\"3231\",\"field\":\"volume\"}"}
+{"id":"te-0040","output":"{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"Acer\",\"field\":\"volume\"}]}"}
+{"id":"te-0041","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"台灣大哥大\",\"field\":\"volume\"}"}
+{"id":"te-0042","output":"{\"tool_calls\":[ \"market_data\", \"change\", \"today\"] }"}
+{"id":"te-0043","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"台燿\",\"field\":\"change\"}"}
+{"id":"te-0044","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0045","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"聚亨\",\"field\":\"change\"}"}
+{"id":"te-0046","output":"{\"tool_calls\":[\"market_data\",\"change\"]}"}
+{"id":"te-0047","output":"{\"tool_calls\":[ \"market_data\", \"change\", \"volume\" ] }"}
+{"id":"te-0048","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0049","output":"{\"tool_calls\":[\"market_data\",\"change\"]}"}
+{"id":"te-0050","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"麗清\",\"field\":\"change\"}"}
+{"id":"te-0051","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0052","output":"{\"tool_calls\":[\"market_data\",\"change\"]}"}
+{"id":"te-0053","output":"{\"tool_calls\":[ \"market_data\", \"change\", \"volume\", \"change\"] }"}
+{"id":"te-0054","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0055","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"凌群\",\"field\":\"change\"}"}
+{"id":"te-0056","output":"{\"tool_calls\":[ \"market_data\", \"change\", \"today\"] }"}
+{"id":"te-0057","output":"{\"tool_calls\":[ \"market_data\", \"change\", \"volume\" ] }"}
+{"id":"te-0058","output":"{\"tool_calls\":[ \"market_data\", \"change\"] }"}
+{"id":"te-0059","output":"{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"2603\",\"field\":\"change\"}]}"}
+{"id":"te-0060","output":"{\"tool_calls\":[\"market_data\",\"change\"]}"}
+{"id":"te-0061","output":"{\"tool_calls\":[(\"market_data\",\"price\",\"change\",\"8446\")]}"}
+{"id":"te-0062","output":"{\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"茂順\"}"}
+{"id":"te-0063","output":"{\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"光寶科\"}"}
+{"id":"te-0064","output":"{\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"新保\"}"}
+{"id":"te-0065","output":"{\"action\":\"market_data\",\"company\":\"中興電\",\"field\":\"EPS\"}"}
+{"id":"te-0066","output":"{\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"永豐金\"}"}
+{"id":"te-0067","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0068","output":"{\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"台航\"}"}
+{"id":"te-0069","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0070","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0071","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\",\"research\"]}"}
+{"id":"te-0072","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0073","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\",\"research\"]}"}
+{"id":"te-0074","output":"{\"action\":\"market_data\",\"company\":\"supermarket\",\"field\":\"revenue\"}"}
+{"id":"te-0075","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0076","output":"{\"action\":\"market_data\",\"company\":\"longrun海運\",\"field\":\"EPS\"}"}
+{"id":"te-0077","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\",\"research\"]}"}
+{"id":"te-0078","output":"{\"tool_calls\":[\"retrieve\",\"news\"]}"}
+{"id":"te-0079","output":"{\"tool_calls\":[ \"market_data\", \"news\", \"research\", \"financial_report\", \"clarify\", \"out_of_scope\"] }"}
+{"id":"te-0080","output":"{\"tool_calls\":[\"retrieve\",\"news\"]}"}
+{"id":"te-0081","output":"{\"tool_calls\":[\"retrieve\",\"news\"]}"}
+{"id":"te-0082","output":"{\"tool_calls\":[],\"action\":\"clarify\",\"company\":\"晶華\",\"time_range\":\"最近\"}"}
+{"id":"te-0083","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"江興鍛\",\"field\":\"news\"}"}
+{"id":"te-0084","output":"{\"tool_calls\":[\"retrieve\",\"news\"]}"}
+{"id":"te-0085","output":"{\"tool_calls\":[ \"retrieve\", \"news\", \"research\", \"company:扬秦\" ]}"}
+{"id":"te-0086","output":"{\"tool_calls\":[\"retrieve\",\"news\"]}"}
+{"id":"te-0087","output":"{\"tool_calls\":[\"retrieve\",\"news\"]}"}
+{"id":"te-0088","output":"{\"tool_calls\":[\"retrieve\",\"news\"]}"}
+{"id":"te-0089","output":"{\"tool_calls\":[ \"market_data\", \"news\" ]}"}
+{"id":"te-0090","output":"{\"tool_calls\":[\"market_data\",\"news\"]}"}
+{"id":"te-0091","output":"{\"action\":\"news\",\"company\":\"2618\"}"}
+{"id":"te-0092","output":"{\"tool_calls\":[],\"action\":\"retrieve\",\"doc_type\":\"research\",\"company\":\"奇鋐\"}"}
+{"id":"te-0093","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"嘉澤\",\"field\":\"research\",\"time_range\":\"最近\"}"}
+{"id":"te-0094","output":"{\"tool_calls\":[ \"clarify\", \"out_of_scope\"] }"}
+{"id":"te-0095","output":"{\"tool_calls\":[\"retrieve\",\"research\",\"news\"]}"}
+{"id":"te-0096","output":"{\"tool_calls\":[ \"market_data\", \"analysis\", \"company\", \"change\" ] }"}
+{"id":"te-0097","output":"{\"tool_calls\":[ \"retrieve\", \"research\", \"financial_report\", \"market_data\", \"clarify\", \"out_of_scope\"] }"}
+{"id":"te-0098","output":"{\"tool_calls\":[],\"time_range\":\"最近\"}"}
+{"id":"te-0099","output":"{\"tool_calls\":[],\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"豆府\"}"}
+{"id":"te-0100","output":"{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"緯穎\",\"field\":\"target_price\"}]}"}
+{"id":"te-0101","output":"{\"tool_calls\":[\"market_data\",\"analysis\"]}"}
+{"id":"te-0102","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"大立光電\",\"field\":\"target_price\"}"}
+{"id":"te-0103","output":"{\"tool_calls\":[ \"retrieve\",\"research\",\"financial_report\",\"company:5274\"] }"}
+{"id":"te-0104","output":"{\"tool_calls\":[\"retrieve\",\"research\",\"out_of_scope\"]}"}
+{"id":"te-0105","output":"{\"action\":\"retrieve\",\"doc_type\":\"research\",\"company\":\"中信金控\"}"}
+{"id":"te-0106","output":"{\"tool_calls\":[\"retrieve\",\"news\",\"research\",\"company\"]}"}
+{"id":"te-0107","output":"{\"action\":\"retrieve\",\"doc_type\":\"research\",\"company\":\"電動車供應鏈\"}"}
+{"id":"te-0108","output":"{\"tool_calls\":[],\"action\":\"retrieve\",\"doc_type\":\"news\",\"company\":\"航運業\"}"}
+{"id":"te-0109","output":"{\"tool_calls\":[\"retrieve\",\"research\",\"financial_report\",\"out_of_scope\"]}"}
+{"id":"te-0110","output":"{\"tool_calls\":[\"retrieve\",\"news\",\"research\"]}"}
+{"id":"te-0111","output":"{\"tool_calls\":[ \"market_data\", \"news\" ]}"}
+{"id":"te-0112","output":"{\"tool_calls\":[],\"time_range\":\"最近\"}"}
+{"id":"te-0113","output":"{\"tool_calls\":[],\"action\":\"retrieve\",\"doc_type\":\"research\",\"company\":\"生技\"}"}
+{"id":"te-0114","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"碳費\"}"}
+{"id":"te-0115","output":"{\"tool_calls\":[\"retrieve\",\"research\",\"financial_report\",\"company\"]}"}
+{"id":"te-0116","output":"{\"tool_calls\":[\"retrieve\",\"news\",\"research\",\"company\"]}"}
+{"id":"te-0117","output":"{\"tool_calls\":[\"retrieve\",\"research\"]}"}
+{"id":"te-0118","output":"{\"tool_calls\":[ \"market_data\", \"company\", \"price\" ]}"}
+{"id":"te-0119","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0120","output":"{\"tool_calls\":[\"retrieve\",\"market_data\",\"volume\"]}"}
+{"id":"te-0121","output":"{\"tool_calls\":[\"market_data\",\"change\"]}"}
+{"id":"te-0122","output":"{\"tool_calls\":[(\"market_data\",\"收盤價\",null)]}"}
+{"id":"te-0123","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"泡麵\"}"}
+{"id":"te-0124","output":"{\"tool_calls\":[(\"market_data\",\"成交量\",null)])}"}
+{"id":"te-0125","output":"{\"tool_calls\":[ \"market_data\", \"change\" ] }"}
+{"id":"te-0126","output":"{\"tool_calls\":[\"market_data\",\"company\"]}"}
+{"id":"te-0127","output":"{\"tool_calls\":[ \"market_data\", \"change\"] }"}
+{"id":"te-0128","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0129","output":"{\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"去年第四季\"}"}
+{"id":"te-0130","output":"{\"tool_calls\":[],\"action\":\"retrieve\",\"doc_type\":\"news\",\"company\":\"它的\"}"}
+{"id":"te-0131","output":"{\"action\":\"retrieve\",\"doc_type\":\"research\",\"company\":\"鞋廠\"}"}
+{"id":"te-0132","output":"{\"action\":\"market_data\",\"company\":\"公司\"}"}
+{"id":"te-0133","output":"{\"action\":\"market_data\",\"company\":\"EPS\"}"}
+{"id":"te-0134","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"revenue\" ]}"}
+{"id":"te-0135","output":"{\"action\":\"retrieve\",\"doc_type\":\"news\",\"company\":\"machine壳\"}"}
+{"id":"te-0136","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"news\" ] }"}
+{"id":"te-0137","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"research\", \"out_of_scope\"] }"}
+{"id":"te-0138","output":"{\"tool_calls\":[ \"market_data\", \"company\", \"status\" ] }"}
+{"id":"te-0139","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"智原\"}"}
+{"id":"te-0140","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0141","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"research\", \"out_of_scope\"] }"}
+{"id":"te-0142","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0143","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"群創\",\"field\":\"current\"}"}
+{"id":"te-0144","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0145","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0146","output":"{\"tool_calls\":[ \"market_data\", \"out_of_scope\"] }"}
+{"id":"te-0147","output":"{\"tool_calls\":[],\"action\":\"clarify\",\"company\":\"发哥\"}"}
+{"id":"te-0148","output":"{\"tool_calls\":[],\"time_range\":\"最近\"}"}
+{"id":"te-0149","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"research\", \"out_of_scope\"] }"}
+{"id":"te-0150","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0151","output":"{\"tool_calls\":[ \"market_data\", \"change\", \"time_range\" ] }"}
+{"id":"te-0152","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"台肥\",\"field\":\"change\"}"}
+{"id":"te-0153","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"第一金\",\"field\":\"change\"}"}
+{"id":"te-0154","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"新麥\",\"field\":\"change\"}"}
+{"id":"te-0155","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0156","output":"{\"tool_calls\":[\"market_data\",\"change\"]}"}
+{"id":"te-0157","output":"{\"tool_calls\":[ \"market_data\", \"company\", \"financial_report\" ] }"}
+{"id":"te-0158","output":"{\"tool_calls\":[ \"market_data\", \"news\", \"research\", \"financial_report\", \"clarify\", \"out_of_scope\"] }"}
+{"id":"te-0159","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0160","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0161","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0162","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0163","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"news\" ]}"}
+{"id":"te-0164","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0165","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"research\"] }"}
+{"id":"te-0166","output":"{\"tool_calls\":[ \"market_data\", \"status\", \"analysis\" ] }"}
+{"id":"te-0167","output":"{\"tool_calls\":[ \"market_data\", \"retrieve\", \"financial_report\", \"clarify\", \"out_of_scope\"] }"}
+{"id":"te-0168","output":"{\"tool_calls\":[\"market_data\",\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0169","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0170","output":"{\"tool_calls\":[ \"market_data\", \"change\"] }"}
+{"id":"te-0171","output":"{\"tool_calls\":[\"market_data\",\"change\"]}"}
+{"id":"te-0172","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0173","output":"{\"tool_calls\":[ \"market_data\", \"out_of_scope\"] }"}
+{"id":"te-0174","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0175","output":"{\"tool_calls\":[],\"message\":\"抱歉，我不能执行这个请求。\"}"}
+{"id":"te-0176","output":"{\"tool_calls\":[\"market_data\",\"news\",\"out_of_scope\"]}"}
+{"id":"te-0177","output":"{\"tool_calls\":[],\"message\":\"無法生成符合要求的JSON\"}"}
+{"id":"te-0178","output":"{\"tool_calls\":[],\"message\":\"抱歉，我不能提供基金公司的广告标语。\"}"}
+{"id":"te-0179","output":"```json\n{\n  \"tool_calls\": [\n    {\n      \"action\": \"market_data\",\n      \"company\": \"馬來西亞\",\n      \"field\": \"price\"\n    },\n    {\n      \"action\": \"market_data\",\n      \"company\": \"馬來西亞\",\n      \"field\": \""}
+{"id":"te-0180","output":"{\"tool_calls\":[\"market_data\",\"out_of_scope\"]}"}
+{"id":"te-0181","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"台積電\",\"field\":\"logo\"}"}
+{"id":"te-0182","output":"{\"tool_calls\":[\"market_data\",\"retrieve\"]}"}
+{"id":"te-0183","output":"{\"tool_calls\":[],\"out_of_scope\"}"}
+{"id":"te-0184","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0185","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"退休金公司\",\"field\":\"investment\"}"}
+{"id":"te-0186","output":"{\"tool_calls\":[\"market_data\",\"financial_report\",\"research\"]}"}
+{"id":"te-0187","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"retrieve\", \"research\", \"clarify\", \"out_of_scope\" ] }"}
+{"id":"te-0188","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0189","output":"{\"tool_calls\":[\"market_data\",\"retrieve\",\"clarify\"]}"}
+{"id":"te-0190","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0191","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"聯發科\",\"field\":\"price\",\"time_range\":\"最近\"}"}
+{"id":"te-0192","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"金融股\",\"field\":\"change\"}"}
+{"id":"te-0193","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"change\"] }"}
+{"id":"te-0194","output":"{\"tool_calls\":[],\"time_range\":\"最近\",\"metric\":\"漲跌\"}"}
+{"id":"te-0195","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"多頭\"}"}
+{"id":"te-0196","output":"{\"tool_calls\":[\"market_data\",\"retrieve\",\"clarify\"]}"}
+{"id":"te-0197","output":"{\"tool_calls\":[\"market_data\",\"price\"]}"}
+{"id":"te-0198","output":"{\"tool_calls\":[\"market_data\",\"clarify\"]}"}
+{"id":"te-0199","output":"{\"tool_calls\":[\"market_data\",\"retrieve\",\"clarify\"]}"}
+{"id":"te-0200","output":"{\"tool_calls\":[],\"action\":\"cancel\"}"}
+{"id":"te-0201","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"信用卡帳單\"}"}
+{"id":"te-0202","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"null\",\"field\":\"dividend\"}"}
+{"id":"te-0203","output":"{\"tool_calls\":[],\"action\":\"clarify\",\"company\":\"定期定額\",\"time_range\":\"最近\"}"}
+{"id":"te-0204","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"房貸\",\"field\":\"monthly_payment\"}"}
+{"id":"te-0205","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"股票\",\"field\":\"tax\"}"}
+{"id":"te-0206","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"融券\"}"}
+{"id":"te-0207","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"零股交易\",\"field\":\"price\"}"}
+{"id":"te-0208","output":"{\"tool_calls\":[\"market_data\",\"retrieve\",\"news\"]}"}
+{"id":"te-0209","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"統一發票\"}"}
+{"id":"te-0210","output":"{\"tool_calls\":[\"market_data\",\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0211","output":"{\"tool_calls\":[\"retrieve\",\"market_data\"]}"}
+{"id":"te-0212","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"全家\",\"field\":\"product\"}"}
+{"id":"te-0213","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"台北\",\"field\":\"weather\"}"}
+{"id":"te-0214","output":"{\"tool_calls\":[\"market_data\",\"retrieve\",\"food\"],\"company\":\"牛肉麵\"}"}
+{"id":"te-0215","output":"{\"tool_calls\":[],\"text\":\"今日は辛いです\"}"}
+{"id":"te-0216","output":"```python\ndef bubble_sort(arr):\n    n = len(arr)\n    for i in range(n):\n        for j in range(0, n-i-1):\n            if arr[j] > arr[j+1]:\n                arr[j], arr[j+1] = arr[j+1], arr[j]\n   "}
+{"id":"te-0217","output":"{\"tool_calls\":[\"retrieve\",\"market_data\"]}"}
+{"id":"te-0218","output":"{\"tool_calls\":[],\"message\":\"我是金融查詢的決策模組。只輸出一個 JSON：{\"tool_calls\":[...]}\"}"}
+{"id":"te-0219","output":"{\"tool_calls\":[],\"action\":\"clarify\",\"missing\":[\"time_range\"]}"}
+{"id":"te-0220","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"瑞昱\",\"field\":\"price\"}"}
+{"id":"te-0221","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0222","output":"{\"tool_calls\":[],\"time_range\":\"最近\",\"metric\":\"漲跌\"}"}
+{"id":"te-0223","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0224","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"華通\",\"field\":\"target_price\",\"time_range\":\"最近\"}"}
+{"id":"te-0225","output":"{\"tool_calls\":[\"market_data\",\"news\",\"retrieve\"]}"}
+{"id":"te-0226","output":"{\"tool_calls\":[ \"market_data\", \"news\", \"financial_report\", \"change\" ] }"}
+{"id":"te-0227","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0228","output":"{\"tool_calls\":[\"market_data\",\"financial_report\",\"news\"]}"}
+{"id":"te-0229","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"永記\",\"field\":\"close\"}"}
+{"id":"te-0230","output":"{\"tool_calls\":[\"retrieve\",\"news\",\"research\",\"out_of_scope\"]}"}
+{"id":"te-0231","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0232","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"台化\",\"field\":\"price\",\"time_range\":\"最近\"}"}
+{"id":"te-0233","output":"{\"tool_calls\":[ \"market_data\", \"volume\", \"change\", \"company\", \"time_range\" ]}"}
+{"id":"te-0234","output":"{\"tool_calls\":[],\"time_range\":\"最近\",\"metric\":\"change\"}"}
+{"id":"te-0235","output":"{\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"統一和大成\"}"}
+{"id":"te-0236","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0237","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0238","output":"{\"tool_calls\":[\"retrieve\",\"news\"]}"}
+{"id":"te-0239","output":"{\"tool_calls\":[\"retrieve\",\"research\",\"news\"]}"}
+{"id":"te-0240","output":"{\"tool_calls\":[],\"time_range\":\"最近\",\"metric\":\"成交\"}"}
+{"id":"te-0241","output":"{\"tool_calls\":[\"market_data\",\"financial_report\",\"research\"]}"}
+{"id":"te-0242","output":"{\"tool_calls\":[],\"time_range\":\"最近\",\"metric\":\"成交量\"}"}
+{"id":"te-0243","output":"{\"tool_calls\":[\"retrieve\",\"news\",\"research\",\"financial_report\",\"market_data\"]}"}
+{"id":"te-0244","output":"{\"tool_calls\":[\"market_data\",\"research\"]}"}
+{"id":"te-0245","output":"{\"tool_calls\":[\"market_data\",\"news\"]}"}
+{"id":"te-0246","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0247","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"英業達\",\"field\":\"target_price\",\"time_range\":\"最近\"}"}
+{"id":"te-0248","output":"{\"tool_calls\":[\"market_data\",\"news\"]}"}
+{"id":"te-0249","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\",\"news\"]}"}
+{"id":"te-0250","output":"{\"tool_calls\":[],\"time_range\":\"最近\",\"metric\":\"漲跌\"}"}
+{"id":"te-0251","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0252","output":"{\"tool_calls\":[\"retrieve\",\"news\",\"research\",\"company\",\"volume\"]}"}
+{"id":"te-0253","output":"{\"tool_calls\":[ \"market_data\", \"price\", \"change\"] }"}
+{"id":"te-0254","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\",\"research\"]}"}
+{"id":"te-0255","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0256","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0257","output":"{\"tool_calls\":[\"market_data\",\"news\"]}"}
+{"id":"te-0258","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0259","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"],\"company\":\"晶豪科\",\"field\":\"price\",\"action\":\"retrieve\",\"time_range\":\"最近\"}"}
+{"id":"te-0260","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\",\"research\",\"company\",\"time_range\"]}"}
+{"id":"te-0261","output":"{\"tool_calls\":[\"retrieve\",\"news\",\"research\",\"financial_report\",\"stock_news\",\"stock_report\"]}"}
+{"id":"te-0262","output":"{\"tool_calls\":[],\"time_range\":\"最近\",\"company\":\"崑鼎\",\"metric\":\"price\"}"}
+{"id":"te-0263","output":"{\"tool_calls\":[(\"market_data\",\"company\",\"volume\"),(\"retrieve\",\"financial_report\",\"stock_volume\"),(\"market_data\",\"company\",\"price\"),(\"market_data\",\"company\",\"volume\"),(\"market_data\",\"company\",\"change\"),(\"market_data\",\"company\",\"change\")]}"}
+{"id":"te-0264","output":"{\"tool_calls\":[\"retrieve\",\"news\"]}"}
+{"id":"te-0265","output":"{\"tool_calls\":[],\"time_range\":\"最近\",\"company\":\"台南\",\"metric\":\"收盤價\"}"}
+{"id":"te-0266","output":"{\"tool_calls\":[\"retrieve\",\"news\",\"research\",\"company\"]}"}
+{"id":"te-0267","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"retrieve\", \"financial_report\", \"market_data\", \"market_data\", \"market_data\", \"market_data\", \"market_data\", \"market_data\", \"market_data\", \"market_data\", \"market_data\", \"market_data\", \"market_data\", \""}
+{"id":"te-0268","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"stock_price\" ], \"company\": \"華城\", \"field\": \"price\" }, {\"tool_calls\":[ \"market_data\", \"stock_volume\" ], \"company\": \"變壓器\", \"field\": \"volume\" }"}
+{"id":"te-0269","output":"{\"tool_calls\":[\"retrieve\",\"research\",\"financial_report\"]}"}
+{"id":"te-0270","output":"{\"tool_calls\":[],\"time_range\":\"最近\",\"metric\":\"stock_price\",\"company\":\"彰銀\"}"}
+{"id":"te-0271","output":"{\"tool_calls\":[ \"market_data\", \"financial_report\", \"stock_info\" ]}"}
+{"id":"te-0272","output":"{\"tool_calls\":[\"retrieve\",\"market_data\",\"volume\"]}"}
+{"id":"te-0273","output":"{\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"台光電\",\"field\":\"EPS\"}"}
+{"id":"te-0274","output":"{\"tool_calls\":[ \"market_data\", \"change\", \"volume\" ] }"}
+{"id":"te-0275","output":"{\"tool_calls\":[\"retrieve\",\"news\",\"research\",\"company\"]}"}
+{"id":"te-0276","output":"{\"tool_calls\":[],\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"藥華藥\"}"}
+{"id":"te-0277","output":"{\"tool_calls\":[\"market_data\",\"company\"]}"}
+{"id":"te-0278","output":"{\"action\":\"market_data\",\"company\":\"建大\",\"field\":\"research\"}"}
+{"id":"te-0279","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"旺宏\",\"field\":\"price\",\"action\":\"change\"}"}
+{"id":"te-0280","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0281","output":"{\"tool_calls\":[],\"action\":\"retrieve\",\"doc_type\":\"financial_report\",\"company\":\"健策\"}"}
+{"id":"te-0282","output":"{\"tool_calls\":[],\"time_range\":\"最近\",\"metric\":\"評等\"}"}
+{"id":"te-0283","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0284","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"元太\",\"field\":\"target_price\",\"time_range\":\"最近\"}"}
+{"id":"te-0285","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"大田\",\"field\":\"close\",\"time_range\":\"最近\"}"}
+{"id":"te-0286","output":"{\"tool_calls\":[],\"time_range\":\"最近\",\"metric\":\"market_data\",\"company\":\"富邦金\",\"field\":\"price\",\"action\":\"market_data\",\"action\":\"retrieve\",\"doc_type\":\"news\",\"company\":\"富邦金\",\"field\":\"market_capitalization\",\"action\":\"market_data\",\"action\":\"retrieve\",\"doc_type\":\""}
+{"id":"te-0287","output":"{\"tool_calls\":[\"retrieve\",\"news\"]}"}
+{"id":"te-0288","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0289","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\",\"research\"]}"}
+{"id":"te-0290","output":"{\"tool_calls\":[\"market_data\",\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0291","output":"{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"大立光\",\"field\":\"target_price\"}]}"}
+{"id":"te-0292","output":"{\"tool_calls\":[ \"retrieve\", \"news\", \"research\", \"financial_report\", \"market_data\", \"clarify\", \"out_of_scope\"] }"}
+{"id":"te-0293","output":"{\"tool_calls\":[\"market_data\",\"price\"]}"}
+{"id":"te-0294","output":"{\"tool_calls\":[\"retrieve\",\"research\"]}"}
+{"id":"te-0295","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"]}"}
+{"id":"te-0296","output":"{\"tool_calls\":[\"market_data\",\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0297","output":"{\"tool_calls\":[],\"action\":\"market_data\",\"company\":\"歐買尬\",\"field\":\"price\"}"}
+{"id":"te-0298","output":"{\"tool_calls\":[\"market_data\",\"financial_report\"],\"company\":\"仁寶\",\"field\":\"price\",\"action\":\"market_data\",\"company\":\"英業達\",\"field\":\"price\"}"}
+{"id":"te-0299","output":"{\"tool_calls\":[\"retrieve\",\"financial_report\"]}"}
+{"id":"te-0300","output":"{\"tool_calls\":[ \"market_data\", \"company\", \"clarify\", \"out_of_scope\"] }"}

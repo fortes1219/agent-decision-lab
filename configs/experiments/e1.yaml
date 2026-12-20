@@ -1,0 +1,34 @@
+# E1: base model vs LoRA, constrained decoding (CD) off vs on, scored on the frozen test split.
+# Everything here is fixed before any result exists.
+name: e1
+split: test
+
+# Table rows, in this order.
+metrics:
+  - tool_call_set_exact_match
+  - action_accuracy
+  - argument_exact_match
+  - macro_f1
+  - clarify_recall
+  - json_validity
+  - false_tool_call_rate
+
+# Each run is one inference over test, in results/<run>/. C and D use the same three LoRA
+# adapters (training seeds 17, 42, 1234); A and B have no training and run once.
+cells:
+  A: {label: "Base, CD off", runs: [e1-a]}
+  B: {label: "Base, CD on", runs: [e1-b]}
+  C: {label: "LoRA, CD off", runs: [e1-c-s17, e1-c-s42, e1-c-s1234]}
+  D: {label: "LoRA, CD on", runs: [e1-d-s17, e1-d-s42, e1-d-s1234]}
+
+# Difference = candidate - baseline. A cell with three seeds enters the paired bootstrap as the
+# mean of the metric over all three seeds on every resample; no single seed is picked.
+# B -> D answers the E1 question: does LoRA add decision quality on top of CD.
+comparisons:
+  - {baseline: A, candidate: B}
+  - {baseline: A, candidate: C}
+  - {baseline: B, candidate: D}
+  - {baseline: C, candidate: D}
+  - {baseline: B, candidate: C}
+
+bootstrap: {resamples: 1000, seed: 0}

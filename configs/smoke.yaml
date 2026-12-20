@@ -1,0 +1,7 @@
+# Quick pipeline check. Merged over configs/lora-0.5b.yaml; keys not named here keep their values.
+training:
+  max_steps: 30
+  eval_steps: 10
+  logging_steps: 1
+  train_limit: 64
+  validation_limit: 16

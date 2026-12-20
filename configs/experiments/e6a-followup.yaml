@@ -1,0 +1,28 @@
+# E6a on the test_followup split: the CPU models on questions followed by answers to a clarify.
+# Everything here is fixed before any result exists. Same metrics, criterion and settings as e6a.yaml.
+name: e6a-followup
+split: test_followup
+
+metrics:
+  - tool_call_set_exact_match
+  - action_accuracy
+  - argument_exact_match
+  - macro_f1
+  - clarify_recall
+  - json_validity
+  - false_tool_call_rate
+
+cells:
+  hf-ft: {label: "Fine-tuned s17, transformers", runs: [fu-new-s17]}
+  base-f16: {label: "Base, llama.cpp F16", runs: [q-base-f16-fu]}
+  base-q4: {label: "Base, llama.cpp Q4_K_M", runs: [q-base-q4-fu]}
+  ft-f16: {label: "Fine-tuned s17, llama.cpp F16", runs: [q-ft-f16-fu]}
+  ft-q4: {label: "Fine-tuned s17, llama.cpp Q4_K_M", runs: [q-ft-q4-fu]}
+
+comparisons:
+  - {baseline: base-f16, candidate: base-q4}
+  - {baseline: ft-f16, candidate: ft-q4}
+  - {baseline: hf-ft, candidate: ft-f16}
+  - {baseline: base-q4, candidate: ft-q4}
+
+bootstrap: {resamples: 1000, seed: 0}

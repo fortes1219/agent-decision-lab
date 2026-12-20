@@ -1,0 +1,106 @@
+# Research summary text. Every number is a reference ({name}) into an exported document; typing a
+# number into the text stops the export. Read by src/dashboard/findings.py.
+
+# Names that contain digits but are not results.
+literal_terms: ["95% CI", Q4_K_M, F16, E1, 2×2]
+
+refs:
+  model: {path: "runs.json:runs[run=e1-b]/fields/config.model.name", format: text}
+  test_count: {path: "experiments.json:experiments[id=e1]/count", format: count}
+  b_runs: {path: "experiments.json:experiments[id=e1]/cells[id=B]/runs", format: count}
+  d_runs: {path: "experiments.json:experiments[id=e1]/cells[id=D]/runs", format: count}
+  b_exact: {path: "experiments.json:experiments[id=e1]/cells[id=B]/metrics/tool_call_set_exact_match/mean", format: percent}
+  d_exact: {path: "experiments.json:experiments[id=e1]/cells[id=D]/metrics/tool_call_set_exact_match/mean", format: percent}
+  b_json: {path: "experiments.json:experiments[id=e1]/cells[id=B]/metrics/json_validity/mean", format: percent}
+  bd_diff: {path: "experiments.json:comparisons[id=e1-B..e1-D]/metrics[metric=tool_call_set_exact_match]/observed_diff", format: pp}
+  bd_low: {path: "experiments.json:comparisons[id=e1-B..e1-D]/metrics[metric=tool_call_set_exact_match]/low", format: pp}
+  bd_high: {path: "experiments.json:comparisons[id=e1-B..e1-D]/metrics[metric=tool_call_set_exact_match]/high", format: pp}
+
+  still_count: {path: "cases/index.json:subsets[id=still-missing]/items", format: count}
+  still_group: {path: "cases/index.json:subsets[id=still-missing]/group_id", format: text}
+  still_old_asked: {path: "cases/index.json:subsets[id=still-missing]/seeds[*]/baseline_asked", format: range}
+  still_old_exact: {path: "cases/index.json:subsets[id=still-missing]/seeds[*]/baseline_exact", format: range}
+  still_new_asked: {path: "cases/index.json:subsets[id=still-missing]/seeds[*]/candidate_asked", format: range}
+  still_new_exact: {path: "cases/index.json:subsets[id=still-missing]/seeds[*]/candidate_exact", format: range}
+
+  fu_count: {path: "experiments.json:experiments[id=followup]/count", format: count}
+  fu_old: {path: "experiments.json:experiments[id=followup]/cells[id=old]/metrics/tool_call_set_exact_match/mean", format: percent}
+  fu_new: {path: "experiments.json:experiments[id=followup]/cells[id=new]/metrics/tool_call_set_exact_match/mean", format: percent}
+
+  f16_bytes: {path: "resources.json:batch[run=q-ft-f16]/gguf_bytes", format: mib}
+  q4_bytes: {path: "resources.json:batch[run=q-ft-q4]/gguf_bytes", format: mib}
+  f16_exact: {path: "resources.json:batch[run=q-ft-f16]/exact", format: count}
+  q4_exact: {path: "resources.json:batch[run=q-ft-q4]/exact", format: count}
+  q_count: {path: "resources.json:batch[run=q-ft-q4]/count", format: count}
+  q_seed: {path: "runs.json:runs[run=q-ft-q4]/seed", format: count}
+
+  reg_count: {path: "experiments.json:experiments[id=followup-regression]/count", format: count}
+  reg_old: {path: "experiments.json:experiments[id=followup-regression]/cells[id=old]/metrics/tool_call_set_exact_match/mean", format: percent}
+  reg_new: {path: "experiments.json:experiments[id=followup-regression]/cells[id=new]/metrics/tool_call_set_exact_match/mean", format: percent}
+  reg_regressed: {path: "experiments.json:comparisons[id=followup-regression-old..followup-regression-new]/counts[*]/regressed", format: range}
+  reg_improved: {path: "experiments.json:comparisons[id=followup-regression-old..followup-regression-new]/counts[*]/improved", format: range}
+  reg_seeds: {path: "experiments.json:comparisons[id=followup-regression-old..followup-regression-new]/counts", format: count}
+  reg_everywhere: {path: "cases/index.json:all_seeds_regressed/followup-regression-old..followup-regression-new", format: count}
+
+findings:
+  - id: headline
+    kind: headline
+    title: 固定 JSON 輸出限制後，微調模型的整題完全命中率從 {b_exact} 提高至 {d_exact}。
+    body: "{model} · 單輪 {test_count} 題 · B 組 {b_runs} 次 · D 組 {d_runs} 個訓練 seed。觀測差異 {bd_diff}，95% CI 約 {bd_low} 至 {bd_high}。區間只反映測試題抽樣的不確定性。"
+    evidence: {section: grid, comparison: e1-B..e1-D, metric: tool_call_set_exact_match, split: test}
+    direction: improved
+
+  - id: still-missing-risk
+    kind: risk
+    title: 補充問答仍有風險。
+    body: 在補充後仍需追問的 {still_count} 題中，舊版每個 seed 有 {still_old_asked} 題提出反問、{still_old_exact} 題整題答對。重訓後，有 {still_new_asked} 題提出反問，整題答對 {still_new_exact} 題。
+    evidence: {section: cases, comparison: followup-old..followup-new, split: test_followup, subset: still-missing}
+
+  - id: format-vs-decision
+    kind: finding
+    title: 格式合規與決策正確有落差
+    body: B 組通過 Schema 驗證的比例為 {b_json}，整題完全命中率為 {b_exact}。
+    evidence: {section: grid, metric: json_validity, split: test}
+
+  - id: followup-improves
+    kind: finding
+    title: 重訓後更能處理補充資訊
+    body: "{fu_count} 題完全命中率由 {fu_old} 提升至 {fu_new}，另列仍需追問子集的表現。這是另一批實驗。"
+    evidence: {section: ablation, comparison: followup-old..followup-new, metric: tool_call_set_exact_match, split: test_followup}
+    direction: improved
+
+  - id: q4-for-cpu
+    kind: finding
+    title: 選用 Q4_K_M 作為 CPU 展示版本
+    body: 模型檔從 {f16_bytes} 降至 {q4_bytes}。單輪測試 F16 命中 {f16_exact}/{q_count}，Q4_K_M 命中 {q4_exact}/{q_count}。僅測重訓版 seed {q_seed}，無法據此宣稱量化前後等效。
+    evidence: {section: resources, comparison: e6a-ft-f16..e6a-ft-q4, metric: tool_call_set_exact_match, split: test}
+    direction: unconfirmed
+
+  - id: generated-data
+    kind: limitation
+    title: 題目與標註由模型產生，尚未經人工複核。
+    evidence: {section: config}
+  - id: one-prompt
+    kind: limitation
+    title: 現有主實驗只涵蓋一種零樣本提示詞。
+    evidence: {section: config}
+  - id: laptop-cpu
+    kind: limitation
+    title: 筆電 CPU 測量與部署機器分開呈現。
+    evidence: {section: resources}
+
+  - id: same-average
+    kind: case_entry
+    title: 平均分數接近，答錯的題目卻改變了。
+    body: 在 {reg_count} 題上，E1 與重訓版的平均完全命中率約為 {reg_old} 與 {reg_new}。各 seed 分別有 {reg_regressed} 題退化、{reg_improved} 題改善。
+    evidence: {section: cases, comparison: followup-regression-old..followup-regression-new, split: test, status: regressed}
+  - id: all-seeds-regressed
+    kind: case_entry
+    title: "{reg_seeds} 個 seed 都退化的題目。"
+    body: 目前交集為 {reg_everywhere} 題，列為優先複核案例。逐題檢視標註與輸出，不據此推論其他題型。
+    evidence: {section: cases, comparison: followup-regression-old..followup-regression-new, split: test, status: regressed, all_seeds_regressed: true}
+  - id: still-missing
+    kind: case_entry
+    title: 補充後仍缺資訊。
+    body: "{fu_count} 題中有 {still_count} 題需要繼續追問，均屬 {still_group}。以下兩項結果的分母均為這 {still_count} 題。"
+    evidence: {section: cases, comparison: followup-old..followup-new, split: test_followup, subset: still-missing}

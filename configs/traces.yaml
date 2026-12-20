@@ -1,0 +1,56 @@
+# Recorded agent runs for the dashboard (scripts/record_traces.py).
+# Decisions come from the fine-tuned Q4_K_M model on llama.cpp (CPU). Tools are test doubles: their
+# errors are scheduled here and their delays are simulated, not measured.
+# Questions were written for these recordings and are not taken from any data set; the script checks
+# that none of them, alone or with its supplements, matches a data set prompt.
+# Candidates are tried in order until one shows the target behavior; the number tried is recorded.
+
+model: models/ft-q4_k_m.gguf
+threads: 2
+retry_interval_s: 0.5
+
+segments:
+  - trace_id: parallel
+    title: 平行查詢
+    behavior: parallel
+    tool_delays_s: {market_data: 1.0, retrieve: 1.0}
+    tool_errors: {}
+    candidates:
+      - {question: 台積電現在股價多少？另外幫我找鴻海最近的新聞, supplements: []}
+      - {question: 聯發科的成交量跟台達電的研究報告都給我看一下, supplements: []}
+      - {question: 查一下中華電漲跌幅，還有大盤最近的新聞, supplements: []}
+      - {question: 我想看台達電最新財報，也想知道聯發科今天股價, supplements: []}
+      - {question: 鴻海股價和台積電財報, supplements: []}
+
+  - trace_id: clarify-resume
+    title: 反問後接續
+    behavior: clarify_resume
+    tool_delays_s: {}
+    tool_errors: {}
+    candidates:
+      - {question: 幫我看大盤最近的新聞，還有那家公司的股價, supplements: [台積電]}
+      - {question: 給我鴻海的研究報告，也查一下另一家的股價, supplements: [台達電]}
+      - {question: 最近市場新聞給我，以及我之前說的那檔股票漲跌幅, supplements: [聯發科]}
+      - {question: 查台積電股價，還有我關注那家公司的財報, supplements: [聯發科]}
+      - {question: 大盤新聞先給我，然後那支股票今天成交量多少, supplements: [鴻海]}
+
+  - trace_id: retry
+    title: 失敗重試
+    behavior: retry
+    tool_delays_s: {}
+    tool_errors: {market_data: [TransientToolError]}
+    candidates:
+      - {question: 台積電現在股價多少, supplements: []}
+      - {question: 鴻海今天漲跌幅如何, supplements: []}
+      - {question: 聯發科今天成交量多少, supplements: []}
+
+  - trace_id: gave-up
+    title: 達到反問上限
+    behavior: gave_up
+    tool_delays_s: {}
+    tool_errors: {}
+    candidates:
+      - {question: 那檔股票現在多少錢？, supplements: [我也不確定, 忘記了]}
+      - {question: 它最近的成交量如何, supplements: [不記得是哪一家, 還是想不起來]}
+      - {question: 幫我查一下股價, supplements: [就是那個啊, 我不知道名字]}
+      - {question: 這家公司今天漲還是跌, supplements: [你猜, 算了不知道]}

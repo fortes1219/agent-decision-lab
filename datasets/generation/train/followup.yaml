@@ -1,0 +1,338 @@
+# Templates for datasets/train_followup.jsonl and datasets/validation_followup.jsonl.
+# Expand with: uv run python -m src.build_dataset
+#
+# Each prompt is a question that needed a clarify, then one or two lines "補充：<answer>", the same
+# text src/agent/graph.py builds after the user answers. The gold is the full decision after every
+# answer, by the rules in datasets/LABELING.md, section 反問後的補充. Calls that could run before
+# the answer stay in the gold; the agent skips calls it has already run.
+# Group names start with fu-, so group_id is tr-fu-* or va-fu-*.
+
+seed: 20261218
+
+slots:
+  # Answers that carry no information: the missing items stay the same.
+  shrug: [不知道, 隨便, 都可以, 忘了, 你決定, 沒差]
+
+groups:
+  # ---------- train: company was missing ----------
+  - name: fu-co-price
+    split: train
+    samples: 6
+    prompts:
+      - "{feature}的那家公司股價多少\n補充：{company}"
+      - "{feature}的那家公司股價多少\n補充：我是說{company}"
+      - "{feature}的那家公司股價多少\n補充：{company}啦"
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+  - name: fu-co-volume
+    split: train
+    samples: 5
+    prompts:
+      - "那間{feature}的公司成交量多少\n補充：{company}"
+      - "那間{feature}的公司成交量多少\n補充：就是{company}，謝謝"
+    calls:
+      - {action: market_data, company: "{company}", field: volume}
+  - name: fu-co-change
+    split: train
+    samples: 5
+    prompts:
+      - "它今天漲多少\n補充：{company}"
+      - "它今天漲多少\n補充：我問的是{company}"
+    calls:
+      - {action: market_data, company: "{company}", field: change}
+  - name: fu-co-report
+    split: train
+    samples: 4
+    prompts:
+      - "給我最新的財報\n補充：{company}的"
+      - "季報出來了嗎幫我找\n補充：{company}"
+    calls:
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+  - name: fu-co-research
+    split: train
+    samples: 4
+    prompts:
+      - "它的研究報告呢\n補充：{company}"
+      - "它有沒有新的研究報告\n補充：{company}啦"
+    calls:
+      - {action: retrieve, doc_type: research, company: "{company}"}
+  - name: fu-co-news-us
+    split: train
+    samples: 3
+    prompts:
+      - "那家公司的新聞\n補充：{us_company}"
+      - "那家公司的新聞\n補充：美股的{us_company}"
+    calls:
+      - {action: retrieve, doc_type: news, company: "{us_company}"}
+
+  # ---------- train: metric was missing ----------
+  - name: fu-mt-price
+    split: train
+    samples: 3
+    prompts:
+      - "幫我看看{company}\n補充：股價"
+      - "{company}怎麼樣\n補充：現在多少錢"
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+  - name: fu-mt-volume
+    split: train
+    samples: 3
+    prompts:
+      - "{company}的狀況如何\n補充：成交量"
+      - "分析一下{company}\n補充：看成交量就好"
+    calls:
+      - {action: market_data, company: "{company}", field: volume}
+  - name: fu-mt-change
+    split: train
+    samples: 4
+    prompts:
+      - "幫我分析{company}\n補充：漲跌幅"
+      - "{company}怎麼樣\n補充：今天漲多少"
+    calls:
+      - {action: market_data, company: "{company}", field: change}
+  - name: fu-mt-news
+    split: train
+    samples: 3
+    prompts:
+      - "幫我看看{company}\n補充：新聞"
+      - "{company}的狀況如何\n補充：有什麼消息"
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+  - name: fu-mt-report
+    split: train
+    samples: 3
+    prompts:
+      - "分析一下{company}\n補充：財報"
+      - "{company}怎麼樣\n補充：我要看季報"
+    calls:
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+  - name: fu-mt-us-price
+    split: train
+    samples: 3
+    prompts:
+      - "{us_company}怎麼樣\n補充：股價"
+    calls:
+      - {action: market_data, company: "{us_company}", field: price}
+  - name: fu-mt-us-research
+    split: train
+    samples: 2
+    prompts:
+      - "幫我看看{us_company}\n補充：分析師報告"
+    calls:
+      - {action: retrieve, doc_type: research, company: "{us_company}"}
+
+  - name: fu-mt-two-fields
+    split: train
+    samples: 3
+    prompts:
+      - "幫我看看{company}\n補充：股價跟成交量"
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: market_data, company: "{company}", field: volume}
+  - name: fu-mt-two-docs
+    split: train
+    samples: 2
+    prompts:
+      - "{company}怎麼樣\n補充：新聞和財報都要"
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+
+  # ---------- train: time range was missing ----------
+  - name: fu-tm-change
+    split: train
+    samples: 11
+    prompts:
+      - "{company}{vague_period}漲了幾%\n補充：{period}"
+      - "{company}{vague_period}跌幅多少\n補充：看{period}就好"
+      - "{company}{vague_period}漲了幾%\n補充：從{period}到現在"
+    calls:
+      - {action: market_data, company: "{company}", field: change}
+
+  # ---------- train: several items were missing ----------
+  - name: fu-many-price
+    split: train
+    samples: 6
+    prompts:
+      - "{vague_period}的狀況如何\n補充：{company}的股價"
+      - "{vague_period}表現好嗎\n補充：我想看{company}股價"
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+  - name: fu-many-volume
+    split: train
+    samples: 4
+    prompts:
+      - "{feature}的那家公司怎麼樣\n補充：{company}，看成交量"
+    calls:
+      - {action: market_data, company: "{company}", field: volume}
+  - name: fu-many-change
+    split: train
+    samples: 4
+    prompts:
+      - "那間{feature}的公司{vague_period}漲了多少\n補充：{company}，{period}"
+    calls:
+      - {action: market_data, company: "{company}", field: change}
+
+  # ---------- train: compound, one part was missing ----------
+  - name: fu-cmp-price-volume
+    split: train
+    samples: 7
+    prompts:
+      - "{company}股價多少，還有另一家{feature}的公司成交量多少\n補充：{company2}"
+      - "{company}股價多少，還有另一家{feature}的公司成交量多少\n補充：另一家是{company2}"
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: market_data, company: "{company2}", field: volume}
+  - name: fu-cmp-news-research
+    split: train
+    samples: 4
+    prompts:
+      - "{company}的新聞，還有另一家{feature}的公司的研究報告\n補充：{company2}"
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+      - {action: retrieve, doc_type: research, company: "{company2}"}
+  - name: fu-cmp-price-time
+    split: train
+    samples: 3
+    prompts:
+      - "{company}股價多少，{company2}{vague_period}漲了多少\n補充：{period}"
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: market_data, company: "{company2}", field: change}
+
+  # ---------- train: still missing after the answer ----------
+  - name: fu-still-company
+    split: train
+    samples: 5
+    prompts:
+      - "{feature}的那家公司股價多少\n補充：{shrug}"
+    calls:
+      - {action: clarify, missing: [company]}
+  - name: fu-still-metric
+    split: train
+    samples: 4
+    prompts:
+      - "幫我看看{company}\n補充：{shrug}"
+    calls:
+      - {action: clarify, missing: [metric]}
+  - name: fu-still-time-metric
+    split: train
+    samples: 4
+    prompts:
+      - "{vague_period}的狀況如何\n補充：{company}"
+      - "{vague_period}表現好嗎\n補充：我說的是{company}"
+    calls:
+      - {action: clarify, missing: [time_range, metric]}
+  - name: fu-still-time
+    split: train
+    samples: 3
+    prompts:
+      - "{company}{vague_period}表現如何\n補充：漲跌"
+      - "{company}{vague_period}的狀況怎麼樣\n補充：看漲幅"
+    calls:
+      - {action: clarify, missing: [time_range]}
+  - name: fu-still-time-shrug
+    split: train
+    samples: 2
+    prompts:
+      - "{company}{vague_period}漲了幾%\n補充：{shrug}"
+    calls:
+      - {action: clarify, missing: [time_range]}
+
+  # ---------- train: two answers ----------
+  - name: fu-two-price
+    split: train
+    samples: 4
+    prompts:
+      - "{vague_period}的狀況如何\n補充：{company}\n補充：股價"
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+  - name: fu-two-news
+    split: train
+    samples: 3
+    prompts:
+      - "{feature}的那家公司怎麼樣\n補充：{company}\n補充：新聞"
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+  - name: fu-two-change
+    split: train
+    samples: 3
+    prompts:
+      - "{company}{vague_period}表現如何\n補充：漲跌\n補充：{period}"
+    calls:
+      - {action: market_data, company: "{company}", field: change}
+
+  # ---------- validation ----------
+  - name: fu-ask-price
+    split: validation
+    samples: 2
+    prompts:
+      - "那間{feature}的公司一張多少錢\n補充：{company}喔"
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+  - name: fu-ask-report
+    split: validation
+    samples: 2
+    prompts:
+      - "{feature}那間公司的財報\n補充：{company}"
+    calls:
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+  - name: fu-pick-volume
+    split: validation
+    samples: 2
+    prompts:
+      - "{company}的情況\n補充：成交張數"
+      - "說說{company}\n補充：成交量多少"
+    calls:
+      - {action: market_data, company: "{company}", field: volume}
+  - name: fu-pick-two
+    split: validation
+    samples: 2
+    prompts:
+      - "說說{company}\n補充：新聞跟研究報告"
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+      - {action: retrieve, doc_type: research, company: "{company}"}
+  - name: fu-period-change
+    split: validation
+    samples: 3
+    prompts:
+      - "{company}{vague_period}變動多少\n補充：{period}"
+    calls:
+      - {action: market_data, company: "{company}", field: change}
+  - name: fu-vague-news
+    split: validation
+    samples: 3
+    prompts:
+      - "{vague_period}如何\n補充：{company}的新聞"
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+  - name: fu-mixed-news-change
+    split: validation
+    samples: 3
+    prompts:
+      - "給我{company}的新聞，也查一下另一間{feature}的公司漲多少\n補充：{company2}"
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+      - {action: market_data, company: "{company2}", field: change}
+  - name: fu-blank-metric
+    split: validation
+    samples: 2
+    prompts:
+      - "{company}的情況\n補充：{shrug}"
+    calls:
+      - {action: clarify, missing: [metric]}
+  - name: fu-change-no-period
+    split: validation
+    samples: 2
+    prompts:
+      - "{company}{vague_period}如何\n補充：漲跌"
+    calls:
+      - {action: clarify, missing: [time_range]}
+  - name: fu-twice-volume
+    split: validation
+    samples: 3
+    prompts:
+      - "{vague_period}如何\n補充：{company}\n補充：成交量"
+    calls:
+      - {action: market_data, company: "{company}", field: volume}

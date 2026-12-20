@@ -1,0 +1,36 @@
+# E6a: the same models on the CPU with llama.cpp, as F16 and Q4_K_M GGUF, scored on the test split.
+# Everything here is fixed before any result exists.
+#
+# Main metric: tool_call_set_exact_match. If the whole 95% CI of ft-q4 - ft-f16 is below 0, the report
+# says quantization causes a measurable drop; if it contains 0, it says no difference was detected.
+# Constrained decoding is on in every run. Only one training seed (17) is quantized.
+name: e6a
+split: test
+
+metrics:
+  - tool_call_set_exact_match
+  - action_accuracy
+  - argument_exact_match
+  - macro_f1
+  - clarify_recall
+  - json_validity
+  - false_tool_call_rate
+
+# hf-*: the transformers runs already made (Outlines constrained decoding on the GPU).
+# base / ft: llama-server on the CPU. ft merges results/train-fu-s17/adapter into the base model.
+cells:
+  hf-base: {label: "Base, transformers", runs: [e1-b]}
+  base-f16: {label: "Base, llama.cpp F16", runs: [q-base-f16]}
+  base-q4: {label: "Base, llama.cpp Q4_K_M", runs: [q-base-q4]}
+  hf-ft: {label: "Fine-tuned s17, transformers", runs: [fu-test-s17]}
+  ft-f16: {label: "Fine-tuned s17, llama.cpp F16", runs: [q-ft-f16]}
+  ft-q4: {label: "Fine-tuned s17, llama.cpp Q4_K_M", runs: [q-ft-q4]}
+
+comparisons:
+  - {baseline: base-f16, candidate: base-q4}
+  - {baseline: ft-f16, candidate: ft-q4}
+  - {baseline: hf-base, candidate: base-f16}
+  - {baseline: hf-ft, candidate: ft-f16}
+  - {baseline: base-q4, candidate: ft-q4}
+
+bootstrap: {resamples: 1000, seed: 0}

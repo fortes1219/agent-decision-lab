@@ -1,0 +1,125 @@
+# Tasks: 實驗儀表板
+
+**Input**: `specs/004-dashboard/` 的 spec.md、plan.md、research.md
+
+每一項寫明對產品的用處、可改的檔與驗收指令，一項一次 commit。一項做完時，`dashboard/` 底下所有新增與修改的檔都屬於這一項，不留下一項做到一半的東西；做完到 commit 之間不再改 `dashboard/`。每一項的「範圍：」行用反引號列出這一項可以改的 repo 路徑（可用 `*`、`**`）；只有已 commit 的範圍算數，要放寬就先改這一行並 commit。依段落順序做，前一段驗收通過才往下。清單做完就停。
+
+會改畫面的項目，做完時照 `dashboard/README.md` 的指令（`npm install`、`npm run dev`）打開頁面，看過改到的區塊；回報寫出要打的指令與網址。人照 README 打不開的東西不算做完。畫面項目另附 1440 × 900、1366 × 768、390 寬的截圖（plan 的 Execution limits），並以規格第 1 節的十秒標準自查：第一次打開的人十秒內看不出這頁在測什麼、重點數字是哪一個，就不算做完。
+
+Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再做其他區塊。T009 排在 T020 之後，只匯出一次。規格 v0.6 改資訊架構後，依 T025–T030、T032、T031、T024 的順序做，再做 T007、T008。
+
+會改畫面的項目另外逐畫面檢查規格第 3 節的「同時看得到」表，並自查：讀者要先聽人解釋 seed、組別代號或 run ID 才能用，或導覽層出現 LoRA、組別代號、run ID、seed，就不算做完。
+
+## Phase 1: 資料匯出
+
+- [x] T001 `src/metrics.py` 的 `bootstrap` 回傳有效次數 `valid_resamples`；重跑 `configs/experiments/` 五份 report。
+  - 用處：區間旁能寫出有效的重抽樣次數（規格 5.3）。
+  - 驗收：`uv run pytest tests/test_metrics.py tests/test_report.py` 通過；五份 `report.json` 除了新欄位之外逐欄相同（scratch 腳本比對）。
+- [x] T002 `scripts/to_gguf.py` 加寫 `results/gguf/files.json`（檔名、位元組數、SHA-256），對現有四個 GGUF 執行一次，SHA-256 要與 `models/SHA256SUMS` 相同。
+  - 用處：資源區的檔案大小有來源，不從本機 `models/` 讀。
+- [x] T003 `src/dashboard/contract.py`、`sources.py`、`cases.py`、`findings.py`、`build.py`、`export.py`；`configs/dashboard/dashboard.yaml`、`findings.yaml`。
+  - 用處：規格 5.2 的每個 JSON。
+  - 另外擋下四種錯誤：`--root` 不是 git checkout、`--root` 的資料集沒有被讀到、摘要引用的比較沒有該指標、`--out` 指到不是先前匯出的資料夾。
+- [x] T004 `tests/dashboard/`：合成的 results 與資料集；位元組一致、缺題、重複鍵、來源雜湊不符、分類合計、混淆矩陣配對、摘要文字含數字、摘要方向矛盾、缺值三種狀態、區間碰零、分母為零、越低越好。
+  - 驗收：`uv run pytest tests/dashboard` 通過；`uv run python -m src.dashboard.export` 對真實結果結束碼 0，連跑兩次輸出位元組一致；B → D 的 `observed_diff` 為 +0.6356（四捨五入到四位）。
+
+## Phase 2: 靜態儀表板
+
+- [x] T005 前端骨架與資料邊界：先刪掉舊前端的全部檔案（`dashboard/` 的 `src/`、`tests/`、`scripts/`、設定檔與 `contract.schema.json`；`public/data/` 是舊匯出程式帶著未提交變更寫的，也從工作目錄移走，T009 再重新匯出）。再建 `package.json`（`engines` 照 plan）、Vite、Vitest、TypeScript、ESLint（含 `complexity` 上限）、Prettier 設定；`src/service/`（每份 JSON 的 schema、合約、api、request、error）、`src/queries/`、`src/router/`、`src/App.vue` 的頂列與側欄；`scripts/check-hardcode.mjs`、建置時禁止載入 `tests/`。刪除匯出程式的 `schema` 子指令與 `.gitignore` 的 `dashboard/src/contract.ts`。
+  - 用處：每份匯出檔讀進來先驗證，合約錯誤不會畫成數字；Pydantic 與 Zod 漂移時測試會紅。
+  - 測試：兩批合成資料都通過 Zod（正式匯出檔在 T009 commit 時加進來）；多一個欄位、少一個欄位、型別不對都是合約錯誤；網路錯誤與 5xx 重試、合約錯誤不重試。
+  - 驗收：`npm audit` 結果記在回報；`npm run build` 結束碼 0；`uv run pytest tests/dashboard` 通過。
+- [x] T006 研究摘要與對照實驗（研究摘要由 T022 的首屏取代，2×2 由 T024 改成圖）：`src/composables/useSelection.ts`、`src/components/SourceValue.vue`、`src/format/`；`views/overview`、`views/comparison`（2×2、差值圖、實驗對照）。
+  - 用處：讀者 30 秒內看到主要比較與代價，點結論或差值會帶著條件往下找證據。
+  - 測試：資料替換（兩批合成資料的摘要、四格、差值點、區間與題數逐欄相符）、缺值文字、網址還原與上一頁、不合法組合的原因與重設、區間碰零與越低越好的判讀。
+  - 驗收：`npm run build` 結束碼 0。
+- [x] T019 修正 `--check`：commit 與未提交變更兩欄取自磁碟上的 `manifest.json`（plan 的「寫檔」）。只改 `src/dashboard/export.py` 與 `tests/dashboard/test_export.py`。
+  - 用處：把匯出結果 commit 之後，README 教的 `--check` 仍然回 0；資料真的和來源不一致時才回 1。
+  - 測試：匯出後 HEAD 前進、工作目錄變乾淨，`--check` 回 0；改一個資料檔回 1；`manifest.json` 壞掉回 1。
+  - 驗收：`uv run pytest tests/dashboard` 通過，新測試在修正前是紅的。
+- [x] T020 匯出首屏預選與題數：`configs/dashboard/dashboard.yaml` 加 `showcase`；`src/dashboard/contract.py`、`build.py`、`cases.py` 匯出 `cases/index.json` 的 `showcase` 與 `experiments.json` 每格的 `counts`；`tests/dashboard/fixture.py` 的合成資料補齊雙方皆對、皆錯、語法錯誤、Schema 失敗、重複呼叫，以及改善與退化的展示題。只改 Python 與設定，不改 `dashboard/`。
+  - 用處：首屏的展示題與題數都有匯出欄位可追，不從四捨五入的比率回推。
+  - 測試：兩筆預選任一筆不在索引裡就停止；退化案例那筆的狀態不是退化就停止；題數與 `metrics.json` 的比率乘回題數一致；`valid_not_exact` 由逐題旗標計算；兩批合成資料的題數不同。
+  - 驗收：`uv run pytest tests/dashboard` 通過。
+- [x] T009 重新匯出 `dashboard/public/data/`：T019、T020 都 commit 之後，先確認被追蹤的檔都沒有修改（`uncommitted_changes` 取自 `git status --porcelain --untracked-files=no`，工作目錄裡改過的 `schema.spec.ts` 要先回到 HEAD 的內容），執行 `uv run python -m src.dashboard.export`；匯出完才改下面這些檔：重新產生 `dashboard/tests/fixtures/a`、`b`；前端 Zod schema 加上 `showcase` 與 `counts`；`tests/service/schema.spec.ts` 的漂移測試加上這個資料夾；新增 `dashboard/README.md` 寫出打開頁面與更新資料的指令。一次 commit。
+  - 用處：`manifest.json` 記的是已 commit 的匯出程式，`uncommitted_changes` 為 false，「設定與重現」區寫的版本可以追查；人照 README 就能自己打開頁面。
+  - 驗收：`manifest.json` 的 `exporter_commit` 等於匯出當下的 HEAD、`uncommitted_changes` 為 false；`--check` 結束碼 0；`npm run build` 結束碼 0；`npm run dev` 後首頁與 `data/manifest.json` 回 200。
+- [x] T021 隱藏未完成的區塊：`views/dashboard` 的側欄與頁面只列已完成的區塊；連到未完成區塊的按鈕不顯示；390 寬不發生整頁水平捲動。
+  - 用處：讀者不會捲到只有標題的區塊，也不會被按鈕帶到空標題。
+  - 測試：側欄項目與頁面區塊都等於已完成的清單；研究摘要裡指向未完成區塊的「看證據」不出現。
+  - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。
+- [x] T022 首屏：`views/overview` 改成規格第 4.1 節的六段（標題、決策對照與換題、全測試集結果、限制列、退化案例；補充問答的風險獨立標成另一批實驗），`composables/useSelection.ts` 加 `item`。
+  - 用處：讀者五秒看懂模型負責什麼，十五秒看懂為什麼兩份合法的 JSON 只有一份答對。
+  - 測試：資料替換（兩批合成資料的題目、動作、判決、長條、題數與來源逐欄相符）；雙方皆對、皆錯、語法錯誤、Schema 失敗、重複呼叫的判決；改善與退化的評語與顏色反轉；快速換題不出現上一題的評語；明細缺檔顯示錯誤與重試；相同摘要只出現一次；網址指定的題目不存在時說明原因。
+  - 驗收：`npm run build` 結束碼 0；三種尺寸截圖，首屏看得到完整題目、兩組決策、判決與評分入口。
+- [x] T023 逐題評分：`views/cases` 的評分畫面（規格第 4.7 節「逐題評分」），首屏的「查看這題怎麼評分」接上。
+  - 用處：三十秒內找到一分怎麼算、分母是什麼、這題在其他 seed 的結果。
+  - 測試：資料替換；語法失敗時後續列為「未能判定」；動作不同時參數列的說明；原始 JSON 以純文字呈現；切 seed 保留題號並更新狀態；深連結重新整理還原；返回首屏還原題目、捲動與焦點；鍵盤可換題、看原始輸出、返回。
+  - 驗收：`npm run build` 結束碼 0；三種尺寸截圖；請一位沒讀過文件的人從展示題查到 0 分的原因並解釋分母。
+- [x] T025 規格 v0.6：`specs/004-dashboard/spec.md`、`plan.md`、`tasks.md` 改成一次一個畫面的資訊架構、訓練題庫與導覽設定。只改這三份。
+  - 用處：之後每張卡都有寫清楚的畫面、資料與驗收可對。
+- [x] T026 匯出訓練題庫與導覽設定：`configs/dashboard/dashboard.yaml` 加 `guide`；`src/dashboard/contract.py`、`sources.py`、`build.py` 匯出 `training-examples.json` 與 `guide.json`；`tests/dashboard/fixture.py` 的合成資料補訓練題與導覽設定。只改 Python 與設定，不改 `dashboard/`。
+  - 用處：導覽、題庫與評分的訓練題、版本名稱與捷徑都有匯出欄位可追，不寫進元件。
+  - 測試：題數、動作數、分類數與多動作題數由資料計算；訓練題或例題不在 train 就停止；例題的標準答案不含它代表的動作就停止；版本名稱缺 seed 或重複就停止；捷徑不是比較組的題目、或在預選版本上沒有剛好涵蓋四種狀態就停止（含換了預選版本就報錯的一筆）；題號重複與空清單就停止；錯誤訊息不印題目內容；兩批合成資料的題庫不同。
+  - 驗收：`uv run pytest tests/dashboard` 通過。
+- [x] T027 重新匯出 `dashboard/public/data/`：做法與驗收同 T009；前端 Zod schema 加上 `training-examples.json` 與 `guide.json`；重新產生 `dashboard/tests/fixtures/a`、`b`；漂移測試涵蓋這兩份。一次 commit。
+  - 驗收：`manifest.json` 的 `exporter_commit` 等於匯出當下的 HEAD、`uncommitted_changes` 為 false；`--check` 結束碼 0；`npm run build` 結束碼 0。
+- [x] T028 一次一個畫面：`views/dashboard` 改成頂列畫面導覽、依 hash 只顯示一個畫面；深入分析放既有的實驗對照；`useSelection` 的 `show` 改成切畫面；刪除 `useHashScroll`。
+  - 用處：讀者一次只讀一件事；帶 hash 的網址直接落在畫面標題。
+  - 測試：導覽只列已完成的畫面；hash 指定的畫面才掛載；沒有 hash 顯示實驗導覽；換畫面後焦點在標題；帶 hash 直接開、重新整理、從導覽進評分再返回，落點都在標題；返回還原位置與焦點。
+  - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。
+- [x] T029 實驗導覽：`views/overview` 改成規格第 4.1 節（左卡訓練題、右卡測試題與兩邊得分、三個版本的比對、整體結果列、限制列），移除換題選單與退化案例列。
+  - 用處：讀者五秒內看到模型學了什麼、考了什麼、原始模型錯在哪裡。
+  - 測試：資料替換（題目、短解釋、動作、得分、長條與來源逐欄相符）；三個版本相同與不同的兩種寫法；明細未載齊時寫已載入幾份；改善與退化的評語與顏色反轉；導覽層不出現 LoRA、組別代號、run ID、seed；連到題庫時網址帶訓練題號。
+  - 驗收：`npm run build` 結束碼 0；三種尺寸截圖，第一屏看得到訓練題、測試題、兩邊得分與評分入口。
+- [x] T030 訓練題庫：新增 `views/examples`（規格第 4.10 節）。
+  - 用處：讀者查得到模型學過的每一道題與標準答案。
+  - 測試：資料替換；搜尋忽略前後空白與大小寫；分類與搜尋取交集；條件改變回第一頁；三個入口落在對應的那一題與頁碼並標出那一列；讀者翻頁或改條件後網址拿掉題號；重新整理還原；正在對照的測試題只在帶測試題時顯示，按鈕回到那一題；題庫讀不到時說明來源並重試，不改用測試題；進畫面才請求題庫。
+  - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。
+- [x] T032 匯出失敗時保留舊資料：`src/dashboard/export.py` 的 `write()` 改成新資料寫好之後才換掉舊的 `dashboard/public/data/`；換的那一步失敗時，舊資料夾原封不動、暫存資料夾清掉。
+  - 用處：匯出中途失敗（例如資料夾被開著的 dev server 佔住）時，頁面的資料不會消失。
+  - 測試：換資料夾那一步失敗時，舊資料夾的每個檔都還在且內容不變、沒有留下暫存資料夾；成功時輸出與現在相同。
+  - 驗收：`uv run pytest tests/dashboard` 通過；`uv run --no-sync python -m src.dashboard.export --check` 結束碼 0。
+  - 範圍：`src/dashboard/export.py`、`tests/dashboard/test_export.py`
+- [ ] T031 逐題評分改版：`views/cases` 改成規格第 4.7 節「逐題評分」（題目區固定在上方、兩邊答案與「為什麼」、版本按鈕、三個版本並排、配對訓練題卡、技術明細可展開、捷徑、篩選外題目的摘要）。
+  - 用處：讀者不用讀五列檢查就知道哪個值錯了、應該是什麼。
+  - 測試：資料替換；「為什麼」的句型與欄位片段（多做、少做、格式錯誤、動作不對、參數不對、全部符合）；換版本保留題號、原始模型與篩選；慢請求不蓋過新選取；篩選外題目顯示摘要與清除；配對訓練題卡只在導覽那題出現；展開全部明細後題目區仍在畫面內；語法失敗與無效輸出的既有判定；鍵盤可換題、換版本、看明細、返回。
+  - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。
+  - 範圍：`dashboard/src/views/cases/**`、`dashboard/tests/views/cases/**`
+- [ ] T024 整體結果：`views/comparison` 的 `#results` 畫面（規格第 4.2 節：三個數字、三個版本各答對幾題、2×2 與格式合規卻選錯的題數、可展開的統計方法），點差值進入同組逐題評分；固定條件改成白話標籤，不印設定檔鍵名。
+  - 用處：一眼看出微調帶來多少，三個版本是同一份考卷的三次結果。
+  - 測試：資料替換；平均用未四捨五入的比率；題數讀匯出欄位；點差值後網址帶比較組並切到逐題評分。
+  - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。
+- [ ] T007 混淆矩陣與案例清單：深入分析裡的 `views/confusion`、`views/cases` 的清單與篩選（單題評分已在 T023、T031）。
+  - 用處：從矩陣格或差值點一路追到單題的標準答案、原始輸出與評分依據。
+  - 測試：資料替換；清單只請求一次 `cases/index.json`、篩選不請求明細、首次點一題只多一次請求；矩陣點選後篩選連動並清掉衝突的預設；三個 seed 都退化的題目；仍需追問 9 題子集的兩欄與點選後的題號。
+  - 驗收：`npm run build` 結束碼 0。
+- [ ] T008 其餘區塊：`views/training`、`views/resources`、`views/config`，以及 `views/playground` 的外框（執行紀錄區只有空的外框；即時判斷區只有「沒有邀請」「推論服務離線」兩種狀態）。
+  - 用處：九個區塊都在，訓練、資源、設定可以追到來源 run，沒有邀請或服務離線時其他區塊照常可讀。
+  - 測試：資料替換、缺值文字、對數軸遇到零或負值的提示、兩個 run 只顯示不同欄位、複製重現指令。
+  - 驗收：`npm run build` 結束碼 0；把摘要分數改成固定值時 `npm run build` 失敗（scratch 腳本改一份複本驗證）。
+
+## Phase 3: 執行紀錄
+
+- [x] T010 `src/agent/trace.py`、`recording.py`；`graph.py` 加 `trace` 參數；`tools.py` 加模擬延遲；`deciders.py` 加 `LlamaDecider`；匯出加上 `traces/` 與規格 5.4 第 5 項的檢查（`src/dashboard/traces.py`）。
+  - 驗收：`uv run pytest tests/agent tests/dashboard` 通過，含「開關紀錄時節點順序、工具呼叫與回覆一致」。
+- [x] T011 `configs/traces.yaml`、`scripts/record_traces.py`；`psutil` 只在錄製時載入，基本安裝也能跑全部測試。
+- [ ] T012 確認機器沒有其他吃重 CPU 的工作後，以 CPU、below-normal 優先權錄製四段；錄不到就停下回報。
+- [ ] T013 重新匯出 `dashboard/public/data/`，做法與驗收同 T009；`manifest.json` 的 `traces` 列出四段。
+- [ ] T014 前端執行紀錄區：`views/playground` 的播放器狀態機與事件檢視。
+  - 測試：注入計時器推進播放、上一步與下一步、開啟時不自動播放、畫面上的節點、次數與耗時逐欄符合事件檔、測試替身與模擬延遲的標示。
+  - 驗收：`uv run pytest tests/dashboard` 與 `npm run build` 通過。
+
+## Phase 4: 即時判斷與 gateway
+
+- [ ] T015 `research.md` 補 gateway 的 crate；`gateway/` 實作；`cargo test` 涵蓋邀請過期、額滿、取消、逾時、計次規則、日誌不含憑證與對話原文。
+- [ ] T016 前端即時判斷區：兩側各自更新、反問補充、對話不同時停止差值、單側失敗與重試、各種不可用狀態。
+
+## Phase 5: Docker
+
+- [ ] T017 `deploy/Dockerfile`、`deploy/docker-compose.yml`、`deploy/DEPLOY.md`。
+- [ ] T018 本機驗證（Docker Desktop 沒開就先停下回報）：映像檔 digest、兩個模型以 validation 前 10 題比對 Windows 執行檔的輸出、延遲與容器記憶體、重啟後恢復、日誌檢查、`down` 乾淨；規格第 9 節的每一項逐項核對。
+
+## 之後再說
+
+- 第 10 節 few-shot 對照（規格標為待決定）。

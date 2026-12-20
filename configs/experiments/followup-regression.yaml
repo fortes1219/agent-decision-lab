@@ -1,0 +1,25 @@
+# Follow-up regression check: does the follow-up training hurt the original test split?
+# Everything here is fixed before any result exists.
+#
+# Main metric: tool_call_set_exact_match. Regression means the whole 95% CI of new - old is below 0.
+# old reuses the E1 cell D runs as they are; they are not run again.
+name: followup-regression
+split: test
+
+metrics:
+  - tool_call_set_exact_match
+  - action_accuracy
+  - argument_exact_match
+  - macro_f1
+  - clarify_recall
+  - json_validity
+  - false_tool_call_rate
+
+cells:
+  old: {label: "E1 LoRA, CD on", runs: [e1-d-s17, e1-d-s42, e1-d-s1234]}
+  new: {label: "Follow-up LoRA, CD on", runs: [fu-test-s17, fu-test-s42, fu-test-s1234]}
+
+comparisons:
+  - {baseline: old, candidate: new}
+
+bootstrap: {resamples: 1000, seed: 0}

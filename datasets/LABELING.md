@@ -222,3 +222,73 @@ train、validation、test 的每一筆 `completion` 都依這份指南標註。�
 ```
 
 理由：每個 tool call 只能放一家公司、一個 `field`，所以一個片段一個 tool call。
+
+## 反問後的補充
+
+Agent 反問之後，把使用者的回答接在原問題後面，再決策一次。這類樣本的輸入是原問題，加上一行或兩行「補充：回答」：
+
+```text
+原問題
+補充：第一次的回答
+補充：第二次的回答
+```
+
+標註的是看完原問題與所有補充之後的完整決策。原問題裡第一次就能執行的 tool call 照樣標上；agent 會跳過這一輪已經執行過的 tool call。tool call 的順序照片段在原問題出現的順序。
+
+- **補充給了缺的項目**：標成可以執行的 tool call。`company` 照抄使用者寫的公司字串，不抄「我是說」「的」「啦」「謝謝」這類字。
+- **一次補充多個指標或文件**：每一個各標一個 tool call。
+- **補充之後仍然缺**：繼續標 `clarify`，`missing` 只列還缺的項目。回答沒有資訊（「不知道」「隨便」「都可以」）時，`missing` 與原本相同。
+- **原問題的期間模糊**：補充選了股價、成交量或文件，就不再缺期間；補充選了漲跌，卻沒給明確期間，仍然缺 `time_range`。
+- **補充換成全新的問題**：資料集不收。
+
+> 做晶圓代工的那家公司股價多少
+> 補充：我是說台達電
+
+```json
+{"tool_calls": [{"action": "market_data", "company": "台達電", "field": "price"}]}
+```
+
+> 幫我看看台積電
+> 補充：股價跟成交量
+
+```json
+{"tool_calls": [{"action": "market_data", "company": "台積電", "field": "price"}, {"action": "market_data", "company": "台積電", "field": "volume"}]}
+```
+
+> 群創股價多少，還有另一家做散熱模組的公司成交量多少
+> 補充：Foxconn
+
+```json
+{"tool_calls": [{"action": "market_data", "company": "群創", "field": "price"}, {"action": "market_data", "company": "Foxconn", "field": "volume"}]}
+```
+
+> 做面板的那家公司股價多少
+> 補充：不知道
+
+```json
+{"tool_calls": [{"action": "clarify", "missing": ["company"]}]}
+```
+
+> 這段時間表現好嗎
+> 補充：我說的是華邦電
+
+```json
+{"tool_calls": [{"action": "clarify", "missing": ["time_range", "metric"]}]}
+```
+
+> 和泰車這段時間表現如何
+> 補充：漲跌
+
+```json
+{"tool_calls": [{"action": "clarify", "missing": ["time_range"]}]}
+```
+
+> 2317前陣子表現如何
+> 補充：漲跌
+> 補充：上半年
+
+```json
+{"tool_calls": [{"action": "market_data", "company": "2317", "field": "change"}]}
+```
+
+理由：`clarify` 只在資訊真的不夠時才用。看到「補充」不代表一定可以執行；回答沒有補到缺的項目，就繼續問。

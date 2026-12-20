@@ -1,6 +1,10 @@
-"""Check test.jsonl against train.jsonl and validation.jsonl before freezing it.
+"""Check a test split against every train and validation file before freezing it.
 
-Run from the repository root: uv run python -m scripts.check_test_freeze
+Run from the repository root:
+    uv run python -m scripts.check_test_freeze
+    uv run python -m scripts.check_test_freeze --test test_followup --min-per-action 0
+
+The references are train.jsonl, train_followup.jsonl, validation.jsonl and validation_followup.jsonl.
 
 Output holds only test ids (or line numbers), reason codes and counts. It never
 holds record text, company strings, train or validation ids, or file names.
@@ -29,16 +33,21 @@ ID_ERROR_LOCATIONS = {(), ("id",), ("group_id",)}
 
 
 class Splits(NamedTuple):
-    train: Path
-    validation: Path
+    train: tuple[Path, ...]
+    validation: tuple[Path, ...]
     test: Path
 
 
-DEFAULT_SPLITS = Splits(
-    ROOT / "datasets" / "train.jsonl",
-    ROOT / "datasets" / "validation.jsonl",
-    ROOT / "datasets" / "test.jsonl",
-)
+DATA = ROOT / "datasets"
+TESTS = {"test": DATA / "test.jsonl", "test_followup": DATA / "test_followup.jsonl"}
+
+
+def default_splits(test: str) -> Splits:
+    return Splits(
+        (DATA / "train.jsonl", DATA / "train_followup.jsonl"),
+        (DATA / "validation.jsonl", DATA / "validation_followup.jsonl"),
+        TESTS[test],
+    )
 
 
 @dataclass(frozen=True)
@@ -86,7 +95,7 @@ def parse(number: int, text: str, split: str) -> Line:
 
 
 def load(path: Path, split: str) -> list[Line]:
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = path.read_text(encoding="utf-8").split("\n")
     return [parse(number, text, split) for number, text in enumerate(lines, 1) if text.strip()]
 
 
@@ -108,8 +117,8 @@ def companies(record: Record) -> set[str]:
 
 
 def check(splits: Splits, min_per_action: int) -> Report:
-    train = load(splits.train, "tr")
-    validation = load(splits.validation, "va")
+    train = [line for path in splits.train for line in load(path, "tr")]
+    validation = [line for path in splits.validation for line in load(path, "va")]
     test = load(splits.test, "te")
 
     references = [ngrams(line.record.prompt) for line in train + validation if line.record]
@@ -177,12 +186,13 @@ def render(report: Report) -> list[str]:
     ]
 
 
-def main(argv: list[str] | None = None, splits: Splits = DEFAULT_SPLITS) -> int:
-    parser = argparse.ArgumentParser(description="Check the test split before freezing it.")
+def main(argv: list[str] | None = None, splits: Splits | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Check a test split before freezing it.")
     parser.add_argument("--min-per-action", type=int, default=DEFAULT_MIN_PER_ACTION)
+    parser.add_argument("--test", choices=TESTS, default="test")
     args = parser.parse_args(argv)
     try:
-        report = check(splits, args.min_per_action)
+        report = check(splits or default_splits(args.test), args.min_per_action)
     except Exception as error:  # Exception text can hold file names or record text.
         print(f"ERROR {type(error).__name__}")
         return 2

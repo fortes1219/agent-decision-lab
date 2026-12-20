@@ -1,0 +1,180 @@
+# What the dashboard export reads and how it groups it. Numbers never go here: they come from results/.
+# Read by src/dashboard/export.py.
+
+repository: https://github.com/fortes1219/agent-decision-lab
+
+# results/<name>/report.json, made by src/report.py from configs/experiments/<name>.yaml.
+experiments: [e1, followup, followup-regression, e6a, e6a-followup]
+
+# Inference runs whose env.json does not name an adapter: the training run behind the model, or null
+# for the base model. The GGUF files were built by scripts/to_gguf.py from results/train-fu-s17/adapter.
+training_runs:
+  q-base-f16: null
+  q-base-q4: null
+  q-base-f16-fu: null
+  q-base-q4-fu: null
+  q-ft-f16: train-fu-s17
+  q-ft-q4: train-fu-s17
+  q-ft-f16-fu: train-fu-s17
+  q-ft-q4-fu: train-fu-s17
+
+primary: {experiment: e1, baseline: B, candidate: D, metric: tool_call_set_exact_match}
+
+cell_labels:
+  e1: {A: A, B: B, C: C, D: D}
+  followup: {old: E1 LoRA, new: 重訓 LoRA}
+  followup-regression: {old: E1 LoRA, new: 重訓 LoRA}
+  e6a: {hf-base: 原始模型 Transformers, base-f16: 原始模型 llama.cpp F16, base-q4: 原始模型 Q4_K_M, hf-ft: 重訓模型 Transformers, ft-f16: 重訓模型 llama.cpp F16, ft-q4: 重訓模型 Q4_K_M}
+  e6a-followup: {hf-ft: 重訓模型 Transformers, base-f16: 原始模型 llama.cpp F16, base-q4: 原始模型 Q4_K_M, ft-f16: 重訓模型 llama.cpp F16, ft-q4: 重訓模型 Q4_K_M}
+
+grid:
+  experiment: e1
+  columns: [不限制格式, 限制 JSON 格式]
+  rows:
+    - {label: 原始模型, cells: [A, B]}
+    - {label: E1 LoRA, cells: [C, D]}
+  comparisons: [[B, D], [A, C], [A, B], [C, D]]
+
+ablations:
+  - experiment: e1
+    pair: [C, D]
+    title: C → D
+    question: 微調後再限制格式，整題表現改變多少？
+  - experiment: e1
+    pair: [B, D]
+    title: B → D
+    question: 同樣限制格式時，微調帶來多少額外改善？
+  - experiment: followup
+    pair: [old, new]
+    title: E1 → 重訓（補充問答）
+    question: 補充資訊後，模型能否正確接續？
+    notes: [多項條件同時改變，結果描述兩個版本的差異，無法單獨估計新增資料的效果。驗證集的變動可能改變 checkpoint 的選擇。]
+    changes: [train-s17, train-fu-s17]
+  - experiment: followup-regression
+    pair: [old, new]
+    title: E1 → 重訓（單輪）
+    question: 原有能力有無退化？平均分數旁列出逐題變化。
+    notes: [多項條件同時改變，結果描述兩個版本的差異，無法單獨估計新增資料的效果。驗證集的變動可能改變 checkpoint 的選擇。]
+    changes: [train-s17, train-fu-s17]
+  - experiment: e6a
+    pair: [base-f16, base-q4]
+    title: F16 → Q4_K_M（原始模型，單輪）
+    question: 固定 llama.cpp 與權重來源，量化改變多少？
+  - experiment: e6a
+    pair: [ft-f16, ft-q4]
+    title: F16 → Q4_K_M（重訓模型，單輪）
+    question: 固定 llama.cpp 與權重來源，量化改變多少？
+    notes: [只量化重訓版 seed 17，不能與 E1 三個 seed 的平均分數直接比較。]
+  - experiment: e6a-followup
+    pair: [base-f16, base-q4]
+    title: F16 → Q4_K_M（原始模型，補充）
+    question: 固定 llama.cpp 與權重來源，量化改變多少？
+  - experiment: e6a-followup
+    pair: [ft-f16, ft-q4]
+    title: F16 → Q4_K_M（重訓模型，補充）
+    question: 固定 llama.cpp 與權重來源，量化改變多少？
+    notes: [只量化重訓版 seed 17。]
+  - experiment: e6a
+    pair: [hf-ft, ft-f16]
+    title: Transformers → llama.cpp F16（重訓模型）
+    question: 換推論後端後，原始輸出與完全命中率改變多少？
+    notes: [llama.cpp 使用的 Schema 放寬了公司名稱限制，評分規則維持一致。]
+  - experiment: e6a
+    pair: [hf-base, base-f16]
+    title: Transformers → llama.cpp F16（原始模型）
+    question: 換推論後端後，原始輸出與完全命中率改變多少？
+    notes: [llama.cpp 使用的 Schema 放寬了公司名稱限制，評分規則維持一致。]
+
+# Comparisons whose raw outputs are compared item by item.
+raw_output_agreement:
+  - [e6a, hf-ft, ft-f16]
+  - [e6a, hf-base, base-f16]
+  - [e6a-followup, hf-ft, ft-f16]
+
+not_run: [資料配比, 學習率, 提示詞壓縮, 並行壓測]
+
+# The first screen: the item it opens on, and the regressed item shown below it, in one comparison.
+# The export stops when either is not an item of the comparison at that seed, or the second did not regress.
+showcase:
+  experiment: e1
+  pair: [B, D]
+  featured: {seed: 17, item: te-0121}
+  regressed: {seed: 17, item: te-0243}
+
+# The guide screen's training item and its note, the names of the fine-tuned versions, the scoring
+# screen's shortcuts and one training item per action. The test item, comparison and preselected
+# version are showcase.featured. Labels describe the question only; results come from the index.
+# The export stops when a training item is missing or lacks its action, a candidate seed has no
+# distinct name, or the shortcuts do not hold each status once at showcase.featured's seed.
+guide:
+  teaching:
+    item: tr-0241
+    note: 有很多家公司做自行車。只知道產業，還不能確定該查哪一家公司。
+  versions: {17: 甲, 42: 乙, 1234: 丙}
+  shortcuts:
+    - {item: te-0121, label: 沒說公司名稱}
+    - {item: te-0243, label: 年報與股價}
+    - {item: te-0002, label: 川湖股價}
+    - {item: te-0001, label: 瑞昱股價}
+  examples:
+    market_data: tr-0001
+    retrieve: tr-0126
+    clarify: tr-0241
+    out_of_scope: tr-0336
+
+cases:
+  default: {experiment: followup-regression, pair: [old, new], seed: 17, status: regressed}
+  # Items regressed under every training seed of this comparison.
+  all_seeds_regressed: [[followup-regression, old, new]]
+  subsets:
+    - id: still-missing
+      split: test_followup
+      group_id: te-fu-still-missing
+      experiment: followup
+      pair: [old, new]
+
+confusion:
+  left: e1-b
+  right: e1-d-s17
+
+training:
+  - {id: e1, label: E1, runs: [train-s17, train-s42, train-s1234]}
+  - {id: retrain, label: 重訓, runs: [train-fu-s17, train-fu-s42, train-fu-s1234]}
+
+resources:
+  speed: q-speed
+  batch: [q-ft-f16, q-ft-q4]
+  # The speed run measured the first request separately; its median and p95 include it
+  # (src/infer_llama.py speed_of computes them over every request).
+  first_in_percentiles: included
+
+datasets:
+  train: {generation: 依模板與槽位以程式組合（src/build_dataset.py），模板與槽位在 datasets/generation/train/。}
+  validation: {generation: 依模板與槽位以程式組合（src/build_dataset.py），模板與槽位在 datasets/generation/train/。}
+  train_followup: {generation: 反問後補充答案的對話，依模板與槽位以程式組合（src/build_dataset.py）。}
+  validation_followup: {generation: 反問後補充答案的對話，依模板與槽位以程式組合（src/build_dataset.py）。}
+  test: {generation: 與訓練資料分開撰寫（datasets/generation/test/），訓練前凍結並以 SHA-256 鎖定。}
+  test_followup: {generation: 與訓練資料分開撰寫（datasets/generation/test/），評測前凍結並以 SHA-256 鎖定。}
+
+# Commands shown under 設定與重現, taken from the module docstrings of the scripts they run.
+reproduce:
+  - title: 由現有結果重建儀表板
+    needs: 不需要顯示卡與模型權重；results/ 與 datasets/ 已在 repo。
+    commands:
+      - uv sync
+      - uv run python -m src.dashboard.export
+      - cd dashboard && npm ci && npm run build
+  - title: 重新訓練及推論
+    needs: 需要 NVIDIA 顯示卡與 uv sync --extra train；adapter 與 GGUF 不在 repo，要先訓練或轉檔。
+    commands:
+      - uv sync --extra train
+      - uv run python -m src.train --config configs/lora-0.5b.yaml --seed 17 --run-id train-s17
+      - uv run python -m src.infer --config configs/lora-0.5b.yaml --split test --run-id e1-d-s17 --adapter results/train-s17/adapter --constrained
+      - uv run python -m src.evaluate --run results/e1-d-s17 --split test
+      - uv run python -m src.report --config configs/experiments/e1.yaml
+  - title: CPU 量化與 llama.cpp 推論
+    needs: 需要 tools/ 下的 llama.cpp b13368（見 src/infer_llama.py）與 results/train-fu-s17/adapter。
+    commands:
+      - uv run --no-sync python -m scripts.to_gguf
+      - uv run --no-sync python -m src.infer_llama predict --gguf models/ft-q4_k_m.gguf --split test --run-id q-ft-q4
+      - uv run --no-sync python -m src.infer_llama speed --gguf models/base-q4_k_m.gguf --gguf models/ft-q4_k_m.gguf

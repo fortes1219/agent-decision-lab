@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+@import '@nuxt/ui';
+
+/*
+ * The page's theme (spec section 7): an indigo primary, a light grey page, and a deep blue for the
+ * whole-test-set strip. Two breakpoints: two columns from 920 px, the guide's short note from 540 px.
+ */
+@theme static {
+  --color-brand-50: #eef0fb;
+  --color-brand-100: #dde1f7;
+  --color-brand-200: #bcc4ef;
+  --color-brand-300: #96a2e4;
+  --color-brand-400: #6b7ad6;
+  --color-brand-500: #4a5cc9;
+  --color-brand-600: #394cc1;
+  --color-brand-700: #2e3d9c;
+  --color-brand-800: #26327d;
+  --color-brand-900: #1f2961;
+  --color-brand-950: #141a3d;
+  --color-night: #172846;
+
+  --breakpoint-wide: 920px;
+  --breakpoint-roomy: 540px;
+}
+
+:root:not(.dark) {
+  --ui-bg: #f5f6f9;
+}

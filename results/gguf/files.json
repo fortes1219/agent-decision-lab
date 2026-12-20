@@ -1,0 +1,24 @@
+{
+  "files": [
+    {
+      "name": "base-f16.gguf",
+      "bytes": 994156512,
+      "sha256": "338f011e7c1c4d2766fb87b2058e770b6007dd28872739ec69c1ebb8387dc8ac"
+    },
+    {
+      "name": "base-q4_k_m.gguf",
+      "bytes": 397813184,
+      "sha256": "02bcac4382000487c6bfb21b77fac2af0c936b62ac4350c35b8c1488dc5ffd75"
+    },
+    {
+      "name": "ft-f16.gguf",
+      "bytes": 994156512,
+      "sha256": "386d8fadcd3748b7e272470d10c1124eecfcf5843528dd01b0989d53037acc90"
+    },
+    {
+      "name": "ft-q4_k_m.gguf",
+      "bytes": 397813184,
+      "sha256": "049cfc8e7a5120555f7f39c27383d8d1650d798a4c5d601b0e97f03b83ca1e3d"
+    }
+  ]
+}

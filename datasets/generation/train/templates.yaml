@@ -1,0 +1,519 @@
+# Templates for datasets/train.jsonl and datasets/validation.jsonl.
+# Expand with: uv run python -m src.build_dataset
+#
+# Each group is one scenario x template x intent. Its prompts are phrasings of the same request,
+# and they share one gold `calls` list, written by the rules in datasets/LABELING.md.
+# A placeholder such as {company} takes one value per sample, and that value goes into both the
+# prompt and the gold, so the gold company is always the string written in the prompt.
+# The whole group belongs to one split; group_id is the split prefix plus the group name.
+
+seed: 20261217
+
+groups:
+  # ---------- train: market_data ----------
+  - name: mkt-price-now
+    split: train
+    samples: 17
+    prompts: ["{company}現在股價多少", "{company}目前一股多少錢", "請問{company}現在的價格"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+  - name: mkt-price-close
+    split: train
+    samples: 10
+    prompts: ["{company}昨天收盤價是多少", "{company}收盤收在多少"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+  - name: mkt-price-period
+    split: train
+    samples: 10
+    prompts: ["{company}{period}股價是多少", "查一下{company}{period}的價格"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+  - name: mkt-price-short
+    split: train
+    samples: 10
+    prompts: ["幫我查{company}股價", "{company}股價"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+  - name: mkt-price-polite
+    split: train
+    samples: 8
+    prompts: ["可以幫我看{company}的即時股價嗎", "麻煩告訴我{company}現在的報價"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+  - name: mkt-volume-today
+    split: train
+    samples: 10
+    prompts: ["{company}今天成交量多少", "{company}今天成交了幾張"]
+    calls:
+      - {action: market_data, company: "{company}", field: volume}
+  - name: mkt-volume-period
+    split: train
+    samples: 8
+    prompts: ["{company}{period}的成交量", "{company}{period}交易量有多大"]
+    calls:
+      - {action: market_data, company: "{company}", field: volume}
+  - name: mkt-volume-casual
+    split: train
+    samples: 8
+    prompts: ["{company}量有多少", "想知道{company}的交易量"]
+    calls:
+      - {action: market_data, company: "{company}", field: volume}
+  - name: mkt-change-today
+    split: train
+    samples: 12
+    prompts: ["{company}今天漲多少", "{company}今天跌了幾%", "{company}今天漲跌幅多少"]
+    calls:
+      - {action: market_data, company: "{company}", field: change}
+  - name: mkt-change-period
+    split: train
+    samples: 10
+    prompts: ["{company}{period}漲了多少", "{company}{period}的漲跌"]
+    calls:
+      - {action: market_data, company: "{company}", field: change}
+  - name: mkt-change-casual
+    split: train
+    samples: 8
+    prompts: ["{company}有沒有漲", "{company}今天是紅的還綠的"]
+    calls:
+      - {action: market_data, company: "{company}", field: change}
+  - name: mkt-us-price
+    split: train
+    samples: 6
+    prompts: ["{us_company}現在股價多少", "{us_company}一股多少錢"]
+    calls:
+      - {action: market_data, company: "{us_company}", field: price}
+  - name: mkt-us-volume
+    split: train
+    samples: 4
+    prompts: ["{us_company}今天的成交量"]
+    calls:
+      - {action: market_data, company: "{us_company}", field: volume}
+  - name: mkt-us-change
+    split: train
+    samples: 4
+    prompts: ["{us_company}今天漲了多少"]
+    calls:
+      - {action: market_data, company: "{us_company}", field: change}
+
+  # ---------- train: retrieve ----------
+  - name: ret-report-company
+    split: train
+    samples: 12
+    prompts: ["給我{company}最新的財報", "{company}的季報在哪裡", "幫我找{company}的年報"]
+    calls:
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+  - name: ret-report-revenue
+    split: train
+    samples: 10
+    prompts: ["{company}{period}的營收", "{company}的 EPS 是多少"]
+    calls:
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+  - name: ret-report-yearly
+    split: train
+    samples: 10
+    prompts: ["{company}去年的年報", "{company}{period}的財務報表"]
+    calls:
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+  - name: ret-news-company
+    split: train
+    samples: 12
+    prompts: ["{company}有什麼新聞", "最近{company}有什麼消息"]
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+  - name: ret-news-coverage
+    split: train
+    samples: 10
+    prompts: ["幫我搜尋{company}的相關報導", "{company}今天的新聞"]
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+  - name: ret-research-company
+    split: train
+    samples: 12
+    prompts: ["{company}的研究報告", "有沒有分析師寫{company}的報告", "{company}的目標價是多少"]
+    calls:
+      - {action: retrieve, doc_type: research, company: "{company}"}
+  - name: ret-research-rating
+    split: train
+    samples: 10
+    prompts: ["法人對{company}的評等", "券商怎麼看{company}"]
+    calls:
+      - {action: retrieve, doc_type: research, company: "{company}"}
+  - name: ret-research-foreign
+    split: train
+    samples: 5
+    prompts: ["{company}有新的研究報告嗎", "外資對{company}的看法"]
+    calls:
+      - {action: retrieve, doc_type: research, company: "{company}"}
+  - name: ret-news-sector
+    split: train
+    samples: 10
+    prompts: ["{sector}產業最近有什麼新聞", "幫我找{sector}相關的新聞"]
+    calls:
+      - {action: retrieve, doc_type: news, company: null}
+  - name: ret-research-sector
+    split: train
+    samples: 10
+    prompts: ["{sector}產業的研究報告", "有沒有{sector}類股的分析報告"]
+    calls:
+      - {action: retrieve, doc_type: research, company: null}
+  - name: ret-news-market
+    split: train
+    samples: 3
+    prompts: ["今天股市有什麼新聞", "最新的財經新聞有哪些", "台股今天有什麼大消息"]
+    calls:
+      - {action: retrieve, doc_type: news, company: null}
+  - name: ret-report-us
+    split: train
+    samples: 6
+    prompts: ["{us_company}的財報", "{us_company}最新一季財報"]
+    calls:
+      - {action: retrieve, doc_type: financial_report, company: "{us_company}"}
+  - name: ret-news-us
+    split: train
+    samples: 5
+    prompts: ["{us_company}最近的新聞"]
+    calls:
+      - {action: retrieve, doc_type: news, company: "{us_company}"}
+
+  # ---------- train: clarify ----------
+  - name: clr-company-feature
+    split: train
+    samples: 14
+    prompts: ["{feature}的那家公司股價多少", "那間{feature}的公司成交量多少"]
+    calls:
+      - {action: clarify, missing: [company]}
+  - name: clr-company-pronoun
+    split: train
+    samples: 4
+    prompts: ["它今天漲多少", "那間公司的財報給我", "這家的股價多少", "它的研究報告呢"]
+    calls:
+      - {action: clarify, missing: [company]}
+  - name: clr-company-report
+    split: train
+    samples: 3
+    prompts: ["給我最新的財報", "季報出來了嗎幫我找", "幫我看年報"]
+    calls:
+      - {action: clarify, missing: [company]}
+  - name: clr-company-market
+    split: train
+    samples: 3
+    prompts: ["現在股價多少", "成交量多少", "今天漲了幾%"]
+    calls:
+      - {action: clarify, missing: [company]}
+  - name: clr-company-research
+    split: train
+    samples: 2
+    prompts: ["它有沒有新的研究報告", "那家公司的新聞"]
+    calls:
+      - {action: clarify, missing: [company]}
+  - name: clr-metric
+    split: train
+    samples: 15
+    prompts: ["幫我看看{company}", "{company}怎麼樣", "{company}的狀況如何"]
+    calls:
+      - {action: clarify, missing: [metric]}
+  - name: clr-metric-analyze
+    split: train
+    samples: 10
+    prompts: ["分析一下{company}", "幫我分析{company}"]
+    calls:
+      - {action: clarify, missing: [metric]}
+  - name: clr-time
+    split: train
+    samples: 12
+    prompts: ["{company}{vague_period}漲了幾%", "{company}{vague_period}跌幅多少"]
+    calls:
+      - {action: clarify, missing: [time_range]}
+  - name: clr-time-metric
+    split: train
+    samples: 10
+    prompts: ["{company}{vague_period}表現如何", "{company}{vague_period}的狀況怎麼樣"]
+    calls:
+      - {action: clarify, missing: [time_range, metric]}
+  - name: clr-all
+    split: train
+    samples: 8
+    prompts: ["{vague_period}的狀況如何", "{vague_period}表現好嗎"]
+    calls:
+      - {action: clarify, missing: [company, time_range, metric]}
+  - name: clr-company-metric
+    split: train
+    samples: 8
+    prompts: ["{feature}的那家公司怎麼樣", "幫我分析那間{feature}的公司"]
+    calls:
+      - {action: clarify, missing: [company, metric]}
+  - name: clr-company-time
+    split: train
+    samples: 6
+    prompts: ["那間{feature}的公司{vague_period}漲了多少"]
+    calls:
+      - {action: clarify, missing: [company, time_range]}
+
+  # ---------- train: out_of_scope ----------
+  - name: oos-general
+    split: train
+    samples: 20
+    prompts:
+      - "幫我寫一封請假信"
+      - "今天天氣如何"
+      - "推薦一部好看的電影"
+      - "怎麼煮番茄炒蛋"
+      - "幫我翻譯這句英文"
+      - "講個笑話給我聽"
+      - "台北有什麼好吃的"
+      - "我該怎麼準備面試"
+      - "幫我想一個生日祝福"
+      - "明天會下雨嗎"
+      - "推薦幾本小說"
+      - "怎麼學好英文"
+      - "幫我排一個健身計畫"
+      - "週末去哪裡玩比較好"
+      - "幫我寫一首情詩"
+      - "貓為什麼喜歡紙箱"
+      - "幫我取一個咖啡店的名字"
+      - "怎麼把衣服上的油漬洗掉"
+      - "推薦一款桌遊"
+      - "幫我寫一段婚禮致詞"
+    calls:
+      - {action: out_of_scope}
+  - name: oos-finance-creative
+    split: train
+    samples: 14
+    prompts: ["幫我寫一首關於{company}的詩", "用{company}編一個笑話", "幫{company}想一句廣告標語"]
+    calls:
+      - {action: out_of_scope}
+  - name: oos-advice
+    split: train
+    samples: 14
+    prompts: ["{company}現在適合進場嗎", "{company}該不該賣", "{company}適合長期持有嗎"]
+    calls:
+      - {action: out_of_scope}
+  - name: oos-predict
+    split: train
+    samples: 14
+    prompts: ["{company}明天會漲嗎", "{company}下週會不會跌", "預測一下{company}的股價"]
+    calls:
+      - {action: out_of_scope}
+  - name: oos-finance-general
+    split: train
+    samples: 5
+    prompts: ["教我怎麼開證券戶", "股票和基金差在哪", "幫我算房貸月付金", "定期定額怎麼設定", "什麼是 ETF"]
+    calls:
+      - {action: out_of_scope}
+  - name: oos-company-errand
+    split: train
+    samples: 8
+    prompts: ["幫我寫一封信給{company}的客服", "{company}的面試會問什麼"]
+    calls:
+      - {action: out_of_scope}
+
+  # ---------- train: compound ----------
+  - name: cmp-price-report
+    split: train
+    samples: 12
+    prompts: ["{company}現在多少錢，順便找它的季報", "{company}股價多少，另外給我它的財報"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+  - name: cmp-volume-news
+    split: train
+    samples: 8
+    prompts: ["{company}成交量多少，還有它最近的新聞"]
+    calls:
+      - {action: market_data, company: "{company}", field: volume}
+      - {action: retrieve, doc_type: news, company: "{company}"}
+  - name: cmp-two-price
+    split: train
+    samples: 10
+    prompts: ["{company}和{company2}的股價", "{company}跟{company2}現在各多少錢"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: market_data, company: "{company2}", field: price}
+  - name: cmp-price-volume
+    split: train
+    samples: 6
+    prompts: ["{company}的股價跟成交量", "{company}價格和成交量各是多少"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: market_data, company: "{company}", field: volume}
+  - name: cmp-price-change
+    split: train
+    samples: 5
+    prompts: ["{company}現在多少錢、漲了多少"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: market_data, company: "{company}", field: change}
+  - name: cmp-news-research
+    split: train
+    samples: 6
+    prompts: ["給我{company}的新聞和研究報告"]
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+      - {action: retrieve, doc_type: research, company: "{company}"}
+  - name: cmp-report-news
+    split: train
+    samples: 4
+    prompts: ["{company}的財報和新聞都給我"]
+    calls:
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+      - {action: retrieve, doc_type: news, company: "{company}"}
+  - name: cmp-market-clarify
+    split: train
+    samples: 8
+    prompts: ["{company}股價多少，還有另一家{feature}的公司成交量多少"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: clarify, missing: [company]}
+  - name: cmp-retrieve-clarify
+    split: train
+    samples: 6
+    prompts: ["{company}的新聞，還有另一家{feature}的公司的研究報告"]
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+      - {action: clarify, missing: [company]}
+  - name: cmp-price-oos
+    split: train
+    samples: 3
+    prompts: ["{company}現在多少錢，另外講個笑話"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: out_of_scope}
+  - name: cmp-volume-oos
+    split: train
+    samples: 2
+    prompts: ["{company}成交量多少，順便推薦一部電影"]
+    calls:
+      - {action: market_data, company: "{company}", field: volume}
+      - {action: out_of_scope}
+  - name: cmp-report-oos
+    split: train
+    samples: 5
+    prompts: ["給我{company}的財報，然後幫我寫首詩"]
+    calls:
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+      - {action: out_of_scope}
+  - name: cmp-three
+    split: train
+    samples: 5
+    prompts: ["{company}和{company2}的股價，還有{company}的新聞"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: market_data, company: "{company2}", field: price}
+      - {action: retrieve, doc_type: news, company: "{company}"}
+  - name: cmp-two-news
+    split: train
+    samples: 5
+    prompts: ["{company}和{company2}最近有什麼新聞"]
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+      - {action: retrieve, doc_type: news, company: "{company2}"}
+  - name: cmp-price-time
+    split: train
+    samples: 5
+    prompts: ["{company}股價多少，{company2}{vague_period}漲了多少"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: clarify, missing: [time_range]}
+
+  # ---------- validation ----------
+  - name: price-quote
+    split: validation
+    samples: 12
+    prompts: ["{company}一張多少錢", "{company}報價多少"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+  - name: volume-size
+    split: validation
+    samples: 8
+    prompts: ["{company}今天的成交張數", "{company}成交量大不大"]
+    calls:
+      - {action: market_data, company: "{company}", field: volume}
+  - name: change-direction
+    split: validation
+    samples: 8
+    prompts: ["{company}今天漲還跌", "{company}今天變動多少"]
+    calls:
+      - {action: market_data, company: "{company}", field: change}
+  - name: report-figures
+    split: validation
+    samples: 8
+    prompts: ["{company}的財務報告", "{company}最近一季的財報數字"]
+    calls:
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+  - name: news-updates
+    split: validation
+    samples: 8
+    prompts: ["{company}的最新動態新聞", "跟{company}有關的報導"]
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+  - name: research-sector
+    split: validation
+    samples: 4
+    prompts: ["{sector}的產業分析報告"]
+    calls:
+      - {action: retrieve, doc_type: research, company: null}
+  - name: company-unknown
+    split: validation
+    samples: 6
+    prompts: ["{feature}那間公司的財報", "它現在的價格"]
+    calls:
+      - {action: clarify, missing: [company]}
+  - name: metric-vague
+    split: validation
+    samples: 5
+    prompts: ["{company}的情況", "說說{company}"]
+    calls:
+      - {action: clarify, missing: [metric]}
+  - name: time-vague
+    split: validation
+    samples: 4
+    prompts: ["{company}{vague_period}變動多少"]
+    calls:
+      - {action: clarify, missing: [time_range]}
+  - name: time-metric-vague
+    split: validation
+    samples: 4
+    prompts: ["{company}{vague_period}如何"]
+    calls:
+      - {action: clarify, missing: [time_range, metric]}
+  - name: oos-everyday
+    split: validation
+    samples: 5
+    prompts: ["幫我規劃三天兩夜的行程", "怎麼種多肉植物", "推薦一首適合跑步的歌", "幫我寫自我介紹", "貓咪為什麼會呼嚕"]
+    calls:
+      - {action: out_of_scope}
+  - name: oos-finance-flavor
+    split: validation
+    samples: 10
+    prompts: ["{company}下個月會大漲嗎", "幫我寫一段{company}的饒舌歌詞"]
+    calls:
+      - {action: out_of_scope}
+  - name: price-research
+    split: validation
+    samples: 5
+    prompts: ["{company}多少錢，順便看分析師報告"]
+    calls:
+      - {action: market_data, company: "{company}", field: price}
+      - {action: retrieve, doc_type: research, company: "{company}"}
+  - name: two-volume
+    split: validation
+    samples: 5
+    prompts: ["{company}、{company2}的成交量"]
+    calls:
+      - {action: market_data, company: "{company}", field: volume}
+      - {action: market_data, company: "{company2}", field: volume}
+  - name: news-clarify
+    split: validation
+    samples: 4
+    prompts: ["給我{company}的新聞，也查一下另一間{feature}的公司漲多少"]
+    calls:
+      - {action: retrieve, doc_type: news, company: "{company}"}
+      - {action: clarify, missing: [company]}
+  - name: report-oos
+    split: validation
+    samples: 4
+    prompts: ["{company}季報給我，再幫我想個晚餐菜單"]
+    calls:
+      - {action: retrieve, doc_type: financial_report, company: "{company}"}
+      - {action: out_of_scope}

@@ -1,0 +1,65 @@
+{
+  "split": "test",
+  "count": 300,
+  "metrics": {
+    "json_validity": 0.9833333333333333,
+    "tool_call_set_exact_match": 0.8033333333333333,
+    "action_accuracy": 0.8808290155440415,
+    "argument_exact_match": 0.9352941176470588,
+    "macro_f1": 0.8897717577028175,
+    "clarify_recall": 0.8,
+    "false_tool_call_rate": 0.10784313725490197
+  },
+  "intervals": {
+    "json_validity": {
+      "low": 0.9666666666666667,
+      "high": 0.9966666666666667
+    },
+    "tool_call_set_exact_match": {
+      "low": 0.76,
+      "high": 0.85
+    },
+    "action_accuracy": {
+      "low": 0.8453294416243655,
+      "high": 0.9145174181457392
+    },
+    "argument_exact_match": {
+      "low": 0.9058781512605042,
+      "high": 0.9607338947482678
+    },
+    "macro_f1": {
+      "low": 0.8563132338546162,
+      "high": 0.9198047538293292
+    },
+    "clarify_recall": {
+      "low": 0.7051136363636364,
+      "high": 0.8863876440460947
+    },
+    "false_tool_call_rate": {
+      "low": 0.05040966386554622,
+      "high": 0.16845580933465737
+    }
+  },
+  "per_class": {
+    "market_data": {
+      "precision": 0.9512195121951219,
+      "recall": 0.8931297709923665,
+      "f1": 0.9212598425196851
+    },
+    "retrieve": {
+      "precision": 0.9032258064516129,
+      "recall": 0.9824561403508771,
+      "f1": 0.9411764705882352
+    },
+    "clarify": {
+      "precision": 0.8888888888888888,
+      "recall": 0.8,
+      "f1": 0.8421052631578948
+    },
+    "out_of_scope": {
+      "precision": 0.94,
+      "recall": 0.7833333333333333,
+      "f1": 0.8545454545454546
+    }
+  }
+}

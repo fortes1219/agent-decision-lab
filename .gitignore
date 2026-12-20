@@ -21,3 +21,26 @@ checkpoints/
 outputs/
 *.safetensors
 *.gguf
+
+# 每個 run 的 adapter（權重與 tokenizer 檔）與快速試跑；其餘結果檔要進 git
+results/*/adapter/
+results/smoke-*/
+
+# DeepEval 匯入時建立的資料夾
+.deepeval/
+
+# Agent 的對話紀錄（LangGraph checkpoint）
+*.sqlite
+
+# CPU 量化：GGUF 模型檔與 llama.cpp 執行檔、原始碼
+models/
+tools/
+
+# 儀表板：安裝的套件、建置輸出、Nuxt UI 產生的型別宣告
+dashboard/node_modules/
+dashboard/dist/
+dashboard/auto-imports.d.ts
+dashboard/components.d.ts
+
+# 其他暫存或生成的檔案
+docs/frontend-playbook.md

@@ -1,0 +1,666 @@
+{
+  "name": "e6a",
+  "split": "test",
+  "count": 300,
+  "cells": {
+    "hf-base": {
+      "label": "Base, transformers",
+      "runs": [
+        "e1-b"
+      ],
+      "metrics": {
+        "tool_call_set_exact_match": {
+          "values": [
+            0.18333333333333332
+          ],
+          "mean": 0.18333333333333332,
+          "std": null
+        },
+        "action_accuracy": {
+          "values": [
+            0.4261992619926199
+          ],
+          "mean": 0.4261992619926199,
+          "std": null
+        },
+        "argument_exact_match": {
+          "values": [
+            0.6363636363636364
+          ],
+          "mean": 0.6363636363636364,
+          "std": null
+        },
+        "macro_f1": {
+          "values": [
+            0.4276494660693772
+          ],
+          "mean": 0.4276494660693772,
+          "std": null
+        },
+        "clarify_recall": {
+          "values": [
+            0.45
+          ],
+          "mean": 0.45,
+          "std": null
+        },
+        "json_validity": {
+          "values": [
+            0.9566666666666667
+          ],
+          "mean": 0.9566666666666667,
+          "std": null
+        },
+        "false_tool_call_rate": {
+          "values": [
+            0.9705882352941176
+          ],
+          "mean": 0.9705882352941176,
+          "std": null
+        }
+      }
+    },
+    "base-f16": {
+      "label": "Base, llama.cpp F16",
+      "runs": [
+        "q-base-f16"
+      ],
+      "metrics": {
+        "tool_call_set_exact_match": {
+          "values": [
+            0.18333333333333332
+          ],
+          "mean": 0.18333333333333332,
+          "std": null
+        },
+        "action_accuracy": {
+          "values": [
+            0.4040590405904059
+          ],
+          "mean": 0.4040590405904059,
+          "std": null
+        },
+        "argument_exact_match": {
+          "values": [
+            0.6484018264840182
+          ],
+          "mean": 0.6484018264840182,
+          "std": null
+        },
+        "macro_f1": {
+          "values": [
+            0.40331963908367796
+          ],
+          "mean": 0.40331963908367796,
+          "std": null
+        },
+        "clarify_recall": {
+          "values": [
+            0.3
+          ],
+          "mean": 0.3,
+          "std": null
+        },
+        "json_validity": {
+          "values": [
+            0.95
+          ],
+          "mean": 0.95,
+          "std": null
+        },
+        "false_tool_call_rate": {
+          "values": [
+            0.9411764705882353
+          ],
+          "mean": 0.9411764705882353,
+          "std": null
+        }
+      }
+    },
+    "base-q4": {
+      "label": "Base, llama.cpp Q4_K_M",
+      "runs": [
+        "q-base-q4"
+      ],
+      "metrics": {
+        "tool_call_set_exact_match": {
+          "values": [
+            0.21
+          ],
+          "mean": 0.21,
+          "std": null
+        },
+        "action_accuracy": {
+          "values": [
+            0.3942857142857143
+          ],
+          "mean": 0.3942857142857143,
+          "std": null
+        },
+        "argument_exact_match": {
+          "values": [
+            0.6280193236714976
+          ],
+          "mean": 0.6280193236714976,
+          "std": null
+        },
+        "macro_f1": {
+          "values": [
+            0.37404485174255825
+          ],
+          "mean": 0.37404485174255825,
+          "std": null
+        },
+        "clarify_recall": {
+          "values": [
+            0.2
+          ],
+          "mean": 0.2,
+          "std": null
+        },
+        "json_validity": {
+          "values": [
+            0.9433333333333334
+          ],
+          "mean": 0.9433333333333334,
+          "std": null
+        },
+        "false_tool_call_rate": {
+          "values": [
+            0.9411764705882353
+          ],
+          "mean": 0.9411764705882353,
+          "std": null
+        }
+      }
+    },
+    "hf-ft": {
+      "label": "Fine-tuned s17, transformers",
+      "runs": [
+        "fu-test-s17"
+      ],
+      "metrics": {
+        "tool_call_set_exact_match": {
+          "values": [
+            0.7866666666666666
+          ],
+          "mean": 0.7866666666666666,
+          "std": null
+        },
+        "action_accuracy": {
+          "values": [
+            0.8860103626943006
+          ],
+          "mean": 0.8860103626943006,
+          "std": null
+        },
+        "argument_exact_match": {
+          "values": [
+            0.9269005847953217
+          ],
+          "mean": 0.9269005847953217,
+          "std": null
+        },
+        "macro_f1": {
+          "values": [
+            0.8855066071239497
+          ],
+          "mean": 0.8855066071239497,
+          "std": null
+        },
+        "clarify_recall": {
+          "values": [
+            0.75
+          ],
+          "mean": 0.75,
+          "std": null
+        },
+        "json_validity": {
+          "values": [
+            1.0
+          ],
+          "mean": 1.0,
+          "std": null
+        },
+        "false_tool_call_rate": {
+          "values": [
+            0.11764705882352941
+          ],
+          "mean": 0.11764705882352941,
+          "std": null
+        }
+      }
+    },
+    "ft-f16": {
+      "label": "Fine-tuned s17, llama.cpp F16",
+      "runs": [
+        "q-ft-f16"
+      ],
+      "metrics": {
+        "tool_call_set_exact_match": {
+          "values": [
+            0.7866666666666666
+          ],
+          "mean": 0.7866666666666666,
+          "std": null
+        },
+        "action_accuracy": {
+          "values": [
+            0.8860103626943006
+          ],
+          "mean": 0.8860103626943006,
+          "std": null
+        },
+        "argument_exact_match": {
+          "values": [
+            0.9269005847953217
+          ],
+          "mean": 0.9269005847953217,
+          "std": null
+        },
+        "macro_f1": {
+          "values": [
+            0.8855066071239497
+          ],
+          "mean": 0.8855066071239497,
+          "std": null
+        },
+        "clarify_recall": {
+          "values": [
+            0.75
+          ],
+          "mean": 0.75,
+          "std": null
+        },
+        "json_validity": {
+          "values": [
+            1.0
+          ],
+          "mean": 1.0,
+          "std": null
+        },
+        "false_tool_call_rate": {
+          "values": [
+            0.11764705882352941
+          ],
+          "mean": 0.11764705882352941,
+          "std": null
+        }
+      }
+    },
+    "ft-q4": {
+      "label": "Fine-tuned s17, llama.cpp Q4_K_M",
+      "runs": [
+        "q-ft-q4"
+      ],
+      "metrics": {
+        "tool_call_set_exact_match": {
+          "values": [
+            0.7833333333333333
+          ],
+          "mean": 0.7833333333333333,
+          "std": null
+        },
+        "action_accuracy": {
+          "values": [
+            0.8753246753246753
+          ],
+          "mean": 0.8753246753246753,
+          "std": null
+        },
+        "argument_exact_match": {
+          "values": [
+            0.9317507418397626
+          ],
+          "mean": 0.9317507418397626,
+          "std": null
+        },
+        "macro_f1": {
+          "values": [
+            0.8794385262965879
+          ],
+          "mean": 0.8794385262965879,
+          "std": null
+        },
+        "clarify_recall": {
+          "values": [
+            0.725
+          ],
+          "mean": 0.725,
+          "std": null
+        },
+        "json_validity": {
+          "values": [
+            0.9966666666666667
+          ],
+          "mean": 0.9966666666666667,
+          "std": null
+        },
+        "false_tool_call_rate": {
+          "values": [
+            0.10784313725490197
+          ],
+          "mean": 0.10784313725490197,
+          "std": null
+        }
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "tool_call_set_exact_match",
+      "mean_diff": 0.026816666666666666,
+      "low": -0.003333333333333355,
+      "high": 0.05666666666666667,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "action_accuracy",
+      "mean_diff": -0.009033833664991775,
+      "low": -0.041072503236638774,
+      "high": 0.02670088501780673,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "argument_exact_match",
+      "mean_diff": -0.020851435748416396,
+      "low": -0.07287897213511213,
+      "high": 0.035159070842680454,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "macro_f1",
+      "mean_diff": -0.027710929168863092,
+      "low": -0.07697791514827172,
+      "high": 0.021593613389947384,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "clarify_recall",
+      "mean_diff": -0.09625219820017787,
+      "low": -0.2098796296296296,
+      "high": 0.013518141429100329,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "json_validity",
+      "mean_diff": -0.007593333333333332,
+      "low": -0.040000000000000036,
+      "high": 0.023333333333333317,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-f16",
+      "candidate": "base-q4",
+      "metric": "false_tool_call_rate",
+      "mean_diff": -0.0019336532350266505,
+      "low": -0.057156593406593424,
+      "high": 0.051559815292096245,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "tool_call_set_exact_match",
+      "mean_diff": -0.0033499999999999984,
+      "low": -0.023333333333333317,
+      "high": 0.016666666666666607,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "action_accuracy",
+      "mean_diff": -0.010507216727364689,
+      "low": -0.025830231877191037,
+      "high": 0.0025910109024179697,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "argument_exact_match",
+      "mean_diff": 0.004353460187287226,
+      "low": -0.012442841808498422,
+      "high": 0.022742278147932896,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "macro_f1",
+      "mean_diff": -0.005918925119193606,
+      "low": -0.021048954117149143,
+      "high": 0.007445307844361483,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "clarify_recall",
+      "mean_diff": -0.02526894805415102,
+      "low": -0.06331142486205778,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "json_validity",
+      "mean_diff": -0.003326666666666661,
+      "low": -0.010000000000000009,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "ft-f16",
+      "candidate": "ft-q4",
+      "metric": "false_tool_call_rate",
+      "mean_diff": -0.00964128970608027,
+      "low": -0.030935889175257733,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-base",
+      "candidate": "base-f16",
+      "metric": "tool_call_set_exact_match",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-base",
+      "candidate": "base-f16",
+      "metric": "action_accuracy",
+      "mean_diff": -0.022472488357111374,
+      "low": -0.04489436909783555,
+      "high": -0.0022710443568361494,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-base",
+      "candidate": "base-f16",
+      "metric": "argument_exact_match",
+      "mean_diff": 0.012298221594733124,
+      "low": -0.019235421441303784,
+      "high": 0.04290150336595996,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-base",
+      "candidate": "base-f16",
+      "metric": "macro_f1",
+      "mean_diff": -0.02467545680143726,
+      "low": -0.05633825993388789,
+      "high": 0.006471309987486235,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-base",
+      "candidate": "base-f16",
+      "metric": "clarify_recall",
+      "mean_diff": -0.1512073015251503,
+      "low": -0.23076923076923078,
+      "high": -0.0821917808219178,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-base",
+      "candidate": "base-f16",
+      "metric": "json_validity",
+      "mean_diff": -0.006250000000000004,
+      "low": -0.02666666666666662,
+      "high": 0.01666666666666661,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-base",
+      "candidate": "base-f16",
+      "metric": "false_tool_call_rate",
+      "mean_diff": -0.028389175202256596,
+      "low": -0.06197717745691661,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "tool_call_set_exact_match",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "action_accuracy",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "argument_exact_match",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "macro_f1",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "clarify_recall",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "json_validity",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "hf-ft",
+      "candidate": "ft-f16",
+      "metric": "false_tool_call_rate",
+      "mean_diff": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "tool_call_set_exact_match",
+      "mean_diff": 0.57487,
+      "low": 0.5166666666666666,
+      "high": 0.6333333333333333,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "action_accuracy",
+      "mean_diff": 0.4820173688282465,
+      "low": 0.4300449163473213,
+      "high": 0.5380164770710774,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "argument_exact_match",
+      "mean_diff": 0.3039911788534054,
+      "low": 0.23545754207653524,
+      "high": 0.37338247883885034,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "macro_f1",
+      "mean_diff": 0.5061243463395432,
+      "low": 0.45196085255442675,
+      "high": 0.5589726882877332,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "clarify_recall",
+      "mean_diff": 0.5259286335703102,
+      "low": 0.3874899193548387,
+      "high": 0.6607548701298701,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "json_validity",
+      "mean_diff": 0.053283333333333335,
+      "low": 0.02991666666666659,
+      "high": 0.08008333333333333,
+      "valid_resamples": 1000
+    },
+    {
+      "baseline": "base-q4",
+      "candidate": "ft-q4",
+      "metric": "false_tool_call_rate",
+      "mean_diff": -0.8346625705729306,
+      "low": -0.907221267659412,
+      "high": -0.7592432950191571,
+      "valid_resamples": 1000
+    }
+  ]
+}
