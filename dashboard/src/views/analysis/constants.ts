@@ -5,12 +5,12 @@ import type { Selection } from '@/service/schema/selection';
 export const EVIDENCE_LABEL = '看證據';
 
 /**
- * Findings another screen already states in its own words: the format gap by the whole results, the
- * generated data by the guide's limits line. Each is shown once, so these stay out of the list here.
+ * Findings another screen already states in its own words: the format gap by the whole results. Each
+ * is shown once, so these stay out of the list here.
  * The headline is a kind of its own and is never listed. They are ids from findings.json; a test
  * checks each one is there.
  */
-export const STATED_ELSEWHERE = ['format-vs-decision', 'generated-data'];
+export const STATED_ELSEWHERE = ['format-vs-decision'];
 
 export const FINDINGS_TEXT = {
   title: '研究發現與限制',
