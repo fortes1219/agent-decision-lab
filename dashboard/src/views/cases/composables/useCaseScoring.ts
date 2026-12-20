@@ -6,8 +6,10 @@ import { useSelection } from '@/composables/useSelection';
 import { useCaseDetailQuery } from '@/queries/use-case-detail-query';
 import { useCaseIndexQuery } from '@/queries/use-case-index-query';
 import { useExperimentsQuery } from '@/queries/use-experiments-query';
+import { useGuideQuery } from '@/queries/use-guide-query';
 import type { Selection } from '@/service/schema/selection';
-import { SCORING_TEXT } from '../constants';
+import { SCORING_TEXT, VERSION_MODES } from '../constants';
+import { pairedOf, shortcutsOf, versionDecisionsOf, versionModeOf, versionsOf } from './answers';
 import { filtersOf, scoringOf, targetOf } from './scoring';
 
 const focusFirstScreen = () => document.getElementById(FIRST_SCREEN_SCORE_ID)?.focus({ preventScroll: true });
@@ -19,9 +21,10 @@ const focusFirstScreen = () => document.getElementById(FIRST_SCREEN_SCORE_ID)?.f
 export function useCaseScoring() {
   const index = useCaseIndexQuery();
   const experiments = useExperimentsQuery();
+  const guide = useGuideQuery();
   const { selection, select, show } = useSelection();
   const router = useRouter();
-  const { take } = useReturnPoint();
+  const { take, leave } = useReturnPoint();
 
   const target = computed(() => index.data.value && targetOf(index.data.value, selection.value));
   const item = computed(() => target.value?.item);
@@ -31,6 +34,20 @@ export function useCaseScoring() {
     const shown = target.value;
     return data && shown?.item
       ? scoringOf(data, shown.comparison, shown.item, shown.seed, detail.data.value)
+      : undefined;
+  });
+
+  /** The version buttons; none while the guide is not read or when the comparison has one run. */
+  const versions = computed(() => {
+    const shown = target.value;
+    return guide.data.value && shown?.item
+      ? versionsOf(guide.data.value, shown.item, shown.comparison, shown.seeds, shown.seed)
+      : [];
+  });
+  const paired = computed(() => {
+    const shown = target.value;
+    return guide.data.value && index.data.value && shown?.item
+      ? pairedOf(guide.data.value, index.data.value, shown.item, shown.comparison)
       : undefined;
   });
 
@@ -51,10 +68,32 @@ export function useCaseScoring() {
     detailError: computed(() => detail.error.value),
     retry: () => detail.refetch(),
     itemId: computed(() => target.value?.itemId),
+    comparison: computed(() => target.value?.comparison ?? ''),
     seed: computed(() => target.value?.seed ?? null),
-    seeds: computed(() => target.value?.seeds ?? []),
     groups: computed(() => target.value?.groups ?? []),
     filters: computed(() => filtersOf(selection.value)),
+    outside: computed(() => Boolean(target.value?.outside)),
+    versions,
+    versionMode: computed(() =>
+      target.value?.item ? versionModeOf(target.value.item, target.value.comparison) : VERSION_MODES.candidate
+    ),
+    versionDecisions: computed(() => versionDecisionsOf(versions.value, detail.data.value)),
+    version: computed(() => versions.value.find(entry => entry.current)?.name ?? ''),
+    paired,
+    shortcuts: computed(() =>
+      guide.data.value && index.data.value && target.value
+        ? shortcutsOf(guide.data.value, index.data.value, target.value.comparison, target.value.itemId)
+        : []
+    ),
+    /** The paired training item in the examples library; the way back returns to this item and button. */
+    openExample: (button: HTMLElement) => {
+      const shown = paired.value;
+      if (!shown) {
+        return;
+      }
+      leave(router.currentRoute.value.fullPath, button);
+      show('examples', { example: shown.itemId, against: shown.against });
+    },
     matching: computed(() => target.value?.matching.length),
     empty: computed(() => Boolean(target.value && !target.value.itemId)),
     notFound: computed(() =>

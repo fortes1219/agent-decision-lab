@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import ItemSwitcher from '@/components/ItemSwitcher.vue';
 import LoadError from '@/components/LoadError.vue';
+import WrittenCall from '@/components/WrittenCall.vue';
 import { LABELLED_NOTE, SPLIT_LABELS } from '@/constants';
+import { useSelection } from '@/composables/useSelection';
+import AnswerSides from './components/AnswerSides.vue';
 import CheckTable from './components/CheckTable.vue';
 import FilterNote from './components/FilterNote.vue';
+import PairedExample from './components/PairedExample.vue';
 import PointRule from './components/PointRule.vue';
 import ScoringHeader from './components/ScoringHeader.vue';
 import ScoringQuestion from './components/ScoringQuestion.vue';
 import SeedResults from './components/SeedResults.vue';
-import { SCORING_TEXT } from './constants';
+import TechnicalDetails from './components/TechnicalDetails.vue';
+import VersionButtons from './components/VersionButtons.vue';
+import VersionDecisions from './components/VersionDecisions.vue';
+import { ANSWER_TEXT, SCORING_TEXT } from './constants';
 import { useCaseScoring } from './composables/useCaseScoring';
 
 const {
@@ -18,17 +25,26 @@ const {
   retry,
   itemId,
   seed,
-  seeds,
   groups,
   filters,
   matching,
+  outside,
   empty,
   notFound,
+  versions,
+  versionMode,
+  versionDecisions,
+  version,
+  paired,
+  shortcuts,
+  comparison,
   setItem,
   setSeed,
   clear,
-  back
+  back,
+  openExample
 } = useCaseScoring();
+const { canShow } = useSelection();
 </script>
 
 <template>
@@ -43,7 +59,13 @@ const {
         @click="back"
         >{{ SCORING_TEXT.back }}</UButton
       >
-      <FilterNote v-if="!error && filters.length" :filters="filters" :matching="matching" @clear="clear" />
+      <FilterNote
+        v-if="!error && filters.length"
+        :filters="filters"
+        :matching="matching"
+        :outside="outside"
+        @clear="clear"
+      />
     </div>
     <LoadError v-if="error" :error="error" />
     <template v-else>
@@ -63,31 +85,48 @@ const {
           :title="notFound"
           data-test="scoring-not-found"
         />
-        <ItemSwitcher :seed="seed" :seeds="seeds" :groups="groups" @item="setItem" @seed="setSeed" />
+        <ItemSwitcher :seed="seed" :seeds="[]" :groups="groups" @item="setItem" @seed="setSeed" />
       </template>
       <template v-else-if="scoring">
-        <ScoringHeader :scoring="scoring">
-          <template #controls>
-            <ItemSwitcher
-              :item-id="itemId"
-              :seed="seed"
-              :seeds="seeds"
-              :groups="groups"
-              @item="setItem"
-              @seed="setSeed"
-            />
+        <ScoringHeader :scoring="scoring" :shortcuts="shortcuts" @item="setItem">
+          <template #search>
+            <ItemSwitcher :item-id="itemId" :seed="seed" :seeds="[]" :groups="groups" @item="setItem" />
           </template>
         </ScoringHeader>
+        <p class="sr-only" aria-live="polite" data-test="scoring-live">
+          {{ ANSWER_TEXT.live(scoring.itemId, version) }}
+        </p>
         <LoadError v-if="detailError" :error="detailError" retryable @retry="retry" />
-        <template v-else-if="scoring.read">
-          <ScoringQuestion :read="scoring.read" />
-          <CheckTable :read="scoring.read" :sides="scoring.sides" />
-        </template>
+        <ScoringQuestion v-else-if="scoring.read" :read="scoring.read" />
         <p v-else class="text-sm text-muted" data-test="scoring-loading">{{ SCORING_TEXT.loading }}</p>
-        <div class="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+        <PairedExample v-if="paired" :paired="paired" :linkable="canShow('examples')" @open="openExample" />
+        <VersionButtons
+          v-if="versions.length && versionMode.above"
+          :versions="versions"
+          :mode="versionMode"
+          @version="setSeed"
+        />
+        <AnswerSides :answers="scoring.answers" :version="version" :columns="versionMode.columns">
+          <template v-if="versions.length && !versionMode.above" #versions>
+            <VersionButtons :versions="versions" :mode="versionMode" @version="setSeed" />
+          </template>
+        </AnswerSides>
+        <VersionDecisions
+          v-if="versionDecisions?.length"
+          :decisions="versionDecisions"
+          :name="scoring.answers[1]?.name ?? ''"
+        />
+        <PointRule :counts="scoring.counts" :version="version" :columns="versionMode.columns" />
+        <TechnicalDetails :comparison="comparison">
+          <template v-if="scoring.read">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1" data-test="scoring-gold-calls">
+              <span class="text-sm text-muted">{{ SCORING_TEXT.goldCalls }}</span>
+              <WrittenCall v-for="(call, index) in scoring.read.gold.calls" :key="index" :call="call" />
+            </div>
+            <CheckTable :read="scoring.read" :sides="scoring.sides" />
+          </template>
           <SeedResults :rows="scoring.seeds" :baseline="scoring.sides[0]?.id" />
-          <PointRule :counts="scoring.counts" />
-        </div>
+        </TechnicalDetails>
         <p class="text-xs text-muted" data-test="scoring-source">
           {{ SCORING_TEXT.source }}：{{ SPLIT_LABELS[scoring.split] }} · {{ scoring.itemId }} · {{ LABELLED_NOTE }}
         </p>

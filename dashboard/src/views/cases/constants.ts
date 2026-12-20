@@ -2,7 +2,7 @@ import type { Status } from '@/service/schema/common';
 
 export const SCORING_TEXT = {
   title: '這題怎麼評分',
-  back: '回到實驗總覽',
+  back: '回到上一個畫面',
   split: '資料集',
   comparison: '比較組',
   versus: '對',
@@ -38,11 +38,76 @@ export const SCORING_TEXT = {
   filters: '篩選條件',
   matching: (count: number) => `符合的題目有 ${count} 題`,
   clear: '清除篩選',
+  current: '目前的題目',
   empty: '沒有符合篩選條件的題目。',
   subset: (id: string) => `子集 ${id}`,
   everySeed: '每個 seed 都退化',
   notFound: (item: string) => `找不到題目 ${item}：它不在這組比較所選的 seed 裡。請從選單另選一題。`
 };
+
+/** The 2×2 grid's rows in plain words: the base model's row first, then the fine-tuned row (spec section 2.7). */
+export const SIDE_NAMES = ['原始模型', '微調後'];
+
+/** The arguments a call is written with, as the "why" sentence names them, in the order a call is written. */
+export const ARGUMENT_NAMES = [
+  { field: 'company', name: '公司' },
+  { field: 'field', name: '查詢欄位' },
+  { field: 'doc_type', name: '文件類型' },
+  { field: 'missing', name: '要追問的資訊' }
+] as const;
+
+/** The "why" sentence: the pairing rule picks the clause, each differing field adds a fragment (spec 4.7). */
+export const WHY_TEXT = {
+  failed: (sentence: string) => `輸出不合格式：${sentence}，視為沒有呼叫任何工具`,
+  format: '輸出不合格式',
+  missed: (gold: string) => `少做一步：還應該${gold}`,
+  extra: (prediction: string) => `多做一步：不該${prediction}`,
+  action: (gold: string, prediction: string) => `動作不對：應該${gold}，模型卻${prediction}`,
+  argument: (fragments: string) => `參數不對：${fragments}`,
+  field: (name: string, gold: string, prediction: string) => `${name}應該是「${gold}」，模型填了「${prediction}」`,
+  empty: '（沒填）',
+  match: '全部符合標準答案'
+};
+
+export const ANSWER_TEXT = {
+  version: (name: string) => `版本${name}`,
+  did: '做了什麼',
+  why: '為什麼',
+  loading: '讀取這題的輸出…',
+  differ: (name: string) => `${name}的三個版本這題答案不同`,
+  paired: '訓練時教過的例子',
+  pairedGold: '標準答案',
+  toExample: '在訓練題庫看這一題',
+  details: '技術明細',
+  detailsNote: '判定程序、原始輸出、比較組、run ID 與訓練 seed。',
+  comparison: '比較組',
+  run: 'run',
+  notInFilter: '不在目前篩選內',
+  live: (item: string, version: string) => `顯示 ${item}${version ? `，${version}` : ''}`
+};
+
+/**
+ * What a version switch changes (spec 4.7): on most comparisons only the fine-tuned column, whose
+ * buttons sit under it with its score; where the left column also has one run per version, both
+ * columns, so the buttons sit above them, name the version in each and carry no single score.
+ */
+export const VERSION_MODES = {
+  candidate: {
+    title: '換一個微調版本',
+    note: '三個版本從同一個原始模型各自獨立微調，沒有先後或優劣。',
+    columns: [false, true],
+    above: false,
+    label: (name: string, score: string) => `${name} · ${score}`
+  },
+  both: {
+    title: '換一個版本（兩欄一起換）',
+    note: '這組比較兩邊都有三個版本的結果，換版本時兩欄一起換成同一個版本。三個版本各自獨立訓練，沒有先後或優劣。',
+    columns: [true, true],
+    above: true,
+    label: (name: string) => name
+  }
+} as const;
+export type VersionMode = (typeof VERSION_MODES)[keyof typeof VERSION_MODES];
 
 /** The check table's rows, in the order the scorer runs them (spec 4.7). */
 export const CHECK_ORDER = ['syntax', 'schema', 'action', 'arguments', 'exact'] as const;

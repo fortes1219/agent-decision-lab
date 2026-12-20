@@ -14,7 +14,16 @@ import {
 import type { Call, CaseDetail, CaseIndex, Experiments, IndexItem, PairDetail, RunDetail } from '@/service/api/data';
 import { refOf } from '@/service/ref';
 import type { Selection } from '@/service/schema/selection';
-import { CASE_STATUS_ORDER, CHECK_LABELS, CHECK_MARKS, CHECK_ORDER, SCORING_TEXT, type Check } from '../constants';
+import {
+  ANSWER_TEXT,
+  CASE_STATUS_ORDER,
+  CHECK_LABELS,
+  CHECK_MARKS,
+  CHECK_ORDER,
+  SCORING_TEXT,
+  type Check
+} from '../constants';
+import { answersOf, plainNameOf } from './answers';
 
 type Entry = ReturnType<typeof rowsAt>[number];
 
@@ -38,32 +47,43 @@ const seedOf = (seeds: (number | null)[], wanted: Selection['seed'], fallback: n
 const byStatus = (entries: Entry[]) =>
   CASE_STATUS_ORDER.flatMap(status => entries.filter(entry => entry.row.status === status));
 
+/** The search's groups by status; an item shown outside the filters heads them in its own group. */
+const groupsOf = (matching: Entry[], outsideItem?: IndexItem) =>
+  switcherGroupsOf([
+    { label: ANSWER_TEXT.notInFilter, items: outsideItem ? [outsideItem] : [] },
+    ...CASE_STATUS_ORDER.map(status => ({
+      label: STATUS_STYLES[status].label,
+      items: matching.filter(entry => entry.row.status === status).map(entry => entry.item)
+    }))
+  ]);
+
+/** The address's item, else the first that passes the filters; `outside` holds it when the filters leave it out. */
+function shownOf(entries: Entry[], matching: Entry[], wanted?: string) {
+  const itemId = wanted ?? matching[0]?.item.item_id;
+  const item = entries.find(entry => entry.item.item_id === itemId)?.item;
+  const outside = matching.some(entry => entry.item === item) ? undefined : item;
+  return { itemId, item, outside };
+}
+
+/** The guide's item, when the comparison is the guide's and the item passes the filters. */
+const guideItemOf = (index: CaseIndex, comparison: string, matching: Entry[]) =>
+  comparison === index.showcase.comparison
+    ? matching.find(entry => entry.item.item_id === index.showcase.featured.item_id)?.item.item_id
+    : undefined;
+
 /**
- * Which item the scoring shows (spec 4.7): the address's comparison and seed, or the cases' defaults.
- * An item the address names is shown whatever the filters say; without one, the first item that
- * passes the filters, regressed first.
+ * Which item the scoring shows (spec 4.7): the address's comparison and seed, or the guide's.
+ * An item the address names is shown whatever the filters say; without one, the guide's item when
+ * it passes the filters, else the first item that does, regressed first.
  */
 export function targetOf(index: CaseIndex, selection: Selection) {
-  const comparison = selection.cmp ?? index.defaults.comparison;
+  const comparison = selection.cmp ?? index.showcase.comparison;
   const seeds = seedsOf(index, comparison);
-  const seed = seedOf(seeds, selection.seed, index.defaults.seed);
+  const seed = seedOf(seeds, selection.seed, index.showcase.featured.seed);
   const entries = rowsAt(index, comparison, seed);
   const matching = byStatus(entries.filter(entry => FILTERS.every(filter => filter(entry, selection, index))));
-  const itemId = selection.item ?? matching[0]?.item.item_id;
-  return {
-    comparison,
-    seeds,
-    seed,
-    matching,
-    itemId,
-    item: entries.find(entry => entry.item.item_id === itemId)?.item,
-    groups: switcherGroupsOf(
-      CASE_STATUS_ORDER.map(status => ({
-        label: STATUS_STYLES[status].label,
-        items: matching.filter(entry => entry.row.status === status).map(entry => entry.item)
-      }))
-    )
-  };
+  const shown = shownOf(entries, matching, selection.item ?? guideItemOf(index, comparison, matching));
+  return { comparison, seeds, seed, matching, ...shown, groups: groupsOf(matching, shown.outside) };
 }
 
 /** The filters the address carries, named as the page names them. */
@@ -177,6 +197,7 @@ function countsOf(experiments: Experiments, experimentId: string, side: Decision
     ? [
         {
           id: side.id,
+          name: plainNameOf(experiments, side),
           run: side.run,
           exact: counts.exact,
           total: counts.total,
@@ -219,6 +240,7 @@ export function scoringOf(
     status: STATUS_STYLES[row.status],
     sides,
     read: detail && readOf(detail, pair.baseline, pair.candidate),
+    answers: answersOf(experiments, sides, detail),
     seeds: seedRowsOf(item, comparison, seed),
     counts: sides.flatMap(side => countsOf(experiments, pair.comparison.experiment, side))
   };

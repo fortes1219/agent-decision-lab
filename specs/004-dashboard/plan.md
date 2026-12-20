@@ -212,7 +212,7 @@ flowchart LR
 - 換畫面：`show(screen, query)` 寫入 query 與 `#畫面`；`select` 與 `reset` 保留 hash。hash 改變後，在下一次畫面更新時捲到頂端、焦點移到畫面標題（`tabindex="-1"` 的 `h1`）。不等資料讀完、不量版面：一次只有一個畫面，標題就在頂端。刪除 `useHashScroll`。深入分析內的區塊目錄用 `scrollIntoView` 與焦點，不寫進 hash。
 - 實驗導覽（`views/overview`）：讀 `guide.json` 與 `cases/index.json` 的 `showcase`。左卡是 `guide.teaching`；右卡是 `showcase.featured` 的題目明細，原始模型一列取比較組基準端，微調後一列取三個版本的 run，以 `Call` 陣列（排序後）比較是否相同。三份明細來自同一個題目明細檔，用既有的明細 query。標題以 `kind` 為 key 查表；判決的評語、顏色與分數以 `exact` 為 key 查表。整體結果列讀 `experiments.json` 的格與 `counts`。換題選單、退化案例列與下方的其他研究發現移出導覽。
 - 訓練題庫（`views/examples`）：進入畫面才啟用 `training-examples.json` 的 query。網址 query 有 `example`、`category`、`q`、`page`、`against`（正在對照的測試題 key），由 `useSelection` 的 schema 解析；`example` 與 `page` 互斥，有 `example` 時由它在篩選後清單的位置算頁碼。篩選寫成以篩選名稱為 key 的判斷表，用 `every` 合起來。讀者翻頁、改搜尋或改分類時 `router.push` 新 query 並拿掉 `example`。標出的那一列在掛載後 `scrollIntoView` 並取得焦點。
-- 逐題評分（`views/cases`）：題目由網址的 `item` 決定，比較組與 seed 取網址的 `cmp`、`seed`，沒給時用 `defaults`。網址指定的題目不受篩選影響；沒指定時，取通過篩選的第一題，依退化、改善、都錯、都對排序。
+- 逐題評分（`views/cases`）：題目由網址的 `item` 決定，比較組與 seed 取網址的 `cmp`、`seed`，沒給時用 `showcase` 的比較組與 `featured` 的 seed（`defaults` 留給 T007 的案例清單）。網址指定的題目不受篩選影響；沒指定時，在導覽那組取通過篩選的 `featured`，否則取通過篩選的第一題，依退化、改善、都錯、都對排序。
   - 上方：捷徑讀 `guide.shortcuts`；搜尋用 `ItemSwitcher`，目前題目不在篩選內時以索引的摘要顯示「摘要 · 不在目前篩選內」。
   - 題目區用 `sticky top-0`。版本按鈕讀 `guide.versions`，每顆的分數取索引該 run 的 `exact`；三個版本的動作不同時，列出三個 run 的 `normalized`。
   - 配對訓練題卡只在題目等於 `showcase.featured` 時顯示。
