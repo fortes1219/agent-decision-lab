@@ -2,13 +2,20 @@
 import SourceValue from '@/components/SourceValue.vue';
 import { formatNum } from '@/format';
 import { RESULTS_TEXT } from '../constants';
-import type { Headline } from '../composables/useResults';
+import type { Selection } from '@/service/schema/selection';
+import type { Headline, LibraryLink, ResultLinks } from '../composables/useResults';
 
 /**
  * The three numbers (spec 4.2, item 1): the original model's rate and items right, the versions'
- * average, and how far apart they are, written as the two rates subtracted.
+ * average, and how far apart they are, written as the two rates subtracted. Each opens the test
+ * items behind it when links are given.
  */
-defineProps<{ headline: Headline }>();
+defineProps<{ headline: Headline; links?: ResultLinks }>();
+const emit = defineEmits<{ open: [selection: Selection, button: HTMLElement] }>();
+
+/** A number's way into the test library; the button that left gets the focus back on return. */
+const onOpen = (link: LibraryLink, event: MouseEvent) =>
+  event.currentTarget instanceof HTMLElement && emit('open', link.selection, event.currentTarget);
 </script>
 
 <template>
@@ -29,6 +36,16 @@ defineProps<{ headline: Headline }>();
         }}<SourceValue :text="formatNum(count.total, 'count')" :data-ref="count.refs.total" format="count" />
         {{ RESULTS_TEXT.items }}
       </p>
+      <UButton
+        v-if="links?.baseline"
+        variant="link"
+        size="sm"
+        class="mt-2 p-0"
+        trailing-icon="i-lucide-arrow-right"
+        data-test="open-baseline-wrong"
+        @click="onOpen(links.baseline, $event)"
+        >{{ links.baseline.text }}</UButton
+      >
     </div>
     <div class="rounded-lg border border-default p-4" data-test="headline-average">
       <p class="text-sm text-muted">{{ headline.average.name }} · {{ RESULTS_TEXT.average }}</p>
@@ -39,6 +56,16 @@ defineProps<{ headline: Headline }>();
           format="percent"
         />
       </p>
+      <UButton
+        v-if="links?.average"
+        variant="link"
+        size="sm"
+        class="mt-2 p-0"
+        trailing-icon="i-lucide-arrow-right"
+        data-test="open-average-wrong"
+        @click="onOpen(links.average, $event)"
+        >{{ links.average.text }}</UButton
+      >
     </div>
     <div v-if="headline.diff" class="rounded-lg bg-night p-4 text-white" data-test="headline-diff">
       <p class="text-sm text-white/70">{{ RESULTS_TEXT.diff }}</p>
@@ -63,6 +90,16 @@ defineProps<{ headline: Headline }>();
           format="percent"
         />
       </p>
+      <UButton
+        v-if="links?.diff"
+        variant="link"
+        size="sm"
+        class="mt-2 p-0 text-white hover:text-white/80"
+        trailing-icon="i-lucide-arrow-right"
+        data-test="open-changed"
+        @click="onOpen(links.diff, $event)"
+        >{{ links.diff.text }}</UButton
+      >
     </div>
   </div>
 </template>

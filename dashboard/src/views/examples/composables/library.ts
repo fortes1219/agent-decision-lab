@@ -1,9 +1,11 @@
 import { sentencesOf } from '@/composables/decision';
+import { ACTION_ARGUMENTS } from '@/constants';
 import type { Guide, TrainingExample, TrainingExamples } from '@/service/api/data';
 import { ActionSchema } from '@/service/schema/common';
 import type { Selection } from '@/service/schema/selection';
 import { refOf } from '@/service/ref';
-import { FIRST_PAGE, PAGE_SIZE, TEACHING_LABELS } from '../constants';
+import { ARGUMENT_NAMES } from '@/views/cases/constants';
+import { FIRST_PAGE, JSON_INDENT, PAGE_SIZE, TAUGHT_KEYS, TEACHING_LABELS } from '../constants';
 
 /**
  * How the training examples read training-examples.json and the address (spec 4.10): the filters,
@@ -35,6 +37,39 @@ function pageOf(index: number, page: number | undefined, pageCount: number) {
   return index < 0 ? Math.min(page ?? FIRST_PAGE, pageCount) : named;
 }
 
+/** One gold call's arguments as a table: each argument the action takes, its name and its value as written. */
+const paramsOf = (call: TrainingExample['gold'][number]) => ({
+  action: call.action,
+  sentence: sentencesOf([call]),
+  rows: ACTION_ARGUMENTS[call.action].map(field => ({
+    name: ARGUMENT_NAMES.find(entry => entry.field === field)?.name ?? field,
+    field,
+    value: JSON.stringify(call[field])
+  }))
+});
+
+/** A gold call as the training completion writes it: only its action's keys, in the schema's order. */
+const taughtOf = (call: TrainingExample['gold'][number]) =>
+  Object.fromEntries(TAUGHT_KEYS[call.action].map(key => [key, call[key]]));
+
+/** The item the address names, opened in the drawer: its prompt, its annotation as taught, each call's arguments. */
+const detailOf = (item: TrainingExample) => ({
+  itemId: item.item_id,
+  prompt: item.prompt,
+  annotation: JSON.stringify({ tool_calls: item.gold.map(taughtOf) }, null, JSON_INDENT),
+  calls: item.gold.map(paramsOf)
+});
+export type ExampleDetail = ReturnType<typeof detailOf>;
+
+/** The named item in the drawer, with the items before and after it among the filtered ones. */
+function drawerOf(filtered: TrainingExample[], index: number) {
+  const named = filtered[index];
+  return {
+    detail: named && detailOf(named),
+    neighbours: named ? { previous: filtered[index - 1]?.item_id, next: filtered[index + 1]?.item_id } : {}
+  };
+}
+
 /** The filtered items, the page in view, and the row the address names, if it is among them. */
 export function libraryOf(examples: TrainingExamples, selection: Selection) {
   const filtered = examples.items.filter(item => FILTERS.every(passes => passes(item, selection)));
@@ -46,6 +81,7 @@ export function libraryOf(examples: TrainingExamples, selection: Selection) {
     page,
     rows: filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(rowOf),
     marked: index < 0 ? undefined : selection.example,
+    ...drawerOf(filtered, index),
     /** The item the address names when the filters leave it out or no such item exists. */
     notFound: index < 0 ? selection.example : undefined
   };

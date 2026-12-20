@@ -4,14 +4,18 @@ import SourceValue from '@/components/SourceValue.vue';
 import { formatNum } from '@/format';
 import { refOf, type RefStep } from '@/service/ref';
 import type { Scalar } from '@/service/schema/common';
-import { ABLATION_TEXT, DIFF_TEXT } from '../constants';
+import { ABLATION_TEXT, ACCORDION_UI, DIFF_TEXT } from '../constants';
 import type { AblationDetail } from '../composables/useAblation';
 import type { DiffRow } from '../composables/diff';
 import VerdictLabel from './VerdictLabel.vue';
 
 /** Each ablation, expandable: what it asks, what changed, every metric and how often raw outputs agreed. */
 const props = defineProps<{ details: AblationDetail[]; openable: boolean }>();
-defineEmits<{ open: [row: DiffRow] }>();
+const emit = defineEmits<{ open: [row: DiffRow, from: HTMLElement] }>();
+
+/** The button that opened the cases takes the focus back on return. */
+const onOpen = (row: DiffRow, event: MouseEvent) =>
+  event.currentTarget instanceof HTMLElement && emit('open', row, event.currentTarget);
 
 const items = computed(() => props.details.map(detail => ({ label: detail.title, value: detail.comparison, detail })));
 const scalar = (value: Scalar) => String(value);
@@ -22,7 +26,7 @@ const agreementRef = (comparison: string, run: string, field: string) =>
 </script>
 
 <template>
-  <UAccordion :items="items" type="multiple" :unmount-on-hide="false" data-test="ablation-details">
+  <UAccordion :items="items" type="multiple" :unmount-on-hide="false" :ui="ACCORDION_UI" data-test="ablation-details">
     <template #default="{ item }">
       <span class="flex items-center gap-2">
         <span class="font-medium">{{ item.label }}</span>
@@ -95,7 +99,7 @@ const agreementRef = (comparison: string, run: string, field: string) =>
           size="xs"
           variant="soft"
           trailing-icon="i-lucide-arrow-down-right"
-          @click="$emit('open', item.detail.metrics[0])"
+          @click="onOpen(item.detail.metrics[0], $event)"
           >{{ DIFF_TEXT.open }}</UButton
         >
       </div>

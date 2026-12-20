@@ -25,12 +25,12 @@ vi.mock('@/service/api/data', () => ({
 let mounted: Awaited<ReturnType<typeof mountPage>> | undefined;
 afterEach(() => mounted?.unmount());
 
-/** Mounts the analysis screen at an address, counting requests from here on, and waits for the case list. */
+/** Mounts the test library at an address, counting requests from here on, and waits for the case list. */
 async function listOf(variant: Variant, query = '', edit?: (data: FixtureData) => void) {
   mounted?.unmount();
   vi.clearAllMocks();
   const data = serveFixture(variant, edit);
-  mounted = await mountPage(DashboardPage, `/${query}#analysis`);
+  mounted = await mountPage(DashboardPage, `/${query}#tests`);
   const { host, router } = mounted;
   await vi.waitFor(() => expect(byTest(host, 'case-statuses')).not.toBeNull());
   const list = byTest(host, 'case-list');
@@ -73,13 +73,13 @@ describe('the case list', () => {
     expect(api.getCaseDetail).not.toHaveBeenCalled();
     byTest(list, 'case-status-all')?.click();
     await vi.waitFor(() => expect(router.currentRoute.value.query.status).toBe('all'));
-    await router.push({ query: { ...router.currentRoute.value.query, gold: 'clarify' }, hash: '#analysis' });
+    await router.push({ query: { ...router.currentRoute.value.query, gold: 'clarify' }, hash: '#tests' });
     await vi.waitFor(() => expect(byTest(list, 'filter-note')?.textContent).toContain('標準動作'));
     expect(api.getCaseDetail).not.toHaveBeenCalled();
     const first = shownIds(list)[0];
     byTest(list, `case-row-${first}`)?.click();
-    await vi.waitFor(() => expect(byTest(list, 'case-preview-item')?.textContent).toBe(first));
-    await vi.waitFor(() => expect(byTest(list, 'scoring-prompt')).not.toBeNull());
+    await vi.waitFor(() => expect(byTest(document.body, 'case-preview-item')?.textContent).toBe(first));
+    await vi.waitFor(() => expect(byTest(document.body, 'scoring-prompt')).not.toBeNull());
     expect(api.getCaseDetail).toHaveBeenCalledTimes(1);
     expect(api.getCaseIndex).toHaveBeenCalledTimes(1);
     expect(data.caseIndex.items.find(item => item.item_id === first)?.gold_actions).toContain('clarify');
@@ -93,7 +93,7 @@ describe('the case list', () => {
       edited.caseIndex.all_seeds_regressed[comparison] = everySeed;
     });
     expect(shownIds(list).sort()).toEqual([...everySeed].sort());
-    expect(byTest(list, 'filter-note')?.textContent).toContain('每個 seed 都退化');
+    expect(byTest(list, 'filter-note')?.textContent).toContain('三個版本都退化');
   });
 
   it("shows a subset's two columns and the item picked from it", async () => {
@@ -108,6 +108,6 @@ describe('the case list', () => {
     const picked = subset.items.at(-1);
     need(byTest(list, `case-row-${picked}`)).click();
     await vi.waitFor(() => expect(router.currentRoute.value.query.item).toBe(picked));
-    await vi.waitFor(() => expect(need(byTest(list, 'case-preview-item')).textContent).toBe(picked));
+    await vi.waitFor(() => expect(need(byTest(document.body, 'case-preview-item')).textContent).toBe(picked));
   });
 });

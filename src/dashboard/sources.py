@@ -17,6 +17,7 @@ import yaml
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError
 
 from src.config import ExperimentConfig, TrainConfig
+from src.dashboard.contract import HumanReview
 from src.evaluate import Prediction
 from src.schemas import Record
 from src.split import SPLIT_FILES, HashMismatchError, read_split
@@ -129,6 +130,7 @@ class ResourcesConfig(Strict):
 
 class DatasetConfig(Strict):
     generation: str
+    human_review: HumanReview
 
 
 class PrimaryConfig(Strict):

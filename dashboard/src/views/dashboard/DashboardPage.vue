@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { computed, type Component } from 'vue';
+import { computed, nextTick, onMounted, type Component } from 'vue';
+import { useIsFetching } from '@tanstack/vue-query';
+import { until } from '@vueuse/core';
+import { useScrollRestoration } from 'vue-router/experimental';
 import LoadError from '@/components/LoadError.vue';
 import { SCREEN_OF, ShownSectionSchema, type ShownScreen, type ShownSection } from '@/constants';
 import { useSelection } from '@/composables/useSelection';
@@ -52,6 +55,16 @@ const { version, error } = useResultVersion();
 const menu = useScreenMenu();
 const { problems, reset } = useSelectionProblems();
 useScreenFocus();
+// The window's scroll position, saved and restored per history entry (installed in main.ts). After a
+// reload the page is short until the screen's data arrives, so its position is put back once nothing
+// is being read.
+const { scroll } = useScrollRestoration();
+const fetching = useIsFetching();
+onMounted(async () => {
+  await until(fetching).toBe(0);
+  await nextTick();
+  scroll();
+});
 </script>
 
 <template>

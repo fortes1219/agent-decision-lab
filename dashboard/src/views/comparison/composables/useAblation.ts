@@ -1,5 +1,6 @@
 import { computed } from 'vue';
 import { DIRECTION_LABELS, METRIC_LABELS } from '@/constants';
+import { useReturnPoint } from '@/composables/useReturnPoint';
 import { useSelection } from '@/composables/useSelection';
 import { useExperimentsQuery } from '@/queries/use-experiments-query';
 import type { Experiments } from '@/service/api/data';
@@ -45,6 +46,7 @@ export type AblationDetail = AblationView['details'][number];
 export function useAblation() {
   const experiments = useExperimentsQuery();
   const { selection, show, canShow } = useSelection();
+  const { leave } = useReturnPoint();
   const ablation = computed(() => {
     const data = experiments.data.value;
     return data && ablationOf(data, metricOf(data, selection.value), comparisonOf(data, selection.value));
@@ -53,7 +55,15 @@ export function useAblation() {
     error: computed(() => experiments.error.value),
     ablation,
     /** Whether an ablation can open its cases: only once the cases section is on the page. */
-    openable: canShow('cases'),
-    open: (row: DiffRow) => ablation.value && show('cases', casesOf(row, ablation.value.metric))
+    openable: canShow('caselist'),
+    /** The comparison's changed items in the test library; the way back returns here, to what opened it. */
+    open: (row: DiffRow, from: HTMLElement) => {
+      const shown = ablation.value;
+      if (!shown) {
+        return;
+      }
+      leave(from);
+      show('caselist', casesOf(row, shown.metric));
+    }
   };
 }

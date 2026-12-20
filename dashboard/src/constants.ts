@@ -15,16 +15,24 @@ import type {
   Verdict
 } from '@/service/schema/common';
 import { SectionSchema } from '@/service/schema/findings';
+import type { HumanReview } from '@/service/schema/runs';
 
 /** The page shows one screen at a time; the hash names it (spec section 3). */
-export const ScreenSchema = z.enum(['overview', 'examples', 'cases', 'results', 'analysis']);
+export const ScreenSchema = z.enum(['overview', 'examples', 'tests', 'cases', 'results', 'analysis']);
 export type Screen = z.infer<typeof ScreenSchema>;
 
 /**
  * The screens built so far, in menu order. The menu and every link list only these, so no link
  * leads to a screen with nothing on it.
  */
-export const ShownScreenSchema = ScreenSchema.extract(['overview', 'examples', 'cases', 'results', 'analysis']);
+export const ShownScreenSchema = ScreenSchema.extract([
+  'overview',
+  'examples',
+  'tests',
+  'cases',
+  'results',
+  'analysis'
+]);
 export type ShownScreen = z.infer<typeof ShownScreenSchema>;
 
 /** The screen without a hash, or with a hash that names no shown screen. */
@@ -34,6 +42,7 @@ export const FIRST_SCREEN: ShownScreen = 'overview';
 export const SCREEN_LABELS: Record<Screen, string> = {
   overview: '實驗導覽',
   examples: '訓練題庫',
+  tests: '測試題庫',
   cases: '逐題評分',
   results: '整體結果',
   analysis: '深入分析'
@@ -58,7 +67,7 @@ export const SCREEN_OF: Record<PageSection, Screen> = {
   cases: 'cases',
   playground: 'analysis',
   config: 'analysis',
-  caselist: 'analysis'
+  caselist: 'tests'
 };
 
 /**
@@ -95,7 +104,7 @@ export const SECTION_LABELS: Record<PageSection, string> = {
   cases: '逐題評分',
   playground: '即時判斷與執行紀錄',
   config: '設定與重現',
-  caselist: '逐題案例'
+  caselist: '測試題庫'
 };
 
 /** How many characters of a commit or a SHA-256 the top bar shows; the full value is in its tooltip. */
@@ -234,7 +243,8 @@ export const ACTION_SENTENCES: Record<
   (args: { company: string; field: string; doc: string; asks: string }) => string
 > = {
   market_data: ({ company, field }) => `查「${company}」的${field}`,
-  retrieve: ({ company, doc }) => `找「${company}」的${doc}`,
+  /** A document search names no company when the question asks about the market as a whole. */
+  retrieve: ({ company, doc }) => (company ? `找「${company}」的${doc}` : `找${doc}，不指定公司`),
   clarify: ({ asks }) => `先追問使用者${asks}`,
   out_of_scope: () => '判定問題超出服務範圍'
 };
@@ -277,5 +287,17 @@ export const SWITCHER_TEXT = {
   seedOption: (seed: number) => `seed ${seed}`
 };
 
-/** Said wherever items or their labels are shown: nobody has checked them by hand yet. */
-export const LABELLED_NOTE = '題目與標註由模型產生，尚未經人工複核';
+/** Said wherever items or their labels are shown, by whether their split was checked by hand (runs.json). */
+export const REVIEW_NOTES: Record<HumanReview, string> = {
+  not_reviewed: '題目與標註由模型產生，尚未經人工複核',
+  author_reviewed: '題目與標註由模型產生，已由作者逐題複核'
+};
+
+/** The note for a split, from its entry in runs.json; none while that is not read. */
+export const reviewNoteOf = (
+  entries: { split: Split; human_review: HumanReview }[] | undefined,
+  split: Split | undefined
+) => {
+  const review = entries?.find(entry => entry.split === split)?.human_review;
+  return review && REVIEW_NOTES[review];
+};

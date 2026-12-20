@@ -40,7 +40,7 @@ const onRun = (side: Side, value: unknown) => (typeof value === 'string' ? setRu
           :key="place"
           :matrix="view"
           :pickable="pickable"
-          @pick="(row, column) => pick(view.run, row, column)"
+          @pick="(row, column, from) => pick(view.run, row, column, from)"
         />
       </div>
       <ul class="space-y-1 text-xs text-muted" data-test="matrix-notes">

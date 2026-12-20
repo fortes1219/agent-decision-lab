@@ -3,13 +3,21 @@ import { nextTick, onActivated, onMounted, watch } from 'vue';
 import SourceValue from '@/components/SourceValue.vue';
 import { formatNum } from '@/format';
 import type { Action } from '@/service/schema/common';
-import { EXAMPLES_TEXT, MARKED_ROW, MARKED_TAB_STOP, PAGE_SIZE, ROW_FRAME, TEACHING_LABELS } from '../constants';
+import {
+  CLICKABLE_ROW,
+  EXAMPLES_TEXT,
+  MARKED_ROW,
+  MARKED_TAB_STOP,
+  PAGE_SIZE,
+  ROW_FRAME,
+  TEACHING_LABELS
+} from '../constants';
 import type { categoriesOf, libraryOf } from '../composables/library';
 
 /**
  * Every training item, ten to a page (spec 4.10, item 2): the action filter, the search, and each
  * item's id, prompt and every gold call. The row the address names is marked, scrolled into view
- * and given the focus (item 3).
+ * and given the focus (item 3), and opened in the drawer; a click on a row opens it.
  */
 const props = defineProps<{
   library: ReturnType<typeof libraryOf>;
@@ -17,7 +25,12 @@ const props = defineProps<{
   category?: Action;
   search: string;
 }>();
-defineEmits<{ page: [page: number]; category: [category?: Action]; search: [q: string] }>();
+const emit = defineEmits<{
+  page: [page: number];
+  category: [category?: Action];
+  search: [q: string];
+  open: [itemId: string];
+}>();
 
 const rowId = (itemId: string) => `example-${itemId}`;
 
@@ -76,11 +89,12 @@ onActivated(reach);
         v-for="row in library.rows"
         :id="rowId(row.itemId)"
         :key="row.itemId"
-        :class="[ROW_FRAME, row.itemId === library.marked && MARKED_ROW]"
+        :class="[ROW_FRAME, CLICKABLE_ROW, row.itemId === library.marked && MARKED_ROW]"
         :tabindex="row.itemId === library.marked ? MARKED_TAB_STOP : undefined"
         :aria-current="row.itemId === library.marked ? 'true' : undefined"
         :data-item="row.itemId"
         data-test="example-row"
+        @click="emit('open', row.itemId)"
       >
         <span class="font-mono text-xs text-muted">{{ row.itemId }}</span>
         <div class="space-y-1">
@@ -96,6 +110,15 @@ onActivated(reach);
             </li>
           </ul>
         </div>
+        <UButton
+          size="sm"
+          variant="ghost"
+          trailing-icon="i-lucide-arrow-right"
+          class="justify-self-start"
+          data-test="example-detail"
+          @click.stop="emit('open', row.itemId)"
+          >{{ EXAMPLES_TEXT.detail }}</UButton
+        >
       </li>
     </ol>
     <p v-else class="text-sm text-muted" data-test="examples-empty">{{ EXAMPLES_TEXT.empty }}</p>

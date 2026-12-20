@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getCaseDetail, type CaseDetail, type RunDetail } from '@/service/api/data';
 import DashboardPage from '@/views/dashboard/DashboardPage.vue';
-import { EXACT_VERDICTS, FORMAT_FAILURES, LABELLED_NOTE } from '@/constants';
+import { EXACT_VERDICTS, FORMAT_FAILURES, reviewNoteOf } from '@/constants';
 import { KIND_TITLES, MIXED_VERDICT, SCORE_LABELS, TUNED_TEXT } from '@/views/overview/constants';
 import { serveFixture } from '../../helpers/api';
 import { documentsOf, fixtureData, fixtureDetail, type FixtureData, type Variant } from '../../helpers/fixtures';
@@ -228,7 +228,7 @@ describe('the guide', () => {
     const text = section.textContent ?? '';
     expect(data.runs.runs.map(run => run.run).filter(run => text.includes(run))).toEqual([]);
     expect(text).not.toMatch(/LoRA|E1|seed|(^|[^A-Za-z])[A-D]([^A-Za-z]|$)/);
-    expect(text.split(LABELLED_NOTE)).toHaveLength(2);
+    expect(text.split(reviewNoteOf(data.runs.datasets, data.caseIndex.showcase.split) ?? '')).toHaveLength(2);
   });
 });
 

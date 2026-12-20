@@ -31,6 +31,8 @@ Num = float | Absent
 Count = int | Absent
 Scalar = str | int | float | bool | None
 Split = Literal["train", "validation", "test", "train_followup", "validation_followup", "test_followup"]
+# Whether a person checked a split's items and labels: nobody yet, or the project's author alone.
+HumanReview = Literal["not_reviewed", "author_reviewed"]
 MetricName = Literal[
     "tool_call_set_exact_match",
     "action_accuracy",
@@ -490,6 +492,83 @@ class CaseDetail(Strict):
     prompt: str
     gold: list[Call]
     runs: dict[str, RunDetail]
+    rewrites: "RewriteItem | None" = None
+
+
+# --- rewrite examples (in their items' cases/test/<item_id>.json) ------------------------------------
+
+RewriteLevel = Literal["vague", "partial", "clear"]
+SliceId = Literal[
+    "company_referent",
+    "company_bare",
+    "metric_cue",
+    "metric_bare",
+    "two_missing",
+    "multi_oos_first",
+    "multi_oos_later",
+    "multi_clarify",
+    "multi_tools",
+]
+
+
+class RewriteRun(Strict):
+    """One model's measured answer to one rewrite. reproduced compares the raw output with the same
+    model's stored output on the original item, for a rewrite worded exactly as the original; else None."""
+
+    calls: list[Call]
+    valid: bool
+    exact: bool
+    reproduced: bool | None
+
+
+class Rewrite(Strict):
+    level: RewriteLevel
+    prompt: str
+    expected: list[Call]
+    same_as_original: bool
+    base: RewriteRun
+    ft: RewriteRun
+
+
+class RewriteSlice(Strict):
+    """Items shaped like this one, by gold answer and wording: how many the training set holds, and how
+    many of the test set's the fine-tuned Q4_K_M model got exactly right."""
+
+    id: SliceId
+    train_count: int
+    test_exact: int
+    test_total: int
+
+
+class RewriteModel(Strict):
+    """A model the rewrites ran on, named as the comparison of its original run names it."""
+
+    run: str
+    name: str
+    gguf: str
+    gguf_sha256: str
+
+
+class RewriteSetting(Strict):
+    """Where the rewrites were measured, and where the slice's test counts come from."""
+
+    rewrites_sha256: str
+    environment: str
+    image: str
+    base: RewriteModel
+    ft: RewriteModel
+    slice_run: str
+    slice_environment: str
+
+
+class RewriteItem(Strict):
+    """One test item's rewrite examples, written after seeing its results. Counted in no metric."""
+
+    tag: ErrorTag
+    key: str
+    slice: RewriteSlice | None
+    setting: RewriteSetting
+    rewrites: list[Rewrite]
 
 
 # --- training-examples.json, guide.json ------------------------------------------------------------
@@ -570,7 +649,7 @@ class DatasetInfo(Strict):
     groups: int
     generation: str
     labeling: str
-    human_review: Literal["not_reviewed"]
+    human_review: HumanReview
     exact_duplicates_across_splits: int
     template_overlap: Literal["not_checked"]
     semantic_similarity: Literal["not_checked"]
@@ -680,3 +759,6 @@ class Recording(Strict):
 class Trace(Strict):
     recording: Recording
     events: list[TraceEvent]
+
+
+CaseDetail.model_rebuild()

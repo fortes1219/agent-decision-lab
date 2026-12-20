@@ -1,16 +1,19 @@
 import { computed, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
-import { FIRST_SCREEN_SCORE_ID } from '@/constants';
-import { restore, useReturnPoint } from '@/composables/useReturnPoint';
+import { FIRST_SCREEN_SCORE_ID, reviewNoteOf } from '@/constants';
+import { goBack, useReturnPoint } from '@/composables/useReturnPoint';
 import { useSelection } from '@/composables/useSelection';
 import { useCaseDetailQuery } from '@/queries/use-case-detail-query';
 import { useCaseIndexQuery } from '@/queries/use-case-index-query';
 import { useExperimentsQuery } from '@/queries/use-experiments-query';
 import { useGuideQuery } from '@/queries/use-guide-query';
+import { useRunsQuery } from '@/queries/use-runs-query';
 import type { Selection } from '@/service/schema/selection';
+import { prefillQuestion } from '@/views/playground/composables/handoff';
 import { SCORING_TEXT, VERSION_MODES } from '../constants';
 import { pairedOf, shortcutsOf, versionDecisionsOf, versionModeOf, versionsOf } from './answers';
 import { filtersOf, NO_FILTERS } from './filters';
+import { rewriteViewOf } from './rewrites';
 import { scoringOf, targetOf } from './scoring';
 
 const focusFirstScreen = () => document.getElementById(FIRST_SCREEN_SCORE_ID)?.focus({ preventScroll: true });
@@ -23,7 +26,8 @@ export function useCaseScoring() {
   const index = useCaseIndexQuery();
   const experiments = useExperimentsQuery();
   const guide = useGuideQuery();
-  const { selection, select, show } = useSelection();
+  const runs = useRunsQuery();
+  const { selection, select, show, canShow } = useSelection();
   const router = useRouter();
   const { take, leave } = useReturnPoint();
 
@@ -66,6 +70,8 @@ export function useCaseScoring() {
   return {
     error: computed(() => index.error.value ?? experiments.error.value),
     scoring,
+    /** Whether the item was checked by hand, from its split's entry in runs.json. */
+    reviewNote: computed(() => reviewNoteOf(runs.data.value?.datasets, item.value?.split)),
     detailError: computed(() => detail.error.value),
     retry: () => detail.refetch(),
     itemId: computed(() => target.value?.itemId),
@@ -92,8 +98,19 @@ export function useCaseScoring() {
       if (!shown) {
         return;
       }
-      leave(router.currentRoute.value.fullPath, button);
+      leave(button);
       show('examples', { example: shown.itemId, against: shown.against });
+    },
+    rewrites: computed(() => {
+      const item = detail.data.value?.rewrites;
+      return item ? rewriteViewOf(item) : undefined;
+    }),
+    tryable: computed(() => canShow('playground')),
+    /** A wording goes into the live comparison's question box; the reader sends it there and can come back. */
+    tryRewrite: (prompt: string, button: HTMLElement) => {
+      leave(button);
+      prefillQuestion(prompt, { itemId: target.value?.itemId ?? '' });
+      void show('playground');
     },
     matching: computed(() => target.value?.matching.length),
     empty: computed(() => Boolean(target.value && !target.value.itemId)),
@@ -107,10 +124,12 @@ export function useCaseScoring() {
     /** Back to where the reader left, or to the first screen when the scoring was opened from a link. */
     back: async () => {
       const point = take();
-      await (point ? router.push(point.location) : show('overview'));
+      if (point) {
+        return goBack(router, point);
+      }
+      await show('overview');
       await nextTick();
-      const comeBack = point ? () => restore(point) : focusFirstScreen;
-      comeBack();
+      return focusFirstScreen();
     }
   };
 }

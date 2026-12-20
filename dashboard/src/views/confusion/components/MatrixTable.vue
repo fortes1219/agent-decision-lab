@@ -9,7 +9,11 @@ import type { MatrixView } from '../composables/matrix';
  * button that lists its items; the diagonal and the picked cell stand out by more than colour.
  */
 defineProps<{ matrix: MatrixView; pickable: boolean }>();
-defineEmits<{ pick: [row: MatrixRow, column: MatrixColumn] }>();
+const emit = defineEmits<{ pick: [row: MatrixRow, column: MatrixColumn, from: HTMLElement] }>();
+
+/** The cell that opened the cases takes the focus back on return. */
+const onPick = (row: MatrixRow, column: MatrixColumn, event: MouseEvent) =>
+  event.currentTarget instanceof HTMLElement && emit('pick', row, column, event.currentTarget);
 </script>
 
 <template>
@@ -46,7 +50,7 @@ defineEmits<{ pick: [row: MatrixRow, column: MatrixColumn] }>();
             :data-ref="cell.view.ref"
             data-format="count"
             :data-test="`cell-${row.row}-${cell.column}`"
-            @click="$emit('pick', row.row, cell.column)"
+            @click="onPick(row.row, cell.column, $event)"
             >{{ cell.view.text }}</UButton
           >
           <span v-else class="self-center text-center text-muted">{{ CONFUSION_TEXT.empty }}</span>

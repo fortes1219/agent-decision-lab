@@ -19,7 +19,8 @@ export const SELECTION_KEY_LABELS: Record<SelectionKey, string> = {
   cell: '矩陣格',
   tag: '錯誤類型',
   gold: '標準動作',
-  kind: '題型'
+  kind: '題型',
+  outcome: '哪一邊答錯'
 };
 
 /** The content's width on a desktop: at most 1180 px, and at least 4% clear on each side (spec section 7). */

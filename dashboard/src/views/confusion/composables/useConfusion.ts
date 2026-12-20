@@ -1,4 +1,5 @@
 import { computed } from 'vue';
+import { useReturnPoint } from '@/composables/useReturnPoint';
 import { useSelection } from '@/composables/useSelection';
 import { useCaseIndexQuery } from '@/queries/use-case-index-query';
 import { useConfusionQuery } from '@/queries/use-confusion-query';
@@ -23,6 +24,7 @@ export function useConfusion() {
   const experiments = useExperimentsQuery();
   const index = useCaseIndexQuery();
   const { selection, select, show, canShow } = useSelection();
+  const { leave } = useReturnPoint();
 
   const sides = computed(() => {
     const data = confusion.data.value;
@@ -43,12 +45,14 @@ export function useConfusion() {
     pickable: computed(() => canShow('caselist') && index.data.value !== undefined),
     /** Another run on one side; the cell picked stays, it names its own run. */
     setRun: (side: Side, run: string) => select(SIDE_PATCHES[side](run)),
-    pick: (run: string, row: MatrixRow, column: MatrixColumn) => {
+    /** A cell's items in the test library; the way back returns to this cell. */
+    pick: (run: string, row: MatrixRow, column: MatrixColumn, from: HTMLElement) => {
       const data = index.data.value;
       const shown = sides.value;
       if (!data || !shown?.left || !shown.right) {
         return;
       }
+      leave(from);
       show('caselist', {
         metric: selection.value.metric,
         ...casesOf(data, shown.left, shown.right, { run, row, column })

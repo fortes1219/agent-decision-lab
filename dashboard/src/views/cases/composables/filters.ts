@@ -1,7 +1,14 @@
 import { ACTION_LABELS, MATRIX_COLUMN_LABELS, MATRIX_ROW_LABELS, STATUS_STYLES } from '@/constants';
 import type { CaseIndex, IndexItem, ItemComparison } from '@/service/api/data';
-import type { Selection } from '@/service/schema/selection';
-import { CASE_STATUS_ORDER, ERROR_TAG_LABELS, FILTER_TEXT, KIND_LABELS, SCORING_TEXT } from '../constants';
+import type { Outcome, Selection } from '@/service/schema/selection';
+import {
+  CASE_STATUS_ORDER,
+  ERROR_TAG_LABELS,
+  FILTER_TEXT,
+  KIND_LABELS,
+  OUTCOME_LABELS,
+  SCORING_TEXT
+} from '../constants';
 
 /** An item with its row for the comparison and seed in view. */
 export interface Entry {
@@ -10,6 +17,15 @@ export interface Entry {
 }
 
 const sidesOf = (row: ItemComparison) => [row.baseline_run, row.candidate_run];
+
+const wrong = (entry: Entry, run: string) => entry.item.runs[run]?.exact === false;
+
+/** Each outcome's test on an item's row: a side not exactly right, or the pair's answers changed. */
+const OUTCOMES: Record<Outcome, (entry: Entry) => boolean> = {
+  base_wrong: entry => wrong(entry, entry.row.baseline_run),
+  ft_wrong: entry => wrong(entry, entry.row.candidate_run),
+  changed: entry => entry.row.status === 'improved' || entry.row.status === 'regressed'
+};
 
 /**
  * Filters the address may carry, shared by the case list and the scoring; each passes every item
@@ -30,6 +46,7 @@ const FILTERS = {
     tag === undefined || sidesOf(entry.row).some(run => entry.item.runs[run]?.tags.includes(tag)),
   gold: (entry: Entry, { gold }: Selection) => gold === undefined || entry.item.gold_actions.includes(gold),
   kind: (entry: Entry, { kind }: Selection) => kind === undefined || entry.item.kind === kind,
+  outcome: (entry: Entry, { outcome }: Selection) => outcome === undefined || OUTCOMES[outcome](entry),
   /** The matrix's run made a decision that lands in the picked cell. */
   cell: (entry: Entry, { cell }: Selection) =>
     cell === undefined ||
@@ -59,11 +76,12 @@ export const byStatus = (entries: Entry[]) =>
 /** Each filter's name on the page; a filter the address leaves out has none. */
 const LABELS: { [K in FilterKey]: (selection: Selection) => string | undefined } = {
   status: ({ status }) => (status === undefined || status === 'all' ? undefined : STATUS_STYLES[status].label),
-  subset: ({ subset }) => subset && SCORING_TEXT.subset(subset),
+  subset: ({ subset }) => subset && SCORING_TEXT.subset,
   everySeed: ({ seed }) => (seed === 'all' ? SCORING_TEXT.everySeed : undefined),
   tag: ({ tag }) => tag && FILTER_TEXT.tag(ERROR_TAG_LABELS[tag]),
   gold: ({ gold }) => gold && FILTER_TEXT.gold(ACTION_LABELS[gold]),
   kind: ({ kind }) => kind && FILTER_TEXT.kind(KIND_LABELS[kind]),
+  outcome: ({ outcome }) => outcome && OUTCOME_LABELS[outcome],
   cell: ({ cell }) => cell && FILTER_TEXT.cell(MATRIX_ROW_LABELS[cell.row], MATRIX_COLUMN_LABELS[cell.column])
 };
 
@@ -78,5 +96,6 @@ export const NO_FILTERS = {
   tag: undefined,
   gold: undefined,
   kind: undefined,
+  outcome: undefined,
   cell: undefined
 } satisfies Selection;

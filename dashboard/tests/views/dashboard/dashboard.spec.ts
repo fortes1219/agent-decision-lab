@@ -23,7 +23,7 @@ vi.mock('@/service/api/data', () => ({
 }));
 
 /** The screens built so far, in menu order; each card that builds one adds it here. */
-const BUILT: Screen[] = ['overview', 'examples', 'cases', 'results', 'analysis'];
+const BUILT: Screen[] = ['overview', 'examples', 'tests', 'cases', 'results', 'analysis'];
 
 const contractError = { source: 'contract', message: 'response did not match contract' };
 
@@ -62,7 +62,8 @@ describe('one screen at a time', () => {
     ['/', ['overview']],
     ['/#cases', ['cases']],
     ['/#results', ['grid']],
-    ['/#analysis', ['ablation', 'confusion', 'training', 'resources', 'caselist', 'playground', 'config']],
+    ['/#tests', ['caselist']],
+    ['/#analysis', ['ablation', 'confusion', 'training', 'resources', 'playground', 'config']],
     ['/#examples', ['examples']],
     ['/#nothing', ['overview']]
   ])('at %s shows only %j', async (path, sections) => {
@@ -72,17 +73,17 @@ describe('one screen at a time', () => {
     expect(byTest(mounted.host, 'screen-title')?.textContent?.trim()).not.toBe('');
   });
 
-  it('opens a screen from the menu at its top with the focus on its heading, keeping the selection', async () => {
+  // Where a new screen lands is the router's scroll to the screen's element; happy-dom lays nothing
+  // out, so the screenshots measure it.
+  it('opens a screen from the menu with the focus on its heading, keeping the selection', async () => {
     serveFixture('a');
     mounted = await mountPage(DashboardPage, '/?metric=macro_f1');
     const { host, router } = mounted;
-    window.scrollTo({ top: 300 });
     menuEntry(host, 'results')?.click();
     await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#results'));
     expect(router.currentRoute.value.query).toEqual({ metric: 'macro_f1' });
     await vi.waitFor(() => expect(document.activeElement?.id).toBe(SCREEN_TITLE_ID));
     expect(document.activeElement?.textContent?.trim()).toBe(SCREEN_LABELS.results);
-    expect(window.scrollY).toBe(0);
     expect(sectionsOn(host)).toEqual(['grid']);
   });
 
@@ -106,7 +107,6 @@ describe('one screen at a time', () => {
     button()?.click();
     await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe('#cases'));
     await vi.waitFor(() => expect(document.activeElement?.id).toBe(SCREEN_TITLE_ID));
-    expect(window.scrollY).toBe(0);
     await vi.waitFor(() => expect(byTest(host, 'back-to-overview')).toBeTruthy());
     byTest(host, 'back-to-overview')?.click();
     await vi.waitFor(() => expect(router.currentRoute.value.hash).toBe(''));

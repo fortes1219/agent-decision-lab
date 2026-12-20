@@ -482,21 +482,18 @@ describe('the address', () => {
 });
 
 describe('the filters from a finding', () => {
-  it('opens a subset on its first item, counts the items that pass, and clears the filter', async () => {
+  it('opens a subset in the test library, counts the items that pass, and clears the filter', async () => {
     const data = serveFixture('a');
     mounted = await mountPage(DashboardPage, '/#analysis');
     const { host, router } = mounted;
     await vi.waitFor(() => expect(byTest(host, 'evidence-still-missing-risk')).not.toBeNull());
     byTest(host, 'evidence-still-missing-risk')?.click();
     const subset = subsetOf(data, 'still-missing');
-    await vi.waitFor(() => expect(textOf(host, 'filter-note')).toContain(SCORING_TEXT.subset(subset.id)));
-    const shown = textOf(host, 'scoring-item');
-    expect(subset.items).toContain(shown);
+    await vi.waitFor(() => expect(textOf(host, 'filter-note')).toContain(SCORING_TEXT.subset));
+    expect(router.currentRoute.value.hash).toBe('#tests');
     expect(textOf(host, 'filter-note')).toContain(SCORING_TEXT.matching(subset.items.length));
     byTest(host, 'filter-note')?.querySelector<HTMLElement>('button')?.click();
     await vi.waitFor(() => expect(byTest(host, 'filter-note')).toBeNull());
-    expect(textOf(host, 'scoring-item')).toBe(shown);
-    expect(router.currentRoute.value.query).toMatchObject({ item: shown });
   });
 });
 

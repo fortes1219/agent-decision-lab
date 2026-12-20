@@ -1,3 +1,5 @@
+import type { HumanReview } from '@/service/schema/runs';
+
 /** The settings and reproduction words (spec 4.9). */
 export const CONFIG_TEXT = {
   question: '這些結果用什麼資料、什麼設定跑出來？怎麼重現？',
@@ -8,7 +10,6 @@ export const CONFIG_TEXT = {
   labeling: '標註規則',
   sources: '來源模型',
   review: '人工複核',
-  notReviewed: '尚未人工複核',
   duplicates: '跨 split 逐字重複',
   templates: '模板重疊',
   semantic: '語意近似',
@@ -41,3 +42,9 @@ export const DATA_LAYOUT = 'grid gap-3 md:grid-cols-2 lg:grid-cols-3';
 
 /** How long "copied" stays on the button, in milliseconds. */
 export const COPIED_MS = 2000;
+
+/** Who checked a split's items and labels by hand. */
+export const REVIEW_LABELS: Record<HumanReview, string> = {
+  not_reviewed: '尚未人工複核',
+  author_reviewed: '作者逐題複核'
+};

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import LoadError from '@/components/LoadError.vue';
 import SourceValue from '@/components/SourceValue.vue';
-import { LABELLED_NOTE, SPLIT_LABELS } from '@/constants';
+import { SPLIT_LABELS } from '@/constants';
 import { useResultVersion } from '@/composables/useResultVersion';
 import { useSelection } from '@/composables/useSelection';
 import { formatNum } from '@/format';
@@ -18,7 +18,7 @@ import { useTotals } from './composables/useTotals';
  * and examined the model, the training item beside the test item, the whole test set, then the limits.
  * It has no menus: every button is a question of its own.
  */
-const { error, detailError, retry, split, trainCount, testCount, teaching, exam, regressed } = useGuide();
+const { error, detailError, retry, split, reviewNote, trainCount, testCount, teaching, exam, regressed } = useGuide();
 const { error: totalsError, totals, toGrid } = useTotals();
 const { version } = useResultVersion();
 const { canShow, show } = useSelection();
@@ -66,7 +66,7 @@ const score = useScoreEntry();
     <WholeResultStrip v-else-if="totals" :totals="totals" @results="toGrid" />
 
     <p v-if="split" class="text-xs text-muted" data-test="limits">
-      {{ SPLIT_LABELS[split] }} · {{ LABELLED_NOTE }}
+      {{ SPLIT_LABELS[split] }}<template v-if="reviewNote"> · {{ reviewNote }}</template>
       <template v-if="version">
         ·
         <ULink :to="version.commitUrl" target="_blank" class="font-mono" data-test="limits-version"

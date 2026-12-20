@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { ScalarSchema, SplitSchema } from '@/service/schema/common';
 
+/** Whether a person checked a split's items and labels: nobody yet, or the project's author alone. */
+export const HumanReviewSchema = z.enum(['not_reviewed', 'author_reviewed']);
+export type HumanReview = z.infer<typeof HumanReviewSchema>;
+
 export const RunRecordSchema = z
   .object({
     run: z.string(),
@@ -23,7 +27,7 @@ export const DatasetInfoSchema = z
     groups: z.number().int(),
     generation: z.string(),
     labeling: z.string(),
-    human_review: z.literal('not_reviewed'),
+    human_review: HumanReviewSchema,
     exact_duplicates_across_splits: z.number().int(),
     template_overlap: z.literal('not_checked'),
     semantic_similarity: z.literal('not_checked')

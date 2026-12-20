@@ -2,13 +2,14 @@
 import ItemSwitcher from '@/components/ItemSwitcher.vue';
 import LoadError from '@/components/LoadError.vue';
 import WrittenCall from '@/components/WrittenCall.vue';
-import { LABELLED_NOTE, SPLIT_LABELS } from '@/constants';
+import { SPLIT_LABELS } from '@/constants';
 import { useSelection } from '@/composables/useSelection';
 import AnswerSides from './components/AnswerSides.vue';
 import CheckTable from './components/CheckTable.vue';
 import FilterNote from './components/FilterNote.vue';
 import PairedExample from './components/PairedExample.vue';
 import PointRule from './components/PointRule.vue';
+import RewriteExamples from './components/RewriteExamples.vue';
 import ScoringHeader from './components/ScoringHeader.vue';
 import ScoringQuestion from './components/ScoringQuestion.vue';
 import SeedResults from './components/SeedResults.vue';
@@ -21,6 +22,7 @@ import { useCaseScoring } from './composables/useCaseScoring';
 const {
   error,
   scoring,
+  reviewNote,
   detailError,
   retry,
   itemId,
@@ -42,7 +44,10 @@ const {
   setSeed,
   clear,
   back,
-  openExample
+  openExample,
+  rewrites,
+  tryable,
+  tryRewrite
 } = useCaseScoring();
 const { canShow } = useSelection();
 </script>
@@ -111,6 +116,7 @@ const { canShow } = useSelection();
             <VersionButtons :versions="versions" :mode="versionMode" @version="setSeed" />
           </template>
         </AnswerSides>
+        <RewriteExamples v-if="rewrites" :view="rewrites" :tryable="tryable" @try="tryRewrite" />
         <VersionDecisions
           v-if="versionDecisions?.length"
           :decisions="versionDecisions"
@@ -128,7 +134,8 @@ const { canShow } = useSelection();
           <SeedResults :rows="scoring.seeds" :baseline="scoring.sides[0]?.id" />
         </TechnicalDetails>
         <p class="text-xs text-muted" data-test="scoring-source">
-          {{ SCORING_TEXT.source }}：{{ SPLIT_LABELS[scoring.split] }} · {{ scoring.itemId }} · {{ LABELLED_NOTE }}
+          {{ SCORING_TEXT.source }}：{{ SPLIT_LABELS[scoring.split] }} · {{ scoring.itemId
+          }}<template v-if="reviewNote"> · {{ reviewNote }}</template>
         </p>
       </template>
     </template>

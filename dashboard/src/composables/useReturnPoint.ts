@@ -1,26 +1,22 @@
-import { shallowRef } from 'vue';
-import type { RouteLocationRaw } from 'vue-router';
+import { nextTick, shallowRef } from 'vue';
+import { useRouter, type Router } from 'vue-router';
 
-interface ReturnPoint {
-  /** The address the reader left, with its screen, item and seed. */
-  location: RouteLocationRaw;
+export interface ReturnPoint {
+  /** The address the reader left, as the router writes it. */
+  location: string;
   /** The button that left, to get the focus back. Screens are kept alive, so it is still there. */
   button: HTMLElement;
-  /** How far the page was scrolled. */
-  top: number;
 }
 
 /** One place to come back to at a time: the last button that left for another screen. */
 const saved = shallowRef<ReturnPoint>();
 
-/**
- * Where the reader left one screen for another, so the way back restores the screen, the item, the
- * scroll position and the focus (spec section 3).
- */
+/** Where the reader left one screen for another, so the way back gives the focus to that button (spec section 3). */
 export function useReturnPoint() {
+  const router = useRouter();
   return {
-    leave: (location: RouteLocationRaw, button: HTMLElement) => {
-      saved.value = { location, button, top: window.scrollY };
+    leave: (button: HTMLElement) => {
+      saved.value = { location: router.currentRoute.value.fullPath, button };
     },
     /** The remembered place, once: coming back uses it up. */
     take: () => {
@@ -31,8 +27,23 @@ export function useReturnPoint() {
   };
 }
 
-/** Puts the page back where it was and the focus on the button that left. */
-export function restore(point: ReturnPoint) {
-  window.scrollTo({ top: point.top });
-  point.button.focus({ preventScroll: true });
+/** Resolves once the router has shown the next address. */
+const navigated = (router: Router) =>
+  new Promise<void>(resolve => {
+    const stop = router.afterEach(() => {
+      stop();
+      resolve();
+    });
+  });
+
+/**
+ * One step back in the browser's history, like the browser's own button: the router's scroll
+ * restoration puts the page where it was, and the button that left takes the focus back.
+ */
+export async function goBack(router: Router, point: ReturnPoint | undefined) {
+  const shown = navigated(router);
+  router.back();
+  await shown;
+  await nextTick();
+  return point?.location === router.currentRoute.value.fullPath && point.button.focus({ preventScroll: true });
 }

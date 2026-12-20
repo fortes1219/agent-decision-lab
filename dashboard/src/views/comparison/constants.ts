@@ -95,6 +95,9 @@ export const RESULTS_TEXT = {
   versionsNote: '三個版本重複考同一批題目，只有 ',
   versionsNoteAfter: ' 道不同的測試題；三次結果不是三倍的題數。',
   differing: '看同一題出現不同答案',
+  toBaselineWrong: (count: string) => `看答錯的 ${count} 題`,
+  toWrong: (version: string, count: string) => `看${version}答錯的 ${count} 題`,
+  toChanged: (version: string, count: string) => `看${version}改善與退化的 ${count} 題`,
   gridTitle: '只規定格式，能讓模型答對嗎？',
   gridNote: '著色的兩格是上方比較的兩組。',
   diffTitle: '四組兩兩相比：差值與 95% 信賴區間，區間不碰零才算有差異。',
@@ -171,3 +174,12 @@ export const ABLATION_TEXT = {
   details: '展開條件與其餘指標',
   notRun: '未執行'
 };
+
+/** Focusable from a script but not a stop on the Tab key: the chart takes the focus back on return. */
+export const FOCUS_ONLY = -1;
+
+/**
+ * The ablation details open without the slide: a screen shown again replays a CSS animation, and the
+ * slide would push the page after the router has put the scroll position back.
+ */
+export const ACCORDION_UI = { content: 'data-[state=open]:animate-none data-[state=closed]:animate-none' };

@@ -7,6 +7,7 @@ literal_terms: ["95% CI", Q4_K_M, F16, E1, 2×2]
 refs:
   model: {path: "runs.json:runs[run=e1-b]/fields/config.model.name", format: text}
   test_count: {path: "experiments.json:experiments[id=e1]/count", format: count}
+  test_size: {path: "runs.json:datasets[split=test]/count", format: count}
   b_runs: {path: "experiments.json:experiments[id=e1]/cells[id=B]/runs", format: count}
   d_runs: {path: "experiments.json:experiments[id=e1]/cells[id=D]/runs", format: count}
   b_exact: {path: "experiments.json:experiments[id=e1]/cells[id=B]/metrics/tool_call_set_exact_match/mean", format: percent}
@@ -78,7 +79,7 @@ findings:
 
   - id: generated-data
     kind: limitation
-    title: 題目與標註由模型產生，尚未經人工複核。
+    title: 單輪測試題 {test_size} 題由作者一人在評測結果出來後逐題看過，未作修改；補充問答、示範題、訓練與驗證資料未經人工複核。
     evidence: {section: config}
   - id: one-prompt
     kind: limitation

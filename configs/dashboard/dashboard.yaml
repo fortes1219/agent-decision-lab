@@ -132,7 +132,7 @@ guide:
     out_of_scope: tr-0336
 
 cases:
-  default: {experiment: followup-regression, pair: [old, new], seed: 17, status: regressed}
+  default: {experiment: e1, pair: [B, D], seed: 17, status: regressed}
   # Items regressed under every training seed of this comparison.
   all_seeds_regressed: [[followup-regression, old, new]]
   subsets:
@@ -157,13 +157,14 @@ resources:
   # (src/infer_llama.py speed_of computes them over every request).
   first_in_percentiles: included
 
+# human_review: not_reviewed, or author_reviewed when the project's author alone checked every item.
 datasets:
-  train: {generation: 依模板與槽位以程式組合（src/build_dataset.py），模板與槽位在 datasets/generation/train/。}
-  validation: {generation: 依模板與槽位以程式組合（src/build_dataset.py），模板與槽位在 datasets/generation/train/。}
-  train_followup: {generation: 反問後補充答案的對話，依模板與槽位以程式組合（src/build_dataset.py）。}
-  validation_followup: {generation: 反問後補充答案的對話，依模板與槽位以程式組合（src/build_dataset.py）。}
-  test: {generation: 與訓練資料分開撰寫（datasets/generation/test/），訓練前凍結並以 SHA-256 鎖定。}
-  test_followup: {generation: 與訓練資料分開撰寫（datasets/generation/test/），評測前凍結並以 SHA-256 鎖定。}
+  train: {generation: 依模板與槽位以程式組合（src/build_dataset.py），模板與槽位在 datasets/generation/train/。, human_review: not_reviewed}
+  validation: {generation: 依模板與槽位以程式組合（src/build_dataset.py），模板與槽位在 datasets/generation/train/。, human_review: not_reviewed}
+  train_followup: {generation: 反問後補充答案的對話，依模板與槽位以程式組合（src/build_dataset.py）。, human_review: not_reviewed}
+  validation_followup: {generation: 反問後補充答案的對話，依模板與槽位以程式組合（src/build_dataset.py）。, human_review: not_reviewed}
+  test: {generation: 與訓練資料分開撰寫（datasets/generation/test/），訓練前凍結並以 SHA-256 鎖定。, human_review: author_reviewed}
+  test_followup: {generation: 與訓練資料分開撰寫（datasets/generation/test/），評測前凍結並以 SHA-256 鎖定。, human_review: not_reviewed}
 
 # Commands shown under 設定與重現, taken from the module docstrings of the scripts they run.
 reproduce:

@@ -2,7 +2,7 @@ import { SPLIT_LABELS } from '@/constants';
 import { formatNum } from '@/format';
 import type { Runs } from '@/service/api/data';
 import { refOf } from '@/service/ref';
-import { CONFIG_TEXT } from '../constants';
+import { CONFIG_TEXT, REVIEW_LABELS } from '../constants';
 
 type RunRecord = Runs['runs'][number];
 
@@ -20,7 +20,7 @@ export const dataOf = (runs: Runs) =>
       [CONFIG_TEXT.sources, entry.sources.join('、')],
       [CONFIG_TEXT.generation, entry.generation],
       [CONFIG_TEXT.labeling, entry.labeling],
-      [CONFIG_TEXT.review, CONFIG_TEXT.notReviewed],
+      [CONFIG_TEXT.review, REVIEW_LABELS[entry.human_review]],
       [CONFIG_TEXT.duplicates, formatNum(entry.exact_duplicates_across_splits, 'count')],
       [CONFIG_TEXT.templates, CONFIG_TEXT.notChecked],
       [CONFIG_TEXT.semantic, CONFIG_TEXT.notChecked]

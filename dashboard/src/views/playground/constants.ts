@@ -109,6 +109,8 @@ export const SIDES_LAYOUT = 'grid gap-4 md:grid-cols-2 [&>*]:min-w-0';
 
 export const PLAYGROUND_TEXT = {
   live: '即時判斷',
+  from: (item: string) => `問題從 ${item} 的示範題帶入`,
+  back: '回到原題',
   trace: 'Agent 執行紀錄',
   traceNote:
     '事先錄好的 LangGraph agent 執行過程，不需要邀請，也不會呼叫模型。片段是為了展示流程挑選的，不代表成功率。',

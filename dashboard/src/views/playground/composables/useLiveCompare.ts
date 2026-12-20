@@ -5,6 +5,7 @@ import { useSessionQuery } from '@/queries/use-session-query';
 import { sendRound, type Line, type Round } from '@/service/api/live';
 import type { ModelId } from '@/service/schema/live';
 import { SIDE_ORDER, SUPPLEMENT_JOINER } from '../constants';
+import { question } from './handoff';
 import {
   availabilityOf,
   blankSide,
@@ -29,7 +30,6 @@ export function useLiveCompare() {
   const availability = computed(() => availabilityOf(session.isError.value, session.data.value));
   const ready = computed(() => (session.data.value?.state === 'ready' ? session.data.value : undefined));
 
-  const question = ref('');
   const supplement = ref('');
   const notice = ref<string>();
   const counted = ref<number | null>();
