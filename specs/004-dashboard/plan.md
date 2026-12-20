@@ -230,7 +230,7 @@ flowchart LR
 - 畫面上的數值都經過 `SourceValue` 或帶 `data-ref` 的表格儲存格，標出 `file:path` 來源。
 - `vite.config.ts` 的建置外掛：模組 id 落在 `dashboard/tests/` 就讓建置失敗。
 - 資料替換測試：pytest 的 `tests/dashboard/fixture.py` 以兩批數值不同的合成 results 跑匯出，得到 `fixtures/a`、`fixtures/b`；同一份前端各載一次（mock 在 `service/api` 這層），逐欄比對畫面上 `data-ref` 的數字與各自的 JSON。缺值測試移除選用欄位，確認顯示缺值文字、沒有沿用上一批。
-- `npm run build` = 靜態檢查 → ESLint → Prettier 檢查 → `vue-tsc --build` → Vitest → `vite build`；Docker 用同一個指令。
+- `npm run build` = 靜態檢查 → ESLint → Prettier 檢查 → Vitest → `vite build` → `vue-tsc --build`；Docker 用同一個指令。型別檢查放在 `vite build` 之後，因為 Nuxt UI 的型別宣告檔只在 Vite 執行時產生（https://ui.nuxt.com/docs/getting-started/installation/vue）。
 
 ### 4. 執行紀錄
 
