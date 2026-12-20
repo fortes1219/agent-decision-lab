@@ -115,7 +115,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
 - [x] T011 `configs/traces.yaml`、`scripts/record_traces.py`；`psutil` 只在錄製時載入，基本安裝也能跑全部測試。
 - [x] T012＋T013 錄製與匯出：確認機器沒有其他吃重 CPU 的工作後，以 CPU、below-normal 優先權錄製四段，錄不到就停下回報；接著重新匯出 `dashboard/public/data/`，做法與驗收同 T009，`manifest.json` 的 `traces` 列出四段。
   - 範圍：`scripts/record_traces.py`、`src/agent/**`、`results/traces/**`、`dashboard/public/data/**`、`src/dashboard/**`、`tests/dashboard/**`
-- [ ] T008＋T014 深入分析其餘區塊與執行紀錄：`views/training`、`views/resources`、`views/config`；`views/playground` 的執行紀錄播放器（狀態機與事件檢視），即時判斷區先只有「沒有邀請」「推論服務離線」兩種狀態。
+- [x] T008＋T014 深入分析其餘區塊與執行紀錄：`views/training`、`views/resources`、`views/config`；`views/playground` 的執行紀錄播放器（狀態機與事件檢視），即時判斷區先只有「沒有邀請」「推論服務離線」兩種狀態。
   - 用處：九個區塊都在，訓練、資源、設定可以追到來源 run；執行紀錄不需要邀請、服務離線時也能看。
   - 測試：資料替換。
   - 驗收：`uv run pytest tests/dashboard` 與 `npm run build` 通過。

@@ -11,6 +11,10 @@ import ConfusionSection from '@/views/confusion/ConfusionSection.vue';
 import GridSection from '@/views/comparison/GridSection.vue';
 import ExamplesSection from '@/views/examples/ExamplesSection.vue';
 import OverviewSection from '@/views/overview/OverviewSection.vue';
+import ConfigSection from '@/views/config/ConfigSection.vue';
+import PlaygroundSection from '@/views/playground/PlaygroundSection.vue';
+import ResourcesSection from '@/views/resources/ResourcesSection.vue';
+import TrainingSection from '@/views/training/TrainingSection.vue';
 import ResultVersion from './components/ResultVersion.vue';
 import ScreenView from './components/ScreenView.vue';
 import SelectionAlert from './components/SelectionAlert.vue';
@@ -27,7 +31,11 @@ const SECTION_VIEWS: Record<ShownSection, Component> = {
   grid: GridSection,
   ablation: AblationSection,
   confusion: ConfusionSection,
+  training: TrainingSection,
+  resources: ResourcesSection,
   caselist: CaseListSection,
+  playground: PlaygroundSection,
+  config: ConfigSection,
   cases: CasesSection
 };
 

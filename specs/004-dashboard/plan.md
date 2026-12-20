@@ -244,7 +244,8 @@ flowchart LR
 - `FakeTools` 加 `delays`（每個工具固定的模擬延遲秒數）。
 - `build_graph(..., trace=None)`：`trace` 是 recorder；沒有傳就是什麼都不做的 recorder。節點、決策、工具嘗試、略過、暫停、恢復、結束七種事件在執行時寫出，時間用 `time.perf_counter` 相對開始的毫秒，分支以 tool call 的 key 識別。紀錄不改變決策、派送與回覆：同一組固定決策開關紀錄，節點順序、工具呼叫與回覆要相同（測試）。
 - `scripts/record_traces.py`：每段依序試 `configs/traces.yaml` 的候選問題，直到出現目標行為；記錄試了幾題。四段都錄到才寫檔；某段錄不到就停下回報，不改用規則或手寫事件。
-- 播放器：`views/playground/composables/` 的 `createTracePlayer(timer)` 是純核心，狀態是 `stopped`、`playing`、`ended`，事件（上一步、下一步、播放、暫停、計時）以處理表分派，計時器由外部注入；composable 把它接上瀏覽器的計時器，元件卸載時釋放。開啟時停在第一步，不自動播放；事件清單一次全部列出。
+- 播放器：`views/playground/composables/useTracePlayer.ts` 只有目前的步數與是否播放兩個狀態；播放用瀏覽器的計時器每 800 ms 前進一步，到最後一步自動停，換一段紀錄或元件卸載時停下並回到第一步。開啟時停在第一步，不自動播放；事件清單一次全部列出。
+- 即時判斷區在 gateway 之前只有兩種狀態：網址沒有邀請時是「需要邀請」，有邀請時是「推論服務離線」。gateway 那張卡改成由 session 查詢的結果派生（第 5 節）。
 
 ### 5. 即時判斷與 gateway
 

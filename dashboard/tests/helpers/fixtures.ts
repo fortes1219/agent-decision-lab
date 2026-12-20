@@ -9,6 +9,8 @@ import { CaseDetailSchema, CaseIndexSchema } from '@/service/schema/cases';
 import { ConfusionSchema } from '@/service/schema/confusion';
 import { GuideSchema } from '@/service/schema/guide';
 import { TrainingExamplesSchema } from '@/service/schema/examples';
+import { ResourcesSchema } from '@/service/schema/resources';
+import { TrainingSchema } from '@/service/schema/training';
 
 /** The dashboard folder: Vitest runs from it. */
 export const DASHBOARD = process.cwd();
@@ -32,7 +34,9 @@ export const fixtureData = (variant: Variant) => ({
   caseIndex: CaseIndexSchema.parse(readFixture(variant, 'cases/index.json')),
   confusion: ConfusionSchema.parse(readFixture(variant, 'confusion.json')),
   guide: GuideSchema.parse(readFixture(variant, 'guide.json')),
-  trainingExamples: TrainingExamplesSchema.parse(readFixture(variant, 'training-examples.json'))
+  trainingExamples: TrainingExamplesSchema.parse(readFixture(variant, 'training-examples.json')),
+  training: TrainingSchema.parse(readFixture(variant, 'training.json')),
+  resources: ResourcesSchema.parse(readFixture(variant, 'resources.json'))
 });
 
 /** One item's detail file of a synthetic export, read when the page asks for it. */
@@ -57,6 +61,7 @@ export const firstCaseOf = (data: FixtureData, comparison: string, seed: number 
  */
 export const documentsOf = (variant: Variant, data: FixtureData): Record<string, unknown> => ({
   'resources.json': readFixture(variant, 'resources.json'),
+  'training.json': data.training,
   'cases/index.json': data.caseIndex,
   'confusion.json': data.confusion,
   'manifest.json': data.manifest,

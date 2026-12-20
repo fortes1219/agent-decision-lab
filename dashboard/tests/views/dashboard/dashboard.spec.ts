@@ -14,6 +14,9 @@ vi.mock('@/service/api/data', () => ({
   getRuns: vi.fn(),
   getCaseIndex: vi.fn(),
   getConfusion: vi.fn(),
+  getTraining: vi.fn(),
+  getResources: vi.fn(),
+  getTrace: vi.fn(),
   getCaseDetail: vi.fn(),
   getGuide: vi.fn(),
   getTrainingExamples: vi.fn()
@@ -59,7 +62,7 @@ describe('one screen at a time', () => {
     ['/', ['overview']],
     ['/#cases', ['cases']],
     ['/#results', ['grid']],
-    ['/#analysis', ['ablation', 'confusion', 'caselist']],
+    ['/#analysis', ['ablation', 'confusion', 'training', 'resources', 'caselist', 'playground', 'config']],
     ['/#examples', ['examples']],
     ['/#nothing', ['overview']]
   ])('at %s shows only %j', async (path, sections) => {

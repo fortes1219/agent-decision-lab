@@ -17,6 +17,9 @@ vi.mock('@/service/api/data', () => ({
   getRuns: vi.fn(),
   getCaseIndex: vi.fn(),
   getConfusion: vi.fn(),
+  getTraining: vi.fn(),
+  getResources: vi.fn(),
+  getTrace: vi.fn(),
   getCaseDetail: vi.fn(),
   getGuide: vi.fn(),
   getTrainingExamples: vi.fn()
@@ -72,7 +75,7 @@ describe('the findings on the analysis screen', () => {
   it.each([
     ['followup-improves', 'ablation', true],
     ['still-missing-risk', 'cases', true],
-    ['q4-for-cpu', 'resources', false]
+    ['q4-for-cpu', 'resources', true]
   ] as const)('offers the evidence of %s in %s: %s', async (id, target, offered) => {
     const { data, panel } = await findingsOf();
     expect(data.findings.findings.find(finding => finding.id === id)?.evidence?.section).toBe(target);

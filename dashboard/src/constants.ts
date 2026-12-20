@@ -71,7 +71,11 @@ export const ShownSectionSchema = PageSectionSchema.extract([
   'grid',
   'ablation',
   'confusion',
+  'training',
+  'resources',
   'caselist',
+  'playground',
+  'config',
   'cases'
 ]);
 export type ShownSection = z.infer<typeof ShownSectionSchema>;

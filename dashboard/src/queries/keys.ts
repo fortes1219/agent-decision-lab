@@ -10,6 +10,9 @@ export const dataKeys = {
   runs: () => [...dataKeys.all, 'runs'] as const,
   caseIndex: () => [...dataKeys.all, 'case-index'] as const,
   confusion: () => [...dataKeys.all, 'confusion'] as const,
+  training: () => [...dataKeys.all, 'training'] as const,
+  resources: () => [...dataKeys.all, 'resources'] as const,
+  trace: (trace: string) => [...dataKeys.all, 'trace', trace] as const,
   guide: () => [...dataKeys.all, 'guide'] as const,
   trainingExamples: () => [...dataKeys.all, 'training-examples'] as const,
   /** One item's detail, by the dataset version, split and id, so two versions never share an entry. */
