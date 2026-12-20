@@ -91,7 +91,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 測試：資料替換；「為什麼」的句型與欄位片段（多做、少做、格式錯誤、動作不對、參數不對、全部符合）；換版本保留題號、原始模型與篩選；慢請求不蓋過新選取；篩選外題目顯示摘要與清除；配對訓練題卡只在導覽那題出現；展開全部明細後題目區仍在畫面內；語法失敗與無效輸出的既有判定；鍵盤可換題、換版本、看明細、返回。
   - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。
   - 範圍：`dashboard/src/views/cases/**`、`dashboard/tests/views/cases/**`
-- [ ] T034 逐題評分的兩欄一律用白話名稱：`configs/dashboard/dashboard.yaml` 加 `plain_labels`，每個實驗的每一格各一個導覽層名稱（e1：B 原始模型、D 微調後，A、C 另註「不限制格式」；追問兩組：old 微調後、new 重訓後；e6a 兩組照格寫出模型與精度）。匯出成 `experiments.json` 每格的 `plain_label`；缺任何一格，或名稱含「LoRA」，匯出停止。逐題評分的答案欄與「這一分怎麼算」改讀 `plain_label`，刪掉前端用 2×2 列名推名稱的 `SIDE_NAMES` 與 `plainNameOf` 查表。深入分析照舊用 `cell_labels`。重新匯出 `dashboard/public/data/`。
+- [x] T034 逐題評分的兩欄一律用白話名稱：`configs/dashboard/dashboard.yaml` 加 `plain_labels`，每個實驗的每一格各一個導覽層名稱（e1：B 原始模型、D 微調後，A、C 另註「不限制格式」；追問兩組：old 微調後、new 重訓後；e6a 兩組照格寫出模型與精度）。匯出成 `experiments.json` 每格的 `plain_label`；缺任何一格，或名稱含「LoRA」，匯出停止。逐題評分的答案欄與「這一分怎麼算」改讀 `plain_label`，刪掉前端用 2×2 列名推名稱的 `SIDE_NAMES` 與 `plainNameOf` 查表。深入分析照舊用 `cell_labels`。重新匯出 `dashboard/public/data/`。
   - 用處：從深入分析點進追問、e6a 或同一列的 2×2 比較時，答案欄不出現「E1 LoRA」「重訓 LoRA」，兩欄名稱也不會一樣。
   - 測試：Pydantic 與 Zod 合約多一個欄位；缺一格名稱、名稱含 LoRA 時匯出失敗；資料替換；逐題評分在導覽那組、追問那組、C 對 D 三種比較組的兩欄名稱。
   - 驗收：`uv run pytest tests/dashboard` 與 `npm run build` 通過；匯出 `--check` 回 0；三種尺寸截圖。
