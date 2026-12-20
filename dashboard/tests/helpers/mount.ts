@@ -1,9 +1,17 @@
+import { vi } from 'vitest';
 import { createApp, h, type Component } from 'vue';
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import ui from '@nuxt/ui/vue-plugin';
 import UApp from '@nuxt/ui/components/App.vue';
 import { VueQueryPlugin } from '@tanstack/vue-query';
 import { createQueryClient } from '@/queries/query-client';
+
+/**
+ * A test that mounts a whole screen: the analysis screen takes over a second in happy-dom, and with
+ * every test file running at once its first tests passed five seconds.
+ */
+const SCREEN_TIMEOUT = 15_000;
+vi.setConfig({ testTimeout: SCREEN_TIMEOUT });
 
 /**
  * Mounts a page at an address with the plugins the page installs: Nuxt UI, a fresh query client and

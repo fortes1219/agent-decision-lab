@@ -142,6 +142,7 @@ class RunCounts(Strict):
 class Cell(Strict):
     id: str
     label: str
+    plain_label: str
     runs: list[str]
     metrics: Annotated[dict[MetricName, CellMetric], AfterValidator(every_metric)]
     per_class: list[PerClass]

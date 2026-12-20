@@ -14,65 +14,56 @@ import {
 import type { Call, CaseDetail, CaseIndex, Experiments, IndexItem, PairDetail, RunDetail } from '@/service/api/data';
 import { refOf } from '@/service/ref';
 import type { Selection } from '@/service/schema/selection';
-import { CASE_STATUS_ORDER, CHECK_LABELS, CHECK_MARKS, CHECK_ORDER, SCORING_TEXT, type Check } from '../constants';
+import {
+  ANSWER_TEXT,
+  CASE_STATUS_ORDER,
+  CHECK_LABELS,
+  CHECK_MARKS,
+  CHECK_ORDER,
+  SCORING_TEXT,
+  type Check
+} from '../constants';
+import { answersOf } from './answers';
+import { byStatus, passes, seedOf, type Entry } from './filters';
 
-type Entry = ReturnType<typeof rowsAt>[number];
+/** The search's groups by status; an item shown outside the filters heads them in its own group. */
+const groupsOf = (matching: Entry[], outsideItem?: IndexItem) =>
+  switcherGroupsOf([
+    { label: ANSWER_TEXT.notInFilter, items: outsideItem ? [outsideItem] : [] },
+    ...CASE_STATUS_ORDER.map(status => ({
+      label: STATUS_STYLES[status].label,
+      items: matching.filter(entry => entry.row.status === status).map(entry => entry.item)
+    }))
+  ]);
 
-/** Filters the address may carry; each passes every item when the address leaves it out. */
-const FILTERS: ((entry: Entry, selection: Selection, index: CaseIndex) => boolean)[] = [
-  (entry, selection) => selection.status === undefined || entry.row.status === selection.status,
-  (entry, selection, index) =>
-    selection.subset === undefined ||
-    index.subsets.some(
-      subset =>
-        subset.id === selection.subset && subset.split === entry.item.split && subset.items.includes(entry.item.item_id)
-    ),
-  (entry, selection, index) =>
-    selection.seed !== 'all' || (index.all_seeds_regressed[entry.row.comparison] ?? []).includes(entry.item.item_id)
-];
-
-/** The address's seed when the comparison has it, else the cases' default seed, else its first. */
-const seedOf = (seeds: (number | null)[], wanted: Selection['seed'], fallback: number) =>
-  seeds.find(seed => seed === wanted) ?? seeds.find(seed => seed === fallback) ?? seeds[0] ?? null;
-
-const byStatus = (entries: Entry[]) =>
-  CASE_STATUS_ORDER.flatMap(status => entries.filter(entry => entry.row.status === status));
-
-/**
- * Which item the scoring shows (spec 4.7): the address's comparison and seed, or the cases' defaults.
- * An item the address names is shown whatever the filters say; without one, the first item that
- * passes the filters, regressed first.
- */
-export function targetOf(index: CaseIndex, selection: Selection) {
-  const comparison = selection.cmp ?? index.defaults.comparison;
-  const seeds = seedsOf(index, comparison);
-  const seed = seedOf(seeds, selection.seed, index.defaults.seed);
-  const entries = rowsAt(index, comparison, seed);
-  const matching = byStatus(entries.filter(entry => FILTERS.every(filter => filter(entry, selection, index))));
-  const itemId = selection.item ?? matching[0]?.item.item_id;
-  return {
-    comparison,
-    seeds,
-    seed,
-    matching,
-    itemId,
-    item: entries.find(entry => entry.item.item_id === itemId)?.item,
-    groups: switcherGroupsOf(
-      CASE_STATUS_ORDER.map(status => ({
-        label: STATUS_STYLES[status].label,
-        items: matching.filter(entry => entry.row.status === status).map(entry => entry.item)
-      }))
-    )
-  };
+/** The address's item, else the first that passes the filters; `outside` holds it when the filters leave it out. */
+function shownOf(entries: Entry[], matching: Entry[], wanted?: string) {
+  const itemId = wanted ?? matching[0]?.item.item_id;
+  const item = entries.find(entry => entry.item.item_id === itemId)?.item;
+  const outside = matching.some(entry => entry.item === item) ? undefined : item;
+  return { itemId, item, outside };
 }
 
-/** The filters the address carries, named as the page names them. */
-export const filtersOf = (selection: Selection) =>
-  [
-    selection.status && STATUS_STYLES[selection.status].label,
-    selection.subset && SCORING_TEXT.subset(selection.subset),
-    selection.seed === 'all' && SCORING_TEXT.everySeed
-  ].filter((label): label is string => typeof label === 'string');
+/** The guide's item, when the comparison is the guide's and the item passes the filters. */
+const guideItemOf = (index: CaseIndex, comparison: string, matching: Entry[]) =>
+  comparison === index.showcase.comparison
+    ? matching.find(entry => entry.item.item_id === index.showcase.featured.item_id)?.item.item_id
+    : undefined;
+
+/**
+ * Which item the scoring shows (spec 4.7): the address's comparison and seed, or the guide's.
+ * An item the address names is shown whatever the filters say; without one, the guide's item when
+ * it passes the filters, else the first item that does, regressed first.
+ */
+export function targetOf(index: CaseIndex, selection: Selection) {
+  const comparison = selection.cmp ?? index.showcase.comparison;
+  const seeds = seedsOf(index, comparison);
+  const seed = seedOf(seeds, selection.seed, index.showcase.featured.seed);
+  const entries = rowsAt(index, comparison, seed);
+  const matching = byStatus(entries.filter(passes(selection, index)));
+  const shown = shownOf(entries, matching, selection.item ?? guideItemOf(index, comparison, matching));
+  return { comparison, seeds, seed, matching, ...shown, groups: groupsOf(matching, shown.outside) };
+}
 
 const markOf = (ok: boolean) => CHECK_MARKS[ok ? 'true' : 'false'];
 
@@ -177,6 +168,7 @@ function countsOf(experiments: Experiments, experimentId: string, side: Decision
     ? [
         {
           id: side.id,
+          name: side.plain,
           run: side.run,
           exact: counts.exact,
           total: counts.total,
@@ -219,6 +211,7 @@ export function scoringOf(
     status: STATUS_STYLES[row.status],
     sides,
     read: detail && readOf(detail, pair.baseline, pair.candidate),
+    answers: answersOf(sides, detail),
     seeds: seedRowsOf(item, comparison, seed),
     counts: sides.flatMap(side => countsOf(experiments, pair.comparison.experiment, side))
   };

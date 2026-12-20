@@ -1,0 +1,123 @@
+{
+  "recording": {
+    "trace_id": "parallel",
+    "title": "平行查詢",
+    "behavior": "parallel",
+    "commit": "d52658f009c01802015d4da82885160b528d6650",
+    "model": "ft-q4_k_m.gguf",
+    "model_sha256": "049cfc8e7a5120555f7f39c27383d8d1650d798a4c5d601b0e97f03b83ca1e3d",
+    "backend": "version: 1.2.0-dev (build 13368, commit 7b923e60a)",
+    "threads": 2,
+    "tool_errors": {},
+    "tool_delays_s": {
+      "market_data": 1.0,
+      "retrieve": 1.0
+    },
+    "questions_tried": 1,
+    "questions": [
+      "台積電現在股價多少？另外幫我找鴻海最近的新聞"
+    ],
+    "supplements": []
+  },
+  "events": [
+    {
+      "seq": 0,
+      "type": "decision",
+      "node": "decide",
+      "branch": null,
+      "attempt": null,
+      "start_ms": 11.631400004262105,
+      "end_ms": 2505.7607000053395,
+      "data": {
+        "question": "台積電現在股價多少？另外幫我找鴻海最近的新聞",
+        "raw_output": "{\"tool_calls\":[{\"action\":\"market_data\",\"company\":\"台積電\",\"field\":\"price\"},{\"action\":\"retrieve\",\"doc_type\":\"news\",\"company\":\"鴻海\"}]}",
+        "valid": true,
+        "calls": [
+          {
+            "action": "market_data",
+            "company": "台積電",
+            "field": "price"
+          },
+          {
+            "action": "retrieve",
+            "doc_type": "news",
+            "company": "鴻海"
+          }
+        ],
+        "dispatch": [
+          "market_data",
+          "retrieve"
+        ],
+        "then": "respond"
+      }
+    },
+    {
+      "seq": 1,
+      "type": "tool_attempt",
+      "node": "market_data",
+      "branch": "{\"action\": \"market_data\", \"company\": \"台積電\", \"field\": \"price\"}",
+      "attempt": 1,
+      "start_ms": 2507.009199995082,
+      "end_ms": 3507.2596999816597,
+      "data": {
+        "call": {
+          "action": "market_data",
+          "company": "台積電",
+          "field": "price"
+        },
+        "result": "台積電 股價：467.32 元（示範用假資料）",
+        "ok": true
+      }
+    },
+    {
+      "seq": 2,
+      "type": "tool_attempt",
+      "node": "retrieve",
+      "branch": "{\"action\": \"retrieve\", \"company\": \"鴻海\", \"doc_type\": \"news\"}",
+      "attempt": 1,
+      "start_ms": 2507.349699997576,
+      "end_ms": 3507.7132000005804,
+      "data": {
+        "call": {
+          "action": "retrieve",
+          "doc_type": "news",
+          "company": "鴻海"
+        },
+        "result": "鴻海 新聞：\n- 鴻海 新聞 第 1 篇（示範用假資料）\n- 鴻海 新聞 第 2 篇（示範用假資料）",
+        "ok": true
+      }
+    },
+    {
+      "seq": 3,
+      "type": "end",
+      "node": "respond",
+      "branch": null,
+      "attempt": null,
+      "start_ms": 3508.2085999893025,
+      "end_ms": 3508.209399995394,
+      "data": {
+        "outcome": "answered",
+        "rounds": 0,
+        "results": [
+          {
+            "call": {
+              "action": "market_data",
+              "company": "台積電",
+              "field": "price"
+            },
+            "ok": true
+          },
+          {
+            "call": {
+              "action": "retrieve",
+              "doc_type": "news",
+              "company": "鴻海"
+            },
+            "ok": true
+          }
+        ],
+        "reply": "台積電 股價：467.32 元（示範用假資料）\n鴻海 新聞：\n- 鴻海 新聞 第 1 篇（示範用假資料）\n- 鴻海 新聞 第 2 篇（示範用假資料）"
+      }
+    }
+  ]
+}

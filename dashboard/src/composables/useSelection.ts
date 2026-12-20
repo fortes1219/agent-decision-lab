@@ -9,7 +9,13 @@ import {
   type ShownScreen
 } from '@/constants';
 import type { Evidence } from '@/service/api/data';
-import { SELECTION_KEYS, SelectionSchema, type Selection, type SelectionKey } from '@/service/schema/selection';
+import {
+  cellText,
+  SELECTION_KEYS,
+  SelectionSchema,
+  type Selection,
+  type SelectionKey
+} from '@/service/schema/selection';
 
 export interface UseSelection {
   /** The valid part of the address's selection; a key left out means the section's default. */
@@ -47,10 +53,14 @@ function parse(query: LocationQuery) {
   };
 }
 
+/** A value as the address writes it; a matrix cell, the only value that is not a scalar, as its three parts. */
+const textOf = (value: NonNullable<Selection[SelectionKey]>) =>
+  typeof value === 'object' ? cellText(value) : String(value);
+
 /** The address form of a selection: every value as text, keys left out stay out. */
 const queryOf = (selection: Selection): LocationQueryRaw =>
   Object.fromEntries(
-    Object.entries(selection).map(([key, value]) => [key, value === undefined ? undefined : String(value)])
+    Object.entries(selection).map(([key, value]) => [key, value === undefined ? undefined : textOf(value)])
   );
 
 /** A field the evidence leaves empty is left out of the selection. */

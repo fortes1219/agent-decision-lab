@@ -37,8 +37,32 @@ export const PER_CLASS_METRICS: Metric[] = ['macro_f1'];
 /** The per-action rates, in column order. */
 export const PER_CLASS_RATES = ['precision', 'recall', 'f1'] as const;
 
-/** The run settings the grid lists as shared or changed: the model, decoding and inference. */
-export const CONDITION_PREFIXES = ['config.model.', 'config.inference.', 'env.inference.'];
+/**
+ * The run settings the results list, each by a plain name instead of its key in the run's files:
+ * the model, decoding and inference, and the two the 2×2 changes. Other recorded fields, such as
+ * token ids, timings and memory, are measurements, not settings, and are not listed.
+ */
+export const CONDITION_LABELS: Record<string, string> = {
+  'config.model.name': '基礎模型',
+  'config.model.revision': '模型的 commit',
+  'env.inference.generation_config.transformers_version': '推論套件（Transformers）版本',
+  'env.inference.generation_config.do_sample': '隨機抽樣',
+  'env.inference.generation_config.num_beams': 'Beam 數',
+  'env.inference.generation_config.repetition_penalty': '重複懲罰',
+  'config.inference.max_new_tokens': '最多產生的 token 數',
+  'config.inference.batch_size': '每批題數',
+  'env.inference.constrained': '限制 JSON 格式',
+  'env.inference.adapter': '微調權重'
+};
+
+/** The 2×2's layout: the row name and two cells side by side from md up; stacked, each cell under its column's name, below. */
+export const GRID_LAYOUT = 'grid gap-3 md:grid-cols-[10rem_1fr_1fr] md:items-start';
+
+/** The cells of the comparison in view, coloured in the 2×2 (spec 4.2). */
+export const SELECTED_CELL_CLASS = 'rounded-md bg-primary/10 p-2 ring-1 ring-primary/40';
+
+/** The version bars' track and fill. */
+export const VERSION_BAR_UI = { base: 'bg-elevated', indicator: 'bg-primary' };
 
 /** The diff chart's interval width, point radius and the room around the first and last comparison. */
 export const DIFF_STROKE_WIDTH = 2;
@@ -46,13 +70,50 @@ export const DIFF_DOT_RADIUS = 5;
 export const DIFF_AXIS_PADDING = 0.5;
 
 /** The diff chart's height per comparison, and its margin for the labels. */
-export const DIFF_ROW_HEIGHT = 44;
+export const DIFF_ROW_HEIGHT = 56;
+
+/** How far a comparison's name sits above its interval, and its size. */
+export const DIFF_LABEL_OFFSET = 12;
+export const DIFF_LABEL_SIZE = 12;
+
+/** The room left and right of the plot, now that the names sit above the intervals. */
+export const DIFF_CHART_INSET = 16;
 export const DIFF_CHART_PADDING = 48;
 
+export const RESULTS_TEXT = {
+  version: (name: string) => `版本${name}`,
+  title: '題考卷，微調後答對多少？',
+  titleBefore: '同一份 ',
+  baseline: '原始模型',
+  average: '三個版本的平均',
+  diff: '兩者相差',
+  correct: '答對',
+  of: '／',
+  items: '題',
+  minus: '−',
+  versions: '三個版本各答對幾題',
+  versionsNote: '三個版本重複考同一批題目，只有 ',
+  versionsNoteAfter: ' 道不同的測試題；三次結果不是三倍的題數。',
+  differing: '看同一題出現不同答案',
+  gridTitle: '只規定格式，能讓模型答對嗎？',
+  gridNote: '著色的兩格是上方比較的兩組。',
+  diffTitle: '四組兩兩相比：差值與 95% 信賴區間，區間不碰零才算有差異。',
+  validWrong: '格式合規卻選錯',
+  validWrongUnit: '題',
+  once: '測 1 次',
+  shared: '四組共用同一份提示詞、模型與解碼設定，只改了：',
+  details: '統計方法與實驗條件',
+  detailsNote: '信賴區間、重抽樣次數、原始報表、表格代號與每次執行的條件。',
+  method: '差值是兩組整題完全命中率相減。95% 信賴區間由同一批題目配對重抽樣求得，重抽 ',
+  methodValid: ' 次，有效 ',
+  methodAfter: ' 次；區間不含零才判定有差異。',
+  report: '原始報表',
+  codes: '表格代號'
+};
+
 export const GRID_TEXT = {
-  question: '改善來自格式限制還是微調？四組使用同一份單輪測試集。',
   metric: '指標',
-  spread: '± 為訓練 seed 間的樣本標準差。',
+  spread: '± 為三個版本間的樣本標準差。',
   runs: '次',
   shared: '共用條件',
   changed: '因實驗設計而改變',

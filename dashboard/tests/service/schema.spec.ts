@@ -69,7 +69,7 @@ describe('every exported file matches the contract', () => {
       path => `/data/${relative(ROOTS['fixture a'], path).replaceAll('\\', '/')}`
     );
     const untested = routes.filter(route => !urls.some(url => route.pattern.test(url))).map(route => route.name);
-    // Traces are recorded with the model (tasks T012); until then no export holds one.
-    expect(untested).toEqual(['trace']);
+    // The fixtures hold no recorded trace, and the gateway's two routes are not exported files.
+    expect(untested).toEqual(['trace', 'session', 'decide']);
   });
 });

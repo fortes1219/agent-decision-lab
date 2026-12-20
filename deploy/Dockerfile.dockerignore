@@ -1,0 +1,8 @@
+# The build reads only the dashboard and the gateway; models, datasets and results stay out.
+*
+!dashboard/
+!gateway/
+dashboard/node_modules/
+dashboard/dist/
+gateway/target/
+gateway/config.json

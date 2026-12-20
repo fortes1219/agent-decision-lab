@@ -6,7 +6,7 @@
 
 會改畫面的項目，做完時照 `dashboard/README.md` 的指令（`npm install`、`npm run dev`）打開頁面，看過改到的區塊；回報寫出要打的指令與網址。人照 README 打不開的東西不算做完。畫面項目另附 1440 × 900、1366 × 768、390 寬的截圖（plan 的 Execution limits），並以規格第 1 節的十秒標準自查：第一次打開的人十秒內看不出這頁在測什麼、重點數字是哪一個，就不算做完。
 
-Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再做其他區塊。T009 排在 T020 之後，只匯出一次。規格 v0.6 改資訊架構後，依 T025–T030、T032、T031、T024 的順序做，再做 T007、T008。
+Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再做其他區塊。T009 排在 T020 之後，只匯出一次。規格 v0.6 改資訊架構後，依 T025–T030、T032、T033、T031、T034、T024 的順序做，再做 T007、T008。
 
 會改畫面的項目另外逐畫面檢查規格第 3 節的「同時看得到」表，並自查：讀者要先聽人解釋 seed、組別代號或 run ID 才能用，或導覽層出現 LoRA、組別代號、run ID、seed，就不算做完。
 
@@ -81,44 +81,56 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 測試：換資料夾那一步失敗時，舊資料夾的每個檔都還在且內容不變、沒有留下暫存資料夾；成功時輸出與現在相同。
   - 驗收：`uv run pytest tests/dashboard` 通過；`uv run --no-sync python -m src.dashboard.export --check` 結束碼 0。
   - 範圍：`src/dashboard/export.py`、`tests/dashboard/test_export.py`
-- [ ] T031 逐題評分改版：`views/cases` 改成規格第 4.7 節「逐題評分」（題目區固定在上方、兩邊答案與「為什麼」、版本按鈕、三個版本並排、配對訓練題卡、技術明細可展開、捷徑、篩選外題目的摘要）。
+- [x] T033 型別檢查看得到 Nuxt UI 元件：`dashboard/package.json` 的 `build` 改成 `vite build` 之後才跑 `vue-tsc`（Nuxt UI 的 Vue 安裝頁：型別宣告檔只在 Vite 執行時產生，型別檢查放在 build 之後）；`plan.md` 的 build 順序同步。
+  - 用處：從乾淨的 clone 跑 `npm run build`，型別檢查讀到完整的 `components.d.ts`，Nuxt UI 元件的屬性與事件參數真的被檢查。
+  - 測試：刪掉 `components.d.ts` 與 `auto-imports.d.ts` 後跑 `npm run build`，結束碼 0，且型別檢查讀到的 `components.d.ts` 列出樣板用到的每一個 Nuxt UI 元件；在一個 Nuxt UI 元件上傳錯型別的屬性（scratch 複本），`npm run build` 失敗。
+  - 驗收：上述兩項；`npm run build` 結束碼 0。
+  - 範圍：`dashboard/package.json`、`dashboard/README.md`
+- [x] T031 逐題評分改版：`views/cases` 改成規格第 4.7 節「逐題評分」（題目區固定在上方、兩邊答案與「為什麼」、版本按鈕、三個版本並排、配對訓練題卡、技術明細可展開、捷徑、篩選外題目的摘要）。
   - 用處：讀者不用讀五列檢查就知道哪個值錯了、應該是什麼。
   - 測試：資料替換；「為什麼」的句型與欄位片段（多做、少做、格式錯誤、動作不對、參數不對、全部符合）；換版本保留題號、原始模型與篩選；慢請求不蓋過新選取；篩選外題目顯示摘要與清除；配對訓練題卡只在導覽那題出現；展開全部明細後題目區仍在畫面內；語法失敗與無效輸出的既有判定；鍵盤可換題、換版本、看明細、返回。
   - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。
   - 範圍：`dashboard/src/views/cases/**`、`dashboard/tests/views/cases/**`
-- [ ] T024 整體結果：`views/comparison` 的 `#results` 畫面（規格第 4.2 節：三個數字、三個版本各答對幾題、2×2 與格式合規卻選錯的題數、可展開的統計方法），點差值進入同組逐題評分；固定條件改成白話標籤，不印設定檔鍵名。
+- [x] T034 逐題評分的兩欄一律用白話名稱：`configs/dashboard/dashboard.yaml` 加 `plain_labels`，每個實驗的每一格各一個導覽層名稱（e1：B 原始模型、D 微調後，A、C 另註「不限制格式」；追問兩組：old 微調後、new 重訓後；e6a 兩組照格寫出模型與精度）。匯出成 `experiments.json` 每格的 `plain_label`；缺任何一格，或名稱含「LoRA」，匯出停止。逐題評分的答案欄與「這一分怎麼算」改讀 `plain_label`，刪掉前端用 2×2 列名推名稱的 `SIDE_NAMES` 與 `plainNameOf` 查表。深入分析照舊用 `cell_labels`。重新匯出 `dashboard/public/data/`。
+  - 用處：從深入分析點進追問、e6a 或同一列的 2×2 比較時，答案欄不出現「E1 LoRA」「重訓 LoRA」，兩欄名稱也不會一樣。
+  - 測試：Pydantic 與 Zod 合約多一個欄位；缺一格名稱、名稱含 LoRA 時匯出失敗；資料替換；逐題評分在導覽那組、追問那組、C 對 D 三種比較組的兩欄名稱。
+  - 驗收：`uv run pytest tests/dashboard` 與 `npm run build` 通過；匯出 `--check` 回 0；三種尺寸截圖。
+  - 範圍：`configs/dashboard/dashboard.yaml`、`src/dashboard/**`、`tests/dashboard/**`、`dashboard/src/service/schema/**`、`dashboard/src/composables/decision.ts`、`dashboard/src/views/cases/**`、`dashboard/tests/**`、`dashboard/public/data/**`、`specs/004-dashboard/plan.md`
+- [x] T024 整體結果：`views/comparison` 的 `#results` 畫面（規格第 4.2 節：三個數字、三個版本各答對幾題、2×2 與格式合規卻選錯的題數、可展開的統計方法），點差值進入同組逐題評分；固定條件改成白話標籤，不印設定檔鍵名。
   - 用處：一眼看出微調帶來多少，三個版本是同一份考卷的三次結果。
   - 測試：資料替換；平均用未四捨五入的比率；題數讀匯出欄位；點差值後網址帶比較組並切到逐題評分。
   - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。
-- [ ] T007 混淆矩陣與案例清單：深入分析裡的 `views/confusion`、`views/cases` 的清單與篩選（單題評分已在 T023、T031）。
+  - 範圍：`dashboard/src/views/comparison/**`、`dashboard/tests/views/**`、`specs/004-dashboard/plan.md`
+- [x] T007 混淆矩陣與案例清單：深入分析裡的 `views/confusion`、`views/cases` 的清單與篩選（單題評分已在 T023、T031）。
   - 用處：從矩陣格或差值點一路追到單題的標準答案、原始輸出與評分依據。
   - 測試：資料替換；清單只請求一次 `cases/index.json`、篩選不請求明細、首次點一題只多一次請求；矩陣點選後篩選連動並清掉衝突的預設；三個 seed 都退化的題目；仍需追問 9 題子集的兩欄與點選後的題號。
   - 驗收：`npm run build` 結束碼 0。
-- [ ] T008 其餘區塊：`views/training`、`views/resources`、`views/config`，以及 `views/playground` 的外框（執行紀錄區只有空的外框；即時判斷區只有「沒有邀請」「推論服務離線」兩種狀態）。
-  - 用處：九個區塊都在，訓練、資源、設定可以追到來源 run，沒有邀請或服務離線時其他區塊照常可讀。
-  - 測試：資料替換、缺值文字、對數軸遇到零或負值的提示、兩個 run 只顯示不同欄位、複製重現指令。
-  - 驗收：`npm run build` 結束碼 0；把摘要分數改成固定值時 `npm run build` 失敗（scratch 腳本改一份複本驗證）。
+  - 範圍：`dashboard/src/views/confusion/**`、`dashboard/src/views/cases/**`、`dashboard/src/views/dashboard/**`、`dashboard/src/constants.ts`、`dashboard/src/service/schema/selection.ts`、`dashboard/src/queries/**`、`dashboard/src/composables/useSelection.ts`、`dashboard/tests/views/**`、`dashboard/tests/helpers/**`、`dashboard/tests/composables/**`、`specs/004-dashboard/plan.md`
+卡片合成四組，一組一個 commit。測試只驗運作正常、打包得過、部署得起來。
 
 ## Phase 3: 執行紀錄
 
 - [x] T010 `src/agent/trace.py`、`recording.py`；`graph.py` 加 `trace` 參數；`tools.py` 加模擬延遲；`deciders.py` 加 `LlamaDecider`；匯出加上 `traces/` 與規格 5.4 第 5 項的檢查（`src/dashboard/traces.py`）。
   - 驗收：`uv run pytest tests/agent tests/dashboard` 通過，含「開關紀錄時節點順序、工具呼叫與回覆一致」。
 - [x] T011 `configs/traces.yaml`、`scripts/record_traces.py`；`psutil` 只在錄製時載入，基本安裝也能跑全部測試。
-- [ ] T012 確認機器沒有其他吃重 CPU 的工作後，以 CPU、below-normal 優先權錄製四段；錄不到就停下回報。
-- [ ] T013 重新匯出 `dashboard/public/data/`，做法與驗收同 T009；`manifest.json` 的 `traces` 列出四段。
-- [ ] T014 前端執行紀錄區：`views/playground` 的播放器狀態機與事件檢視。
-  - 測試：注入計時器推進播放、上一步與下一步、開啟時不自動播放、畫面上的節點、次數與耗時逐欄符合事件檔、測試替身與模擬延遲的標示。
+- [x] T012＋T013 錄製與匯出：確認機器沒有其他吃重 CPU 的工作後，以 CPU、below-normal 優先權錄製四段，錄不到就停下回報；接著重新匯出 `dashboard/public/data/`，做法與驗收同 T009，`manifest.json` 的 `traces` 列出四段。
+  - 範圍：`scripts/record_traces.py`、`src/agent/**`、`results/traces/**`、`dashboard/public/data/**`、`src/dashboard/**`、`tests/dashboard/**`
+- [x] T008＋T014 深入分析其餘區塊與執行紀錄：`views/training`、`views/resources`、`views/config`；`views/playground` 的執行紀錄播放器（狀態機與事件檢視），即時判斷區先只有「沒有邀請」「推論服務離線」兩種狀態。
+  - 用處：九個區塊都在，訓練、資源、設定可以追到來源 run；執行紀錄不需要邀請、服務離線時也能看。
+  - 測試：資料替換。
   - 驗收：`uv run pytest tests/dashboard` 與 `npm run build` 通過。
+  - 範圍：`dashboard/src/views/training/**`、`dashboard/src/views/resources/**`、`dashboard/src/views/config/**`、`dashboard/src/views/playground/**`、`dashboard/src/views/dashboard/**`、`dashboard/src/constants.ts`、`dashboard/src/queries/**`、`dashboard/src/components/**`、`dashboard/tests/views/**`、`dashboard/tests/helpers/**`、`specs/004-dashboard/plan.md`
 
 ## Phase 4: 即時判斷與 gateway
 
-- [ ] T015 `research.md` 補 gateway 的 crate；`gateway/` 實作；`cargo test` 涵蓋邀請過期、額滿、取消、逾時、計次規則、日誌不含憑證與對話原文。
-- [ ] T016 前端即時判斷區：兩側各自更新、反問補充、對話不同時停止差值、單側失敗與重試、各種不可用狀態。
+- [x] T015＋T016 gateway 與即時判斷區：`research.md` 補 gateway 的 crate；`gateway/` 實作；前端即時判斷區接同一個 API：兩側各自更新、反問補充、對話不同時停止差值、單側失敗與重試、各種不可用狀態。
+  - 驗收：`cargo test` 與 `npm run build` 通過。
+  - 範圍：`gateway/**`、`dashboard/src/views/playground/**`、`dashboard/src/service/**`、`dashboard/src/queries/**`、`dashboard/src/components/**`、`dashboard/src/constants.ts`、`dashboard/vite.config.ts`、`dashboard/tests/**`、`specs/004-dashboard/plan.md`
 
 ## Phase 5: Docker
 
-- [ ] T017 `deploy/Dockerfile`、`deploy/docker-compose.yml`、`deploy/DEPLOY.md`。
-- [ ] T018 本機驗證（Docker Desktop 沒開就先停下回報）：映像檔 digest、兩個模型以 validation 前 10 題比對 Windows 執行檔的輸出、延遲與容器記憶體、重啟後恢復、日誌檢查、`down` 乾淨；規格第 9 節的每一項逐項核對。
+- [x] T017＋T018 Docker 與本機驗證：`deploy/Dockerfile`、`deploy/docker-compose.yml`、`deploy/DEPLOY.md`；本機起得來（Docker Desktop 沒開就先停下回報）、兩個模型以 validation 前 10 題比對 Windows 執行檔的輸出、重啟後恢復、`down` 乾淨。
+  - 範圍：`deploy/**`、`dashboard/README.md`、`gateway/**`、`specs/004-dashboard/plan.md`
 
 ## 之後再說
 

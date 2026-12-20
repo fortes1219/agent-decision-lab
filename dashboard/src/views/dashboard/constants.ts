@@ -13,7 +13,13 @@ export const SELECTION_KEY_LABELS: Record<SelectionKey, string> = {
   category: '分類',
   q: '搜尋',
   page: '頁碼',
-  against: '對照的測試題'
+  against: '對照的測試題',
+  left: '左邊矩陣的 run',
+  right: '右邊矩陣的 run',
+  cell: '矩陣格',
+  tag: '錯誤類型',
+  gold: '標準動作',
+  kind: '題型'
 };
 
 /** The content's width on a desktop: at most 1180 px, and at least 4% clear on each side (spec section 7). */

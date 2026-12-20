@@ -14,6 +14,10 @@ vi.mock('@/service/api/data', () => ({
   getFormatErrors: vi.fn(),
   getRuns: vi.fn(),
   getCaseIndex: vi.fn(),
+  getConfusion: vi.fn(),
+  getTraining: vi.fn(),
+  getResources: vi.fn(),
+  getTrace: vi.fn(),
   getCaseDetail: vi.fn(),
   getGuide: vi.fn(),
   getTrainingExamples: vi.fn()

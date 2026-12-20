@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { SPLIT_LABELS } from '@/constants';
 import { SCORING_TEXT } from '../constants';
 import type { Scoring } from '../composables/scoring';
+import type { shortcutsOf } from '../composables/answers';
 
-/** The item, its dataset, the comparison and the item's status at this seed, with the seed and item menus. */
-defineProps<{ scoring: Scoring }>();
+/** The title with the item and its status, the item shortcuts, and the search (spec 4.7, 上方). */
+defineProps<{ scoring: Scoring; shortcuts: ReturnType<typeof shortcutsOf> }>();
+defineEmits<{ item: [id: string] }>();
 </script>
 
 <template>
-  <div class="space-y-2">
+  <div class="space-y-3">
     <div class="flex flex-wrap items-center gap-3">
       <h3 class="text-2xl font-bold" data-test="scoring-title">
         {{ SCORING_TEXT.title }}
@@ -25,15 +26,19 @@ defineProps<{ scoring: Scoring }>();
         >{{ scoring.status.label }}</UBadge
       >
     </div>
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <p class="text-sm text-muted" data-test="scoring-meta">
-        {{ SCORING_TEXT.split }} {{ SPLIT_LABELS[scoring.split] }} · {{ SCORING_TEXT.comparison }}
-        <template v-for="(side, index) in scoring.sides" :key="side.id">
-          <span v-if="index" class="mx-1">{{ SCORING_TEXT.versus }}</span>
-          <span class="font-medium text-default">{{ side.id }} {{ side.model }}</span>
-        </template>
-      </p>
-      <slot name="controls" />
+    <div class="flex flex-wrap items-center gap-2">
+      <UButton
+        v-for="shortcut in shortcuts"
+        :key="shortcut.item_id"
+        size="sm"
+        :variant="shortcut.current ? 'solid' : 'soft'"
+        :color="shortcut.current ? 'primary' : 'neutral'"
+        :aria-pressed="shortcut.current"
+        :data-test="`shortcut-${shortcut.item_id}`"
+        @click="$emit('item', shortcut.item_id)"
+        >{{ shortcut.label }}</UButton
+      >
+      <slot name="search" />
     </div>
   </div>
 </template>

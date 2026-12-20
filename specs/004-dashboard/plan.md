@@ -127,6 +127,7 @@ tests/dashboard/            # 匯出的 pytest
 - 匯出時逐題核對索引與明細：鍵唯一、路徑不衝突、四類題數合計等於配對題數，否則停止。
 - 首屏預選：`dashboard.yaml` 的 `showcase` 有 `experiment`、`pair`（寫法同 `cases.default`），以及 `featured`、`regressed` 兩筆，各自是 `{seed, item}`（`featured` 是 te-0121 seed 17，`regressed` 是 te-0243 seed 17）。匯出成 `cases/index.json` 的 `showcase`：比較 ID、split，與兩筆 `{seed, item_id}`。任一筆不在索引裡，或 `regressed` 那筆在該比較組與 seed 的狀態不是 `regressed`，就停止。
 - 題數：`experiments.json` 每格加 `counts`，每個 run 一筆：`run`、`total`、`exact`、`valid`、`valid_not_exact`。由逐題的 `exact` 與 `valid` 旗標計數。比率由同一批逐題結果重算並與 `metrics.json` 比對，不一致時匯出已經停止，所以題數不另設停止條件，由測試確認題數與比率乘回題數一致。
+- 白話名稱：`dashboard.yaml` 的 `plain_labels` 給每個實驗的每一格一個導覽層名稱，匯出成 `experiments.json` 每格的 `plain_label`。缺任何一格，或名稱含「LoRA」，匯出停止。深入分析照舊用 `cell_labels`。
 
 **訓練題庫與導覽設定**
 
@@ -212,14 +213,19 @@ flowchart LR
 - 換畫面：`show(screen, query)` 寫入 query 與 `#畫面`；`select` 與 `reset` 保留 hash。hash 改變後，在下一次畫面更新時捲到頂端、焦點移到畫面標題（`tabindex="-1"` 的 `h1`）。不等資料讀完、不量版面：一次只有一個畫面，標題就在頂端。刪除 `useHashScroll`。深入分析內的區塊目錄用 `scrollIntoView` 與焦點，不寫進 hash。
 - 實驗導覽（`views/overview`）：讀 `guide.json` 與 `cases/index.json` 的 `showcase`。左卡是 `guide.teaching`；右卡是 `showcase.featured` 的題目明細，原始模型一列取比較組基準端，微調後一列取三個版本的 run，以 `Call` 陣列（排序後）比較是否相同。三份明細來自同一個題目明細檔，用既有的明細 query。標題以 `kind` 為 key 查表；判決的評語、顏色與分數以 `exact` 為 key 查表。整體結果列讀 `experiments.json` 的格與 `counts`。換題選單、退化案例列與下方的其他研究發現移出導覽。
 - 訓練題庫（`views/examples`）：進入畫面才啟用 `training-examples.json` 的 query。網址 query 有 `example`、`category`、`q`、`page`、`against`（正在對照的測試題 key），由 `useSelection` 的 schema 解析；`example` 與 `page` 互斥，有 `example` 時由它在篩選後清單的位置算頁碼。篩選寫成以篩選名稱為 key 的判斷表，用 `every` 合起來。讀者翻頁、改搜尋或改分類時 `router.push` 新 query 並拿掉 `example`。標出的那一列在掛載後 `scrollIntoView` 並取得焦點。
-- 逐題評分（`views/cases`）：題目由網址的 `item` 決定，比較組與 seed 取網址的 `cmp`、`seed`，沒給時用 `defaults`。網址指定的題目不受篩選影響；沒指定時，取通過篩選的第一題，依退化、改善、都錯、都對排序。
+- 逐題評分（`views/cases`）：題目由網址的 `item` 決定，比較組與 seed 取網址的 `cmp`、`seed`，沒給時用 `showcase` 的比較組與 `featured` 的 seed（`defaults` 留給 T007 的案例清單）。網址指定的題目不受篩選影響；沒指定時，在導覽那組取通過篩選的 `featured`，否則取通過篩選的第一題，依退化、改善、都錯、都對排序。
   - 上方：捷徑讀 `guide.shortcuts`；搜尋用 `ItemSwitcher`，目前題目不在篩選內時以索引的摘要顯示「摘要 · 不在目前篩選內」。
   - 題目區用 `sticky top-0`。版本按鈕讀 `guide.versions`，每顆的分數取索引該 run 的 `exact`；三個版本的動作不同時，列出三個 run 的 `normalized`。
   - 配對訓練題卡只在題目等於 `showcase.featured` 時顯示。
+  - 兩欄與「這一分怎麼算」的名稱讀該格的 `plain_label`，不從 2×2 的列名推。
   - 「為什麼」那句由 `views/cases/composables/verdict.ts` 產生：句型表以配對規則為 key（`missed`、`extra`、`format_error`；其餘看 `different_fields` 是否含 `action`）；欄位表以 `Call` 的欄位名稱為 key，產生「應該是 X，模型填了 Y」，用 `CALL_JOINER` 接起來。
   - 技術明細用 `UCollapsible`，內含既有的檢查表、原始輸出、比較組與 run ID。檢查列沿用既有的表：語法失敗時，Schema、動作、參數三列回「未能判定」；Schema 失敗時，動作與參數兩列寫「無效輸出，視為零次呼叫」；整題完全命中列一律取索引的 `exact`；參數列只在動作相同的配對上判定。
   - 原始 JSON 以文字插值呈現，不用 `v-html`。結果區加 `aria-live="polite"`。導覽與評分共用的呼叫寫法、判決與格子名稱放在 `src/composables/decision.ts`。
-- 整體結果（`views/comparison` 的 `#results` 畫面）：三個數字讀主比較格的 `observed_diff` 與兩端的 `counts`；三條版本長條讀候選端每個 run 的 `counts`，名稱查 `guide.versions`；2×2 與「格式合規卻選錯」讀既有欄位。
+- 混淆矩陣（`views/confusion`）：讀 `confusion.json`。左右的 run 取網址的 `left`、`right`，沒給時用 `default_left`、`default_right`；選單依資料集分組，名稱取該 run 第一個所屬格的 `plain_label` 與 seed，表頭再寫 2×2 的模型列名與解碼欄名。每格是按鈕，`data-ref` 指向該格 `decisions`，標籤寫出決策數與涉及題數。點一格寫入 `cell=run~列~欄`、`status=all`，比較組取左右兩個 run 構成的比較，沒有就取含該 run 的第一個比較，再捲到逐題案例。
+- 逐題案例（`views/cases` 的 `CaseListSection`，深入分析畫面）：比較組、seed、狀態沒給時用 `cases/index.json` 的 `defaults`；`status=all` 拿掉預設狀態。篩選表在 `views/cases/composables/filters.ts`，逐題評分共用：狀態、子集、每個 seed 都退化、錯誤標籤（任一側）、標準動作、題型、矩陣格。狀態按鈕的題數取其他篩選之後的題目。點題目才讀明細，右側並排兩邊的判斷，「看這題怎麼評分」帶同樣的篩選開逐題評分並記下返回點。網址有 `subset` 時列出該子集每個 seed 兩邊的反問與完全命中題數。
+- 整體結果（`views/comparison` 的 `#results` 畫面）：三個數字讀主比較的 `observed_diff`、兩端格的 `metrics` 平均與基準端的 `counts`；三條版本長條讀候選端每個 run 的 `counts` 與比率，名稱以 seed 查 `guide.versions`；「看同一題出現不同答案」連到主比較裡第一道候選端各版本 `exact` 不同的題目，並記下返回點。
+  - 2×2 的列名取主比較那一欄的格的 `plain_label`，每格寫出「格式合規卻選錯」（`counts[*].valid_not_exact` 的範圍），所選比較的兩格著色；四個比較的名稱也用 `plain_label`。差值圖把比較名稱放在區間上方，x 軸範圍取各區間與零，名稱從圖的左緣起。
+  - 條件以 `CONDITION_LABELS` 查白話名稱，只列表中的欄位；畫面上寫一句「只改了」哪些條件，完整清單、統計方法、原始報表、表格代號、逐類表與格式診斷收在可展開的「統計方法與實驗條件」。
 - 進入與返回：進入評分或題庫的按鈕把目的地的 query 寫進網址，並記下當時的網址、捲動位置與按鈕（`useReturnPoint`）。「回到」`router.push` 回記下的網址，還原捲動並把焦點放回原按鈕。不用 `router.back()`：在評分裡換過版本後，上一頁不是原畫面。沒有記錄時（直接開分享連結）切到實驗導覽，焦點放在導覽的評分按鈕。
 - 版面寬度、導覽與評分的顏色 class 放在各自的 `constants.ts`。
 - 主題：`main.css` 的 `@theme` 定義靛藍色階、920 與 540 px 兩個斷點；Nuxt UI 的 `primary` 指向這組色階，深色模式沿用 Nuxt UI 的 color mode。
@@ -230,7 +236,7 @@ flowchart LR
 - 畫面上的數值都經過 `SourceValue` 或帶 `data-ref` 的表格儲存格，標出 `file:path` 來源。
 - `vite.config.ts` 的建置外掛：模組 id 落在 `dashboard/tests/` 就讓建置失敗。
 - 資料替換測試：pytest 的 `tests/dashboard/fixture.py` 以兩批數值不同的合成 results 跑匯出，得到 `fixtures/a`、`fixtures/b`；同一份前端各載一次（mock 在 `service/api` 這層），逐欄比對畫面上 `data-ref` 的數字與各自的 JSON。缺值測試移除選用欄位，確認顯示缺值文字、沒有沿用上一批。
-- `npm run build` = 靜態檢查 → ESLint → Prettier 檢查 → `vue-tsc --build` → Vitest → `vite build`；Docker 用同一個指令。
+- `npm run build` = 靜態檢查 → ESLint → Prettier 檢查 → Vitest → `vite build` → `vue-tsc --build`；Docker 用同一個指令。型別檢查放在 `vite build` 之後，因為 Nuxt UI 的型別宣告檔只在 Vite 執行時產生（https://ui.nuxt.com/docs/getting-started/installation/vue）。
 
 ### 4. 執行紀錄
 
@@ -238,17 +244,20 @@ flowchart LR
 - `FakeTools` 加 `delays`（每個工具固定的模擬延遲秒數）。
 - `build_graph(..., trace=None)`：`trace` 是 recorder；沒有傳就是什麼都不做的 recorder。節點、決策、工具嘗試、略過、暫停、恢復、結束七種事件在執行時寫出，時間用 `time.perf_counter` 相對開始的毫秒，分支以 tool call 的 key 識別。紀錄不改變決策、派送與回覆：同一組固定決策開關紀錄，節點順序、工具呼叫與回覆要相同（測試）。
 - `scripts/record_traces.py`：每段依序試 `configs/traces.yaml` 的候選問題，直到出現目標行為；記錄試了幾題。四段都錄到才寫檔；某段錄不到就停下回報，不改用規則或手寫事件。
-- 播放器：`views/playground/composables/` 的 `createTracePlayer(timer)` 是純核心，狀態是 `stopped`、`playing`、`ended`，事件（上一步、下一步、播放、暫停、計時）以處理表分派，計時器由外部注入；composable 把它接上瀏覽器的計時器，元件卸載時釋放。開啟時停在第一步，不自動播放；事件清單一次全部列出。
+- 播放器：`views/playground/composables/useTracePlayer.ts` 只有目前的步數與是否播放兩個狀態；播放用瀏覽器的計時器每 800 ms 前進一步，到最後一步自動停，換一段紀錄或元件卸載時停下並回到第一步。開啟時停在第一步，不自動播放；事件清單一次全部列出。
+- 即時判斷區在 gateway 之前只有兩種狀態：網址沒有邀請時是「需要邀請」，有邀請時是「推論服務離線」。gateway 那張卡改成由 session 查詢的結果派生（第 5 節）。
 
 ### 5. 即時判斷與 gateway
 
-- Rust gateway：提供靜態檔與 `/api`。邀請碼以 URL fragment 帶入，前端送到 `/api/session` 換成 httpOnly cookie 後清掉 fragment；設定只存邀請碼的 SHA-256 與到期日。每組每天 200 次、同時 5 個工作階段、台北時間午夜重置；全站並行、佇列、token 上限與逾時由設定檔提供。
-- 一輪輸入送一個請求，回應以 NDJSON 串流兩側各自的排隊與結果；取消或逾時就中止上游請求並釋放名額。
-- 前端：gateway 的路由加進 `service/contract/`；送出是 mutation，不重試；邀請狀態是字串 union，由 fragment 與 session 查詢的結果派生。
-- system prompt 與 Decision schema 由 Python 匯出成 gateway 讀的檔，pytest 檢查與 `src/prompts.py`、`src/infer_llama.py` 一致。
-- 日誌只記方法、路徑（不含 query）、狀態碼、耗時。
+- Rust gateway（`gateway/`，axum）：提供靜態檔、`/invite/<token>`、`GET /api/session`、`POST /api/decide`。邀請連結照 `docs/experiment-design.md` 的存取控制表是 `/invite/<token>`：gateway 驗過後設 httpOnly cookie，303 導向 `/#analysis`；連結無效、撤銷、過期或同時使用已滿時，改設一個 60 秒的 httpOnly cookie 記下原因，由 `GET /api/session` 讀一次後清掉。設定檔（`gateway/config.example.json`）只存邀請碼的 SHA-256 與最後一天（台北時間）；master key 的 SHA-256 放環境變數 `ADL_MASTER_KEY_SHA256`。每組每天 200 次、同時 5 個工作階段、台北時間午夜重置，都在記憶體裡算；排隊上限、逾時、輸入長度上限由設定檔提供。
+- 一輪輸入送一個請求（一側或兩側），先佔排隊名額，佔不到回 503、不計次；佔到才計一次。每個模型一次只跑一個請求（對應 llama-server 的 `-np 1`）。回應是 NDJSON：`accepted`（剩餘次數），每側 `queued`、`started`、`done` 或 `failed`（`timeout`、`offline`、`upstream`）。頁面關掉或逾時就丟掉上游請求並釋放名額。`online` 是至少一個模型的 `/health` 回 200；只有一個模型掛掉時，那一側單獨失敗並可重試。
+- 前端：gateway 的兩條路由加進 `service/contract/`；`service/api/live.ts` 讀 session 與 NDJSON（axios 的 fetch adapter 以 stream 讀）；送出是 mutation，不重試；可用狀態是字串 union，由 session 查詢派生。兩側各自更新；需要反問的一側顯示缺少的資訊與補充欄，兩側都需要時共用一份補充；兩側對話不同時只寫「對話內容已不同」，不比較；被拒時保留輸入並顯示一句原因。
+- system prompt、decoding schema 與取樣設定存在 `gateway/decision.json`，由 `src/prompts.py` 的 `SYSTEM_PROMPT` 與 `src/infer_llama.py` 的 `llama_schema()`、`SAMPLING` 匯出（指令寫在 `deploy/DEPLOY.md`）。`cargo test` 只檢查這個檔讀得進來；和 Python 端一致的 pytest 不在這張卡的範圍內。
+- 日誌只記方法、路徑（不含 query；`/invite/<token>` 記成 `/invite/{token}`）、狀態碼、耗時。
 
 ### 6. Docker
 
 - `docker-compose.yml`：gateway 一個服務（唯一對外的 port）、llama-server 兩個服務（`ghcr.io/ggml-org/llama.cpp:server-v1.2.0` 以 digest 鎖定，`-c 2048 -np 1 -t 2 --jinja --offline`，只接內部網路），模型檔唯讀掛載，非 root、`read_only`、`cap_drop: ALL`、`no-new-privileges`、`/health` healthcheck、`restart: unless-stopped`、日誌大小上限、CPU 與記憶體上限。
-- `Dockerfile` 的 node 建置階段用 `engines` 範圍內的映像檔，以 digest 鎖定。
+- `Dockerfile` 的 node 建置階段用 `engines` 範圍內的映像檔（`node:24-alpine`，24.24.0），以 digest 鎖定；Rust 階段 `rust:1.95-slim-bookworm`、執行階段 `gcr.io/distroless/cc-debian12:nonroot`，都以 digest 鎖定。建置只讀 `dashboard/` 與 `gateway/`（`deploy/Dockerfile.dockerignore`）。
+- llama-server 映像檔是 llama.cpp build 13368（commit 7b923e60a），和結果用的 Windows 執行檔同一個 build。gateway 的執行階段沒有 shell 與 curl，不設 healthcheck；它不依賴兩個模型先起來，模型離線時靜態報告照常可用。
+- gateway 的設定是 `deploy/gateway.config.json`（不進 git，範例是 `deploy/gateway.config.example.json`，沒有任何邀請），master key 的雜湊放 `deploy/.env`。對外的 port 預設只綁 `127.0.0.1:8080`。

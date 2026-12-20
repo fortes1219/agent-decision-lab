@@ -56,6 +56,8 @@ export const CellSchema = z
   .object({
     id: z.string(),
     label: z.string(),
+    /** The name the plain-language screens use: no LoRA, group letter, run ID or seed. */
+    plain_label: z.string(),
     runs: z.string().array(),
     metrics: z.record(MetricSchema, CellMetricSchema),
     per_class: PerClassSchema.array(),

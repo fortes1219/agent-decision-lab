@@ -11,10 +11,10 @@ import json
 import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Literal, TypeVar
+from typing import Annotated, Literal, TypeVar
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError
 
 from src.config import ExperimentConfig, TrainConfig
 from src.evaluate import Prediction
@@ -144,12 +144,20 @@ class ReproduceConfig(Strict):
     commands: list[str] = Field(min_length=1)
 
 
+def plain(name: str) -> str:
+    """A name for the plain-language screens, which never say LoRA (spec section 2, rule 7)."""
+    if "LoRA" in name:
+        raise ValueError("a plain name does not say LoRA")
+    return name
+
+
 class DashboardConfig(Strict):
     repository: str
     experiments: list[str] = Field(min_length=1)
     training_runs: dict[str, str | None]
     primary: PrimaryConfig
     cell_labels: dict[str, dict[str, str]]
+    plain_labels: dict[str, dict[str, Annotated[str, AfterValidator(plain)]]]
     grid: GridConfig
     ablations: list[AblationConfig]
     raw_output_agreement: list[tuple[str, str, str]]

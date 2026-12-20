@@ -1,8 +1,8 @@
-import type { Status } from '@/service/schema/common';
+import type { ErrorTag, Kind, Status } from '@/service/schema/common';
 
 export const SCORING_TEXT = {
   title: '這題怎麼評分',
-  back: '回到實驗總覽',
+  back: '回到上一個畫面',
   split: '資料集',
   comparison: '比較組',
   versus: '對',
@@ -38,11 +38,134 @@ export const SCORING_TEXT = {
   filters: '篩選條件',
   matching: (count: number) => `符合的題目有 ${count} 題`,
   clear: '清除篩選',
+  current: '目前的題目',
   empty: '沒有符合篩選條件的題目。',
   subset: (id: string) => `子集 ${id}`,
   everySeed: '每個 seed 都退化',
   notFound: (item: string) => `找不到題目 ${item}：它不在這組比較所選的 seed 裡。請從選單另選一題。`
 };
+
+/** The error tags as the cases name them (spec 4.7). */
+export const ERROR_TAG_LABELS: Record<ErrorTag, string> = {
+  format: '格式',
+  clarify_timing: '反問時機',
+  action: '動作',
+  company: '公司',
+  other_params: '其他參數',
+  missed: '漏選',
+  extra: '多選'
+};
+
+/** The item kinds as the cases name them. */
+export const KIND_LABELS: Record<Kind, string> = {
+  single: '單一動作',
+  multi: '多意圖',
+  clarify: '資訊不足',
+  out_of_scope: '超出範圍'
+};
+
+/** The case filters' names in the filter note. */
+export const FILTER_TEXT = {
+  tag: (label: string) => `錯誤類型：${label}`,
+  gold: (label: string) => `標準動作：${label}`,
+  kind: (label: string) => `題型：${label}`,
+  cell: (row: string, column: string) => `矩陣格：${row} → ${column}`
+};
+
+/** The case list's words (spec 4.7). */
+export const LIST_TEXT = {
+  question: '同一組比較裡，哪些題目改善、哪些退化？',
+  howToRead: '先選比較組與篩選條件，再點清單裡的題目，就會並排列出兩邊的判斷。',
+  comparisonLabel: '比較組',
+  comparison: (baseline: string, candidate: string, split: string) => `${baseline} → ${candidate} · ${split}`,
+  split: '資料集',
+  seed: '訓練 seed',
+  once: '只推論一次',
+  tag: '錯誤類型',
+  gold: '標準動作',
+  kind: '題型',
+  any: '全部',
+  all: '全部',
+  statuses: '狀態',
+  items: '題',
+  pick: '點清單裡的題目，這裡會並排列出兩邊的判斷。',
+  open: '看這題怎麼評分',
+  live: (item: string) => `顯示 ${item} 的兩邊判斷`,
+  subsetTitle: (id: string, total: string) => `子集 ${id}，共 ${total} 題`,
+  asked: '反問',
+  exact: '完全命中',
+  of: '／'
+};
+
+/** The case list scrolls on its own, so the picked item's decisions stay near it. */
+export const CASE_ROWS_HEIGHT = 'max-h-96 lg:max-h-[36rem]';
+
+/** The case list beside the picked item from a wide screen; the list first on a phone (spec section 7). */
+export const CASE_LIST_LAYOUT = 'grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start [&>*]:min-w-0';
+
+/** A subset's table: the seed, then one column per side. */
+export const SUBSET_GRID = 'grid grid-cols-[auto_1fr_1fr] gap-x-4 gap-y-1 text-sm';
+
+/** The arguments a call is written with, as the "why" sentence names them, in the order a call is written. */
+export const ARGUMENT_NAMES = [
+  { field: 'company', name: '公司' },
+  { field: 'field', name: '查詢欄位' },
+  { field: 'doc_type', name: '文件類型' },
+  { field: 'missing', name: '要追問的資訊' }
+] as const;
+
+/** The "why" sentence: the pairing rule picks the clause, each differing field adds a fragment (spec 4.7). */
+export const WHY_TEXT = {
+  failed: (sentence: string) => `輸出不合格式：${sentence}，視為沒有呼叫任何工具`,
+  format: '輸出不合格式',
+  missed: (gold: string) => `少做一步：還應該${gold}`,
+  extra: (prediction: string) => `多做一步：不該${prediction}`,
+  action: (gold: string, prediction: string) => `動作不對：應該${gold}，模型卻${prediction}`,
+  argument: (fragments: string) => `參數不對：${fragments}`,
+  field: (name: string, gold: string, prediction: string) => `${name}應該是「${gold}」，模型填了「${prediction}」`,
+  empty: '（沒填）',
+  match: '全部符合標準答案'
+};
+
+export const ANSWER_TEXT = {
+  version: (name: string) => `版本${name}`,
+  did: '做了什麼',
+  why: '為什麼',
+  loading: '讀取這題的輸出…',
+  differ: (name: string) => `${name}的三個版本這題答案不同`,
+  paired: '訓練時教過的例子',
+  pairedGold: '標準答案',
+  toExample: '在訓練題庫看這一題',
+  details: '技術明細',
+  detailsNote: '判定程序、原始輸出、比較組、run ID 與訓練 seed。',
+  comparison: '比較組',
+  run: 'run',
+  notInFilter: '不在目前篩選內',
+  live: (item: string, version: string) => `顯示 ${item}${version ? `，${version}` : ''}`
+};
+
+/**
+ * What a version switch changes (spec 4.7): on most comparisons only the fine-tuned column, whose
+ * buttons sit under it with its score; where the left column also has one run per version, both
+ * columns, so the buttons sit above them, name the version in each and carry no single score.
+ */
+export const VERSION_MODES = {
+  candidate: {
+    title: '換一個微調版本',
+    note: '三個版本從同一個原始模型各自獨立微調，沒有先後或優劣。',
+    columns: [false, true],
+    above: false,
+    label: (name: string, score: string) => `${name} · ${score}`
+  },
+  both: {
+    title: '換一個版本（兩欄一起換）',
+    note: '這組比較兩邊都有三個版本的結果，換版本時兩欄一起換成同一個版本。三個版本各自獨立訓練，沒有先後或優劣。',
+    columns: [true, true],
+    above: true,
+    label: (name: string) => name
+  }
+} as const;
+export type VersionMode = (typeof VERSION_MODES)[keyof typeof VERSION_MODES];
 
 /** The check table's rows, in the order the scorer runs them (spec 4.7). */
 export const CHECK_ORDER = ['syntax', 'schema', 'action', 'arguments', 'exact'] as const;

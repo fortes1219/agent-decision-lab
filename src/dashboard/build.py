@@ -189,9 +189,13 @@ def cell(ctx: Context, experiment: str, cell_id: str) -> K.Cell:
         for metric, summary in report["metrics"].items()
     }
     label = ctx.config.cell_labels.get(experiment, {}).get(cell_id, report["label"])
+    plain = ctx.config.plain_labels.get(experiment, {}).get(cell_id)
+    if plain is None:
+        raise SourceError(f"configs/dashboard/dashboard.yaml: plain_labels has no name for {experiment} {cell_id}")
     return K.Cell(
         id=cell_id,
         label=label,
+        plain_label=plain,
         runs=report["runs"],
         metrics=metrics,
         per_class=[row for run in report["runs"] for row in per_class(ctx, run)],
