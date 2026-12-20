@@ -85,7 +85,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 用處：從乾淨的 clone 跑 `npm run build`，型別檢查讀到完整的 `components.d.ts`，Nuxt UI 元件的屬性與事件參數真的被檢查。
   - 測試：刪掉 `components.d.ts` 與 `auto-imports.d.ts` 後跑 `npm run build`，結束碼 0，且型別檢查讀到的 `components.d.ts` 列出樣板用到的每一個 Nuxt UI 元件；在一個 Nuxt UI 元件上傳錯型別的屬性（scratch 複本），`npm run build` 失敗。
   - 驗收：上述兩項；`npm run build` 結束碼 0。
-  - 範圍：`dashboard/package.json`
+  - 範圍：`dashboard/package.json`、`dashboard/README.md`
 - [ ] T031 逐題評分改版：`views/cases` 改成規格第 4.7 節「逐題評分」（題目區固定在上方、兩邊答案與「為什麼」、版本按鈕、三個版本並排、配對訓練題卡、技術明細可展開、捷徑、篩選外題目的摘要）。
   - 用處：讀者不用讀五列檢查就知道哪個值錯了、應該是什麼。
   - 測試：資料替換；「為什麼」的句型與欄位片段（多做、少做、格式錯誤、動作不對、參數不對、全部符合）；換版本保留題號、原始模型與篩選；慢請求不蓋過新選取；篩選外題目顯示摘要與清除；配對訓練題卡只在導覽那題出現；展開全部明細後題目區仍在畫面內；語法失敗與無效輸出的既有判定；鍵盤可換題、換版本、看明細、返回。
