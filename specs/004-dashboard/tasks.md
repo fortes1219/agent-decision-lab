@@ -58,11 +58,11 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 驗收：`npm run build` 結束碼 0；三種尺寸截圖；請一位沒讀過文件的人從展示題查到 0 分的原因並解釋分母。
 - [x] T025 規格 v0.6：`specs/004-dashboard/spec.md`、`plan.md`、`tasks.md` 改成一次一個畫面的資訊架構、訓練題庫與導覽設定。只改這三份。
   - 用處：之後每張卡都有寫清楚的畫面、資料與驗收可對。
-- [ ] T026 匯出訓練題庫與導覽設定：`configs/dashboard/dashboard.yaml` 加 `guide`；`src/dashboard/contract.py`、`sources.py`、`build.py` 匯出 `training-examples.json` 與 `guide.json`；`tests/dashboard/fixture.py` 的合成資料補訓練題與導覽設定。只改 Python 與設定，不改 `dashboard/`。
+- [x] T026 匯出訓練題庫與導覽設定：`configs/dashboard/dashboard.yaml` 加 `guide`；`src/dashboard/contract.py`、`sources.py`、`build.py` 匯出 `training-examples.json` 與 `guide.json`；`tests/dashboard/fixture.py` 的合成資料補訓練題與導覽設定。只改 Python 與設定，不改 `dashboard/`。
   - 用處：導覽、題庫與評分的訓練題、版本名稱與捷徑都有匯出欄位可追，不寫進元件。
   - 測試：題數、動作數、分類數與多動作題數由資料計算；訓練題或例題不在 train 就停止；例題的標準答案不含它代表的動作就停止；版本名稱缺 seed 或重複就停止；捷徑不是比較組的題目、或在預選版本上沒有剛好涵蓋四種狀態就停止（含換了預選版本就報錯的一筆）；題號重複與空清單就停止；錯誤訊息不印題目內容；兩批合成資料的題庫不同。
   - 驗收：`uv run pytest tests/dashboard` 通過。
-- [ ] T027 重新匯出 `dashboard/public/data/`：做法與驗收同 T009；前端 Zod schema 加上 `training-examples.json` 與 `guide.json`；重新產生 `dashboard/tests/fixtures/a`、`b`；漂移測試涵蓋這兩份。一次 commit。
+- [x] T027 重新匯出 `dashboard/public/data/`：做法與驗收同 T009；前端 Zod schema 加上 `training-examples.json` 與 `guide.json`；重新產生 `dashboard/tests/fixtures/a`、`b`；漂移測試涵蓋這兩份。一次 commit。
   - 驗收：`manifest.json` 的 `exporter_commit` 等於匯出當下的 HEAD、`uncommitted_changes` 為 false；`--check` 結束碼 0；`npm run build` 結束碼 0。
 - [ ] T028 一次一個畫面：`views/dashboard` 改成頂列畫面導覽、依 hash 只顯示一個畫面；深入分析放既有的實驗對照；`useSelection` 的 `show` 改成切畫面；刪除 `useHashScroll`。
   - 用處：讀者一次只讀一件事；帶 hash 的網址直接落在畫面標題。
