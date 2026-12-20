@@ -110,6 +110,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 用處：九個區塊都在，訓練、資源、設定可以追到來源 run，沒有邀請或服務離線時其他區塊照常可讀。
   - 測試：資料替換、缺值文字、對數軸遇到零或負值的提示、兩個 run 只顯示不同欄位、複製重現指令。
   - 驗收：`npm run build` 結束碼 0；把摘要分數改成固定值時 `npm run build` 失敗（scratch 腳本改一份複本驗證）。
+  - 範圍：`dashboard/src/views/training/**`、`dashboard/src/views/resources/**`、`dashboard/src/views/config/**`、`dashboard/src/views/playground/**`、`dashboard/src/views/dashboard/**`、`dashboard/src/constants.ts`、`dashboard/src/queries/**`、`dashboard/src/components/**`、`dashboard/tests/views/**`、`dashboard/tests/helpers/**`、`specs/004-dashboard/plan.md`
 
 ## Phase 3: 執行紀錄
 
@@ -117,20 +118,27 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 驗收：`uv run pytest tests/agent tests/dashboard` 通過，含「開關紀錄時節點順序、工具呼叫與回覆一致」。
 - [x] T011 `configs/traces.yaml`、`scripts/record_traces.py`；`psutil` 只在錄製時載入，基本安裝也能跑全部測試。
 - [ ] T012 確認機器沒有其他吃重 CPU 的工作後，以 CPU、below-normal 優先權錄製四段；錄不到就停下回報。
+  - 範圍：`scripts/record_traces.py`、`src/agent/**`、`results/traces/**`
 - [ ] T013 重新匯出 `dashboard/public/data/`，做法與驗收同 T009；`manifest.json` 的 `traces` 列出四段。
+  - 範圍：`dashboard/public/data/**`、`src/dashboard/**`、`tests/dashboard/**`
 - [ ] T014 前端執行紀錄區：`views/playground` 的播放器狀態機與事件檢視。
   - 測試：注入計時器推進播放、上一步與下一步、開啟時不自動播放、畫面上的節點、次數與耗時逐欄符合事件檔、測試替身與模擬延遲的標示。
   - 驗收：`uv run pytest tests/dashboard` 與 `npm run build` 通過。
+  - 範圍：`dashboard/src/views/playground/**`、`dashboard/src/queries/**`、`dashboard/src/components/**`、`dashboard/src/constants.ts`、`dashboard/tests/views/**`、`dashboard/tests/helpers/**`、`specs/004-dashboard/plan.md`
 
 ## Phase 4: 即時判斷與 gateway
 
 - [ ] T015 `research.md` 補 gateway 的 crate；`gateway/` 實作；`cargo test` 涵蓋邀請過期、額滿、取消、逾時、計次規則、日誌不含憑證與對話原文。
+  - 範圍：`gateway/**`、`specs/004-dashboard/plan.md`
 - [ ] T016 前端即時判斷區：兩側各自更新、反問補充、對話不同時停止差值、單側失敗與重試、各種不可用狀態。
+  - 範圍：`dashboard/src/views/playground/**`、`dashboard/src/service/**`、`dashboard/src/queries/**`、`dashboard/src/components/**`、`dashboard/src/constants.ts`、`dashboard/vite.config.ts`、`dashboard/tests/**`、`specs/004-dashboard/plan.md`
 
 ## Phase 5: Docker
 
 - [ ] T017 `deploy/Dockerfile`、`deploy/docker-compose.yml`、`deploy/DEPLOY.md`。
+  - 範圍：`deploy/**`、`dashboard/README.md`、`gateway/**`
 - [ ] T018 本機驗證（Docker Desktop 沒開就先停下回報）：映像檔 digest、兩個模型以 validation 前 10 題比對 Windows 執行檔的輸出、延遲與容器記憶體、重啟後恢復、日誌檢查、`down` 乾淨；規格第 9 節的每一項逐項核對。
+  - 範圍：`deploy/**`、`specs/004-dashboard/plan.md`
 
 ## 之後再說
 
