@@ -30,6 +30,7 @@
 | Gateway: a random session id behind the httpOnly cookie | uuid (v4) | 1.29.3 | Apache-2.0 OR MIT | 70 KB | `tokio-rs/axum@b04b298:examples/todos/Cargo.toml:15` | `tokio-rs/axum@b04b298:examples/todos/src/main.rs:105` |
 | Gateway: compare an invite with the SHA-256 the settings keep | sha2, hex | 0.11.3, 0.4.3 | MIT OR Apache-2.0 | 34 KB, 13 KB | `rust-lang/cargo@6467ce4:Cargo.toml:107`, `:63` | `rust-lang/cargo@6467ce4:crates/cargo-util/src/sha256.rs:14`, `:47` |
 | Gateway tests: call the router without a socket and read the body | tower (util), http-body-util | 0.5.3, 0.1.5 | MIT | 110 KB, 19 KB (test only) | `tokio-rs/axum@b04b298:examples/testing/Cargo.toml:19`, `:9` | `tokio-rs/axum@b04b298:examples/testing/src/main.rs:74`, `:80` |
+| Keep the README result tables in step with `src/report.py` | cogapp | 3.6.1 | MIT | dev only | `simonw/sqlite-utils@ede1f8f:pyproject.toml:38` | `simonw/sqlite-utils@ede1f8f:Justfile:21`, `:27`; `docs/cli-reference.rst:12` |
 
 版本、授權與大小取自 npm registry（`npm view <package> version license dist.unpackedSize`），大小是解壓後的大小。TypeScript 照 chat-vue 範本用 6.x（`package.json:48` 是 `^6.0.3`），不用 7.x。@types/node 跟著 Node.js 24 用 24.x。每個行號都是在該 commit 的原始檔上確認過。
 

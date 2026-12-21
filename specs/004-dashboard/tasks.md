@@ -8,7 +8,7 @@
 
 Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再做其他區塊。T009 排在 T020 之後，只匯出一次。規格 v0.6 改資訊架構後，依 T025–T030、T032、T033、T031、T034、T024 的順序做，再做 T007、T008。
 
-會改畫面的項目另外逐畫面檢查規格第 3 節的「同時看得到」表，並自查：讀者要先聽人解釋 seed、組別代號或 run ID 才能用，或導覽層出現 LoRA、組別代號、run ID、seed，就不算做完。
+會改畫面的項目另外逐畫面檢查規格第 3 節的「同時看得到」表。首頁首段須用白話說明 LoRA 微調的目的。導覽層的比較欄名沿用白話名稱，組別代號、run ID 與 seed 收在技術細節。讀者不需要先理解這些代號就能使用畫面。
 
 ## Phase 1: 資料匯出
 
@@ -70,7 +70,8 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 驗收：`npm run build` 結束碼 0；三種尺寸截圖。
 - [x] T029 實驗導覽：`views/overview` 改成規格第 4.1 節（左卡訓練題、右卡測試題與兩邊得分、三個版本的比對、整體結果列、限制列），移除換題選單與退化案例列。
   - 用處：讀者五秒內看到模型學了什麼、考了什麼、原始模型錯在哪裡。
-  - 測試：資料替換（題目、短解釋、動作、得分、長條與來源逐欄相符）；三個版本相同與不同的兩種寫法；明細未載齊時寫已載入幾份；改善與退化的評語與顏色反轉；導覽層不出現 LoRA、組別代號、run ID、seed；連到題庫時網址帶訓練題號。
+  - 原版測試涵蓋資料替換、三個版本相同與不同的兩種寫法、載入進度、改善與退化的評語與顏色、導覽層用語與題庫連結中的訓練題號。
+  - v0.7 待實作與驗證。首頁首段須出現 LoRA 微調及其目的，並交代整題判分方式。更新導覽測試，分開檢查首段與比較欄名，保留組別代號、run ID 與 seed 的顯示限制。
   - 驗收：`npm run build` 結束碼 0；三種尺寸截圖，第一屏看得到訓練題、測試題、兩邊得分與評分入口。
 - [x] T030 訓練題庫：新增 `views/examples`（規格第 4.10 節）。
   - 用處：讀者查得到模型學過的每一道題與標準答案。
@@ -164,6 +165,9 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
 - [x] T047 乾淨的匯出：T046 commit 之後，從沒有未提交變更的工作目錄重新匯出一次，頂列不再顯示「匯出時有未提交的變更」。
   - 驗收：`manifest.json` 的 `uncommitted_changes` 為 `false`，`exporter_commit` 等於當時的 HEAD；`git diff` 只有 `manifest.json`。
   - 範圍：`dashboard/public/data/**`
+- [ ] T048 第一版 README：`README.md`（英文）與 `README_tzh.md`（繁體中文）。第一屏：一句話結論、E1 2×2 結果表、混淆矩陣（LoRA＋CD，seed 17）、loss 曲線（mermaid `xychart-beta`），都由 `src/report.py` 的函式產生，用 cog（`cogapp`）寫進 README 的標記區塊，不手抄數字；結論與結果表讀 `results/e1/report.json`，混淆矩陣與 loss 讀已提交的 `dashboard/public/data/`。before / after 對照要 test 題目原文，這一版改連到線上逐題評分畫面。其後依序是：線上頁的入口（不放 key，即時判斷要邀請連結）、資料集怎麼產生（train 與 test 由不同模型產生、分組隔離、test 雜湊凍結、人工複核的範圍與限制）、怎麼重現（安裝、訓練 notebook、評測、產生報表、重跑 cog、重建儀表板、本機開頁面、模型檔不在 git 與怎麼建）、部署（連到 `deploy/DEPLOY.md`）、限制、授權。不連 gitignore 的檔。文字之後交給潤飾接手。
+  - 驗收：`uv run --no-sync cog --check README.md README_tzh.md` 通過；兩份 README 沒有本機路徑、伺服器 IP 或內部用語；`uv run --no-sync python -m pytest tests/test_report.py -q` 通過。
+  - 範圍：`README.md`、`README_tzh.md`、`src/report.py`、`tests/test_report.py`、`pyproject.toml`、`uv.lock`
 
 ## 之後再說
 

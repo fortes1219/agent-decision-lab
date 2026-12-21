@@ -1,0 +1,35 @@
+{
+  "name": "agent-decision-lab-talk",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22.0"
+  },
+  "scripts": {
+    "data": "node scripts/prepare.mjs",
+    "dev": "npm run data && slidev slides.md",
+    "build": "npm run data && slidev build slides.md && node scripts/cover.mjs",
+    "build:pages": "npm run data && slidev build slides.md --base /agent-decision-lab/ --out dist-pages && node scripts/cover.mjs --pages",
+    "preview": "node scripts/preview.mjs",
+    "check": "npm run data && vue-tsc --noEmit && node --test tests/*.test.mjs",
+    "qa": "node tests/browser.mjs",
+    "qa:pages": "node tests/browser.mjs --pages",
+    "proof": "node tests/proof.mjs",
+    "frames": "node tests/frames.mjs"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "5.3.0",
+    "@slidev/cli": "52.18.1",
+    "@slidev/theme-default": "0.25.0",
+    "@types/node": "24.13.3",
+    "@types/three": "0.185.3",
+    "gsap": "3.15.0",
+    "playwright": "1.62.1",
+    "three": "0.185.1",
+    "typescript": "5.9.3",
+    "vite": "8.2.0",
+    "vue": "3.5.40",
+    "vue-tsc": "3.3.9",
+    "yaml": "2.9.0"
+  }
+}
