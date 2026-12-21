@@ -1,13 +1,84 @@
 # Agent Decision Lab
 
-English | [繁體中文](README_tzh.md)
+English | [繁體中文](README_tzh.md) · **[Live demo](https://decision-lab.akasa-lab.dev/)** · **[Interactive slides](https://fortes1219.github.io/agent-decision-lab/)** · **[Run live inference locally](#live-inference-on-cpu)**
 
-- **[Explore the demo](https://decision-lab.akasa-lab.dev/)** — Compare each model’s tool choices and arguments with the reference answers. You only need an invitation to try your own questions live.
-- **[View the interactive slides](https://fortes1219.github.io/agent-decision-lab/)** — See how I scored each decision and where the retrained model still chose a tool when it should have asked for clarification. The slides and [speaker notes](slides/speaker.md) are in Traditional Chinese.
+I fine-tuned **Qwen2.5-0.5B-Instruct with LoRA** to decide when a financial assistant should call a tool or ask for clarification.
+
+## Quick start
+
+**Qwen downloads automatically from [Hugging Face](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct).** On the first run, [`src.infer`](src/infer.py) or [`src.train`](src/train.py) calls `from_pretrained()` to download the weights and tokenizer. Later runs reuse the [pinned revision](configs/lora-0.5b.yaml) from the local cache. Training creates the LoRA adapter.
+
+```sh
+git clone https://github.com/fortes1219/agent-decision-lab.git
+cd agent-decision-lab
+```
+
+From the repository root, you can [run and score Qwen](#download-run-and-score-qwen), [ask your own questions](#live-inference-on-cpu) or [explore the dashboard without a GPU](#explore-published-results-and-replays).
+
+### Download, run and score Qwen
+
+Use Python 3.11–3.13, [uv](https://docs.astral.sh/uv/) and a CUDA GPU. The first command installs dependencies, downloads the base model and runs all 300 test questions. The second scores the predictions. No training is required.
+
+```sh
+uv run --extra train python -m src.infer --config configs/lora-0.5b.yaml --split test --results outputs --run-id quickstart
+uv run --no-sync python -m src.evaluate --run outputs/quickstart --split test
+```
+
+Open `outputs/quickstart/` for the individual responses in `predictions.jsonl` and scores in `metrics.json`. To compare results before and after fine-tuning, [run the full LoRA experiment](#reproduce-e1-on-a-cuda-gpu).
+
+### Live inference on CPU
+
+To ask your own questions, use Docker Compose to start the gateway and both CPU model servers. The gateway also serves the dashboard. If you have both GGUF files, skip the build. Building from scratch requires a CUDA GPU to train the follow-up LoRA adapter.
+
+<details>
+<summary><strong>Show commands to prepare the models, create a local invite and start the services</strong></summary>
+
+#### 1. Prepare both models
+
+The [Docker Compose model servers](deploy/docker-compose.yml) start with `--offline`. If you already have `models/base-q4_k_m.gguf` and `models/ft-q4_k_m.gguf`, go to [step 2](#2-start-the-local-demo).
+
+To build the files, install Python 3.11–3.13 and [uv](https://docs.astral.sh/uv/). Put the [llama.cpp b13368](https://github.com/ggml-org/llama.cpp/releases/tag/b13368) source in `tools/llama.cpp-b13368/` and the binaries in `tools/bin/`.
+
+The first two commands train the follow-up LoRA adapter on a CUDA GPU and copy it into place. If `results/train-fu-s17/adapter` already contains those weights, run only the last command. The [converter](scripts/to_gguf.py) downloads the base model if needed, builds the GGUF files on CPU and updates `results/gguf/files.json`.
+
+```sh
+uv run --extra train python -m src.train --config configs/lora-0.5b-followup.yaml --seed 17 --run-id train-fu-s17 --results outputs
+uv run --no-sync python -c "from shutil import copytree; copytree('outputs/train-fu-s17/adapter', 'results/train-fu-s17/adapter')"
+uv run --extra train python -m scripts.to_gguf
+```
+
+#### 2. Start the local demo
+
+Follow [steps 1 and 2 in the Docker Compose guide](deploy/DEPLOY.md#1-write-the-settings) to configure the [gateway](gateway/src/routes.rs) and create a local invite. Keep the invite key. Start the services with Docker Compose v2.
+
+```sh
+docker compose -f deploy/docker-compose.yml up -d --build
+docker compose -f deploy/docker-compose.yml ps
+```
+
+When both model servers show `healthy`, open `http://127.0.0.1:8080/invite/<key>` with your invite key in place of `<key>`. Enter a question under **即時判斷** to compare the two models. [Stop the demo](deploy/DEPLOY.md#stop) when you finish.
+
+</details>
+
+### Explore published results and replays
+
+Use [Node.js](https://nodejs.org/) 24.24.0. No GPU or invite is required. `npm run dev` serves the bundled results. It does not download weights or load `outputs/quickstart/`. To download Qwen from Hugging Face and run it, use the [`src.infer` command above](#download-run-and-score-qwen).
+
+```sh
+cd dashboard
+npm ci
+npm run dev
+```
+
+Open the URL printed by Vite (usually <http://localhost:5173>). Choose **逐題評分** to compare model decisions with the reference answer. For a recorded run, open **即時判斷** and click **播放** under **Agent 執行紀錄**.
+
+Only live inference requires an invite on the hosted demo. You can also [run the slides locally](#interactive-slides). The slides and [speaker notes](slides/speaker.md) are in Traditional Chinese.
+
+## When should the model ask a question?
 
 **“How much did it go up today?”** The question names no company. In [case te-0121](dashboard/public/data/cases/test/te-0121.json), the base model put the pronoun “it” (它) in the company field and requested a quote. All three fine-tuned models asked which company the user meant. Both decisions passed the JSON schema.
 
-I fine-tuned **Qwen2.5-0.5B-Instruct** with **LoRA** to choose the next action for a financial assistant. The experiment asks how much fine-tuning helps when the decoder already constrains the output to JSON.
+How much does fine-tuning help when the decoder already constrains the output to JSON?
 
 <!-- [[[cog
 import cog
@@ -19,7 +90,7 @@ With the same JSON constraint on all 300 test questions, **exact match rose from
 
 The test uses synthetic questions in Traditional Chinese and one zero-shot prompt. It measures tool selection and arguments. The model makes no stock forecasts, and the experiment does not evaluate the assistant's final answer.
 
-[E1 report](results/e1/report.md) · [Inspect a regression](dashboard/public/data/cases/test/te-0243.json) · [Run the dashboard locally](dashboard/README.md)
+[E1 report](results/e1/report.md) · [Predictions](results/e1-b/predictions.jsonl) · [Inspect a regression](dashboard/public/data/cases/test/te-0243.json) · [Dashboard data](dashboard/public/data/manifest.json) · [Build guide](dashboard/README.md)
 
 ## What changed with fine-tuning?
 
@@ -133,21 +204,9 @@ Across 76 follow-up questions, mean exact match rose from **16.67% to 83.33%** a
 
 [The LangGraph agent](src/agent/graph.py) runs independent calls in parallel, pauses for missing information and skips completed calls when it resumes. It allows two clarification rounds and up to three attempts for a transient tool failure. The [recordings](results/agent-traces/) use real model decisions and simulated tools, with scripted errors and delays. I selected the clips to demonstrate specific behaviors. They cannot estimate success rates.
 
-## Running locally
+## Interactive slides
 
-### 1. Explore the published results without a GPU
-
-The [E1 report](results/e1/report.md), [predictions](results/e1-b/predictions.jsonl) and [dashboard export](dashboard/public/data/manifest.json) are in Git. To explore them interactively, use Node.js 24.24.0 or a version supported by [the dashboard](dashboard/package.json). From the repository root, run these commands and open the address printed by Vite.
-
-```sh
-cd dashboard
-npm ci
-npm run dev
-```
-
-The public views work without model weights or a gateway. The live comparison requires an invitation and two running model servers.
-
-For a guided walkthrough, run the [Slidev talk](slides/README.md) from a separate terminal at the repository root. Each light on slide 8 represents one test question. Switch training runs to see which decisions changed. On slide 11, watch the agent resume a request and skip a completed call, then choose the wrong tool for the remaining task. The [speaker notes](slides/speaker.md) include timings and evidence for each slide.
+Run the [Slidev talk](slides/README.md) in a separate terminal at the repository root. Open the URL printed by the preview server. On slide 8, switch training runs to see which decisions changed. On slide 11, watch the agent resume a request, skip a completed call and choose the wrong tool for the remaining task.
 
 ```sh
 cd slides
@@ -156,13 +215,15 @@ npm run build
 npm run preview
 ```
 
-### 2. Reproduce E1 on a CUDA GPU
+## Reproduce E1 on a CUDA GPU
 
 Use Python 3.11–3.13 and [uv](https://docs.astral.sh/uv/). The recorded runs used an RTX 4070 Laptop GPU. The [training notebook](notebooks/train.ipynb) includes a smoke test and the complete E1 sequence for a Colab GPU.
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fortes1219/agent-decision-lab/blob/master/notebooks/train.ipynb)
 
-**Choose a fresh output directory.** The repository includes completed run metadata but excludes adapter weights. Training and inference skip a run when its `env.json` records a completed stage. In Colab, set `BRANCH` to the revision's branch and `RESULTS` to a new directory outside the clone before running the notebook. Reuse that directory only to resume the same experiment.
+**The base model downloads automatically.** `uv sync --extra train` installs the dependencies. In the sequence below, `score e1-a` runs [`src.infer`](src/infer.py) and loads Qwen2.5-0.5B-Instruct for the first time. If you start with [`src.train`](src/train.py), it loads the same model. Both commands need internet access to download any missing weights and tokenizer files from Hugging Face. Later runs reuse the [local cache](https://huggingface.co/docs/transformers/en/installation#cache-directory) for the [pinned revision](configs/lora-0.5b.yaml).
+
+**Choose a fresh output directory.** Training creates the LoRA adapters. Git includes completed run metadata but excludes adapter weights. Training and inference skip a run when its `env.json` records a completed stage. In Colab, set `BRANCH` to the revision's branch and `RESULTS` to a new directory outside the clone before running the notebook. Reuse that directory only to resume the same experiment.
 
 The following Bash commands run all three training seeds and all eight inference runs from the repository root. They write to `outputs/e1-reproduction` and leave the published results intact.
 
@@ -194,7 +255,7 @@ uv run --no-sync python -m src.report --config configs/experiments/e1.yaml --res
 
 Read `outputs/e1-reproduction/e1/report.md`. The experiment uses a single prompt. A few-shot baseline and a comparison with a larger model remain untested.
 
-### 3. Run the live comparison on CPU
+## What the live demo compares
 
 The live demo compares the base model with the **retrained seed 17 model**. Both use Q4_K_M with llama.cpp. The live view shows model decisions only. The E1 average belongs to the original three adapters.
 
@@ -207,16 +268,6 @@ On llama.cpp, the retrained seed 17 model answered **236/300** single-turn quest
 <!-- [[[end]]] -->
 
 [The quantization experiment](results/e6a/report.md) covers one adapter. It cannot establish equivalence. [CPU latency](results/q-speed/speed.md) was measured on a laptop, one request at a time, with prompt caching after the first request.
-
-To build the models, use the training dependencies above and [llama.cpp b13368](https://github.com/ggml-org/llama.cpp/releases/tag/b13368). Put its source in `tools/llama.cpp-b13368/` and the binaries in `tools/bin/`. The [converter](scripts/to_gguf.py) expects `results/train-fu-s17/adapter`. In a fresh checkout, train the follow-up adapter on a GPU and copy it into place. If the correct weights are already there, run only the last command. Conversion runs on CPU, writes GGUF files under `models/` and updates `results/gguf/files.json`.
-
-```sh
-uv run --extra train python -m src.train --config configs/lora-0.5b-followup.yaml --seed 17 --run-id train-fu-s17 --results outputs
-uv run --no-sync python -c "from shutil import copytree; copytree('outputs/train-fu-s17/adapter', 'results/train-fu-s17/adapter')"
-uv run --extra train python -m scripts.to_gguf
-```
-
-Follow [the Docker Compose guide](deploy/DEPLOY.md) to configure invitations and start the [Rust gateway](gateway/src/routes.rs) and two isolated model servers. Only the gateway publishes a port. It tracks sessions and daily quotas in memory. Each model has its own queue and timeout.
 
 ## Verify the published results and README
 

@@ -1,13 +1,84 @@
 # Agent Decision Lab
 
-[English](README.md) | 繁體中文
+[English](README.md) | 繁體中文 · **[開啟 Demo 站](https://decision-lab.akasa-lab.dev/)** · **[觀看互動簡報](https://fortes1219.github.io/agent-decision-lab/)** · **[在本機輸入自己的問題](#在本機啟動即時判斷)**
 
-- **[開啟 Demo 站](https://decision-lab.akasa-lab.dev/)** — 逐題對照原始模型、微調模型和標準答案，查看哪一步選錯工具或填錯參數。只有在「即時判斷」輸入自己的問題時才需要邀請。
-- **[觀看互動簡報](https://fortes1219.github.io/agent-decision-lab/)** — 從判分方式看到重訓結果，了解為什麼整體命中率提高了，模型卻更常在資訊不足時誤選工具。另附[逐頁講稿](slides/speaker.md)。
+用 **LoRA 微調 Qwen2.5-0.5B-Instruct**，看金融助理何時會呼叫工具，何時會先追問使用者。
+
+## 本機快速開始
+
+**Qwen 會自動從 [Hugging Face](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) 下載。** 首次執行 [`src.infer`](src/infer.py) 或 [`src.train`](src/train.py) 時，程式會呼叫 `from_pretrained()`，下載[指定版本](configs/lora-0.5b.yaml)的模型權重和 tokenizer，之後重用本機快取。LoRA adapter 由訓練產生。
+
+```sh
+git clone https://github.com/fortes1219/agent-decision-lab.git
+cd agent-decision-lab
+```
+
+以下操作都從專案根目錄開始，可直接選擇[執行 Qwen](#執行-qwen-並評分)、[自己出題](#在本機啟動即時判斷)或[只看儀表板（無須 GPU）](#只看實驗結果與重播)。
+
+### 執行 Qwen 並評分
+
+準備 Python 3.11～3.13、[uv](https://docs.astral.sh/uv/) 和 CUDA GPU。第一行會安裝相依套件、自動下載基礎模型並跑完 300 道測試題。第二行計算分數，無須先訓練。
+
+```sh
+uv run --extra train python -m src.infer --config configs/lora-0.5b.yaml --split test --results outputs --run-id quickstart
+uv run --no-sync python -m src.evaluate --run outputs/quickstart --split test
+```
+
+在 `outputs/quickstart/` 查看逐題輸出 `predictions.jsonl` 和評分 `metrics.json`。要比較微調前後的差異，請看[完整 LoRA 訓練與評測](#用-cuda-gpu-重跑-e1)。
+
+### 在本機啟動即時判斷
+
+想自己出題，請用 Docker Compose 啟動 Gateway 和兩個 CPU 模型服務。Gateway 也會提供儀表板。已有兩個 GGUF 檔案可直接啟動，從零製作則需要先用 CUDA GPU 訓練重訓版的 LoRA adapter。
+
+<details>
+<summary><strong>展開完整指令，準備模型、建立本機邀請並啟動服務</strong></summary>
+
+#### 1. 準備兩個模型
+
+[Docker Compose 的兩個模型服務](deploy/docker-compose.yml) 都以 `--offline` 啟動。若本機已有 `models/base-q4_k_m.gguf` 和 `models/ft-q4_k_m.gguf`，可直接跳到[第 2 步](#2-啟動本機-demo)。
+
+自行建立 GGUF 檔案需要 Python 3.11～3.13 和 [uv](https://docs.astral.sh/uv/)。將 [llama.cpp b13368](https://github.com/ggml-org/llama.cpp/releases/tag/b13368) 的原始碼放在 `tools/llama.cpp-b13368/`，執行檔放在 `tools/bin/`。
+
+前兩行指令會用 CUDA GPU 訓練重訓版的 LoRA adapter，再將權重複製到指定位置。若 `results/train-fu-s17/adapter` 已有這份權重，可直接執行最後一行。[轉檔程式](scripts/to_gguf.py) 會在快取缺少基礎模型時自動下載，用 CPU 產生 GGUF 檔案，並更新 `results/gguf/files.json`。
+
+```sh
+uv run --extra train python -m src.train --config configs/lora-0.5b-followup.yaml --seed 17 --run-id train-fu-s17 --results outputs
+uv run --no-sync python -c "from shutil import copytree; copytree('outputs/train-fu-s17/adapter', 'results/train-fu-s17/adapter')"
+uv run --extra train python -m scripts.to_gguf
+```
+
+#### 2. 啟動本機 Demo
+
+依照 [Docker Compose 說明的第 1、2 步](deploy/DEPLOY.md#1-write-the-settings)設定 [Gateway](gateway/src/routes.rs) 並建立本機邀請。保留邀請金鑰，再用 Docker Compose v2 執行以下指令。
+
+```sh
+docker compose -f deploy/docker-compose.yml up -d --build
+docker compose -f deploy/docker-compose.yml ps
+```
+
+等兩個模型服務都顯示 `healthy`，將 `http://127.0.0.1:8080/invite/<key>` 中的 `<key>` 換成自己的邀請金鑰，用瀏覽器開啟。到「**即時判斷**」輸入問題，就能比較兩個模型的決策。用完後可[關閉服務](deploy/DEPLOY.md#stop)。
+
+</details>
+
+### 只看實驗結果與重播
+
+用 [Node.js](https://nodejs.org/) 24.24.0 即可，無須 GPU 或邀請。`npm run dev` 只啟動儀表板，讀取專案隨附的結果，不會下載模型或載入 `outputs/quickstart/`。要從 Hugging Face 下載並執行 Qwen，請用上方的 [`src.infer` 指令](#執行-qwen-並評分)。
+
+```sh
+cd dashboard
+npm ci
+npm run dev
+```
+
+開啟 Vite 顯示的網址（通常是 <http://localhost:5173>）。點「**逐題評分**」對照模型決策與標準答案，或到「**即時判斷**」的「Agent 執行紀錄」按「**播放**」，看 Agent 如何追問、呼叫工具和重試。
+
+線上 Demo 只有即時推論需要邀請。也可以[在本機播放互動簡報](#在本機播放互動簡報)，跟著[逐頁講稿](slides/speaker.md)看判分方式與重訓結果。
+
+## 模型什麼時候該先追問？
 
 **「它今天漲了多少？」** 這句話沒說是哪家公司。在[測試題 te-0121](dashboard/public/data/cases/test/te-0121.json) 中，原始模型把「它」填進公司欄位，選擇查行情。三個微調版本都選擇先追問公司。兩種答案都符合 JSON 格式，只有一種判斷正確。
 
-我用 **LoRA 微調 Qwen2.5-0.5B-Instruct**，讓金融助理判斷下一步該做什麼。如果已經限制模型輸出 JSON，微調還能帶來多少改善？
+如果已經限制模型輸出 JSON，微調還能帶來多少改善？
 
 <!-- [[[cog
 import cog
@@ -19,7 +90,7 @@ cog.outl(readme_headline("zh"))
 
 測試使用模型產生的繁體中文問題和一份零樣本提示詞。評測範圍是工具選擇與參數，沒有預測股價，也沒有衡量最終回覆的品質。
 
-[E1 報表](results/e1/report.md) · [查看退化案例](dashboard/public/data/cases/test/te-0243.json) · [在本機開啟儀表板](dashboard/README.md)
+[E1 報表](results/e1/report.md) · [原始預測](results/e1-b/predictions.jsonl) · [查看退化案例](dashboard/public/data/cases/test/te-0243.json) · [儀表板資料](dashboard/public/data/manifest.json) · [建置說明](dashboard/README.md)
 
 ## 微調改善了什麼？
 
@@ -133,21 +204,9 @@ cog.outl(readme_followup("zh"))
 
 [LangGraph Agent](src/agent/graph.py) 能平行處理獨立的查詢，遇到缺少的資訊會暫停，等使用者回答後接續工作，跳過已完成的動作。每輪最多追問兩次。工具暫時失敗時，包含首次呼叫在內最多嘗試三次。[預錄案例](results/agent-traces/) 由模型做決策，工具使用測試替身，部分延遲與錯誤事先安排。片段經過挑選，只用來說明流程，不能用來估計成功率。
 
-## 在本機執行
+## 在本機播放互動簡報
 
-### 1. 直接看結果，無須 GPU
-
-專案已包含 [E1 報表](results/e1/report.md)、[原始預測](results/e1-b/predictions.jsonl)和[儀表板匯出資料](dashboard/public/data/manifest.json)。要操作儀表板，請使用 Node.js 24.24.0 或[前端支援的版本](dashboard/package.json)。從專案根目錄執行下列指令，再開啟 Vite 顯示的網址。
-
-```sh
-cd dashboard
-npm ci
-npm run dev
-```
-
-公開畫面不需要模型權重或 Gateway。即時比較需要邀請和兩個運作中的模型服務。
-
-想跟著案例看實驗，可以另開終端機，從專案根目錄啟動 [Slidev 簡報](slides/README.md)。第 8 頁每顆燈代表一道測試題，切換訓練版本就能看到哪些判斷改變。第 11 頁的預錄展示 Agent 如何接續工作、跳過已完成的查詢，卻在下一步選錯工具。[逐頁講稿](slides/speaker.md)列出時間與證據來源。
+另開終端機，從專案根目錄啟動 [Slidev 簡報](slides/README.md)，再開啟終端機顯示的網址。第 8 頁每顆燈代表一道測試題，切換訓練版本就能看到哪些判斷改變。第 11 頁的預錄展示 Agent 如何接續工作、跳過已完成的查詢，卻在下一步選錯工具。
 
 ```sh
 cd slides
@@ -156,13 +215,15 @@ npm run build
 npm run preview
 ```
 
-### 2. 用 CUDA GPU 重跑 E1
+## 用 CUDA GPU 重跑 E1
 
 需要 Python 3.11～3.13 和 [uv](https://docs.astral.sh/uv/)。這批結果在 RTX 4070 Laptop GPU 上取得。[訓練筆記本](notebooks/train.ipynb) 另提供 Colab GPU 的流程，包含小規模試跑和完整 E1 實驗。
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/fortes1219/agent-decision-lab/blob/master/notebooks/train.ipynb)
 
-**請使用新的輸出目錄。** Git 收錄了執行完成的紀錄，沒有收錄 adapter 權重。訓練與推論程式讀到 `env.json` 中已完成的階段就會跳過。在 Colab 執行前，將 `BRANCH` 設為要重現的分支，並將 `RESULTS` 指向專案外的新目錄。只有續跑同一次實驗時才沿用目錄。
+**基礎模型會自動下載。** `uv sync --extra train` 只安裝相依套件。依照下方順序執行時，`score e1-a` 會呼叫 [`src.infer`](src/infer.py)，首次載入 Qwen2.5-0.5B-Instruct。若直接執行 [`src.train`](src/train.py) 開始訓練，也會載入同一個模型。兩者都會依照[設定檔指定的版本](configs/lora-0.5b.yaml)，連線到 Hugging Face 自動下載缺少的模型權重與 tokenizer 檔案，之後重用[本機快取](https://huggingface.co/docs/transformers/en/installation#cache-directory)。
+
+**請使用新的輸出目錄。** LoRA adapter 由訓練程式產生。Git 收錄了執行完成的紀錄，沒有收錄 adapter 權重。訓練與推論程式讀到 `env.json` 中已完成的階段就會跳過。在 Colab 執行前，將 `BRANCH` 設為要重現的分支，並將 `RESULTS` 指向專案外的新目錄。只有續跑同一次實驗時才沿用目錄。
 
 以下 Bash 指令從專案根目錄執行，包含三次訓練與八次推論。新結果寫入 `outputs/e1-reproduction`，保留原先發布的資料。
 
@@ -194,7 +255,7 @@ uv run --no-sync python -m src.report --config configs/experiments/e1.yaml --res
 
 完整報表在 `outputs/e1-reproduction/e1/report.md`。目前只測過一份零樣本提示詞，尚未和 few-shot 提示或更大的模型做同條件比較。
 
-### 3. 在 CPU 上啟動即時比較
+## 即時判斷比較的是哪兩個模型？
 
 線上試玩使用原始模型和**重訓版 seed 17**，兩邊都透過 llama.cpp 執行 Q4_K_M。即時畫面只呈現模型的判斷。E1 的三版平均分數僅適用於主實驗。
 
@@ -207,16 +268,6 @@ cog.outl(readme_quantization("zh"))
 <!-- [[[end]]] -->
 
 [量化實驗](results/e6a/report.md) 只涵蓋一個 adapter，無法證明量化前後等效。[CPU 延遲](results/q-speed/speed.md) 在筆電上逐題量測，首題之後重用系統提示詞快取。
-
-建立模型需要前述訓練相依套件及 [llama.cpp b13368](https://github.com/ggml-org/llama.cpp/releases/tag/b13368)。原始碼放在 `tools/llama.cpp-b13368/`，執行檔放在 `tools/bin/`。[轉檔程式](scripts/to_gguf.py) 讀取 `results/train-fu-s17/adapter`。在新下載的專案中，先用 GPU 訓練重訓版，再把權重複製到轉檔程式指定的位置。若該處已有正確的重訓權重，可直接執行最後一行，用 CPU 轉檔。轉檔會寫入 `models/`，並更新 `results/gguf/files.json`。
-
-```sh
-uv run --extra train python -m src.train --config configs/lora-0.5b-followup.yaml --seed 17 --run-id train-fu-s17 --results outputs
-uv run --no-sync python -c "from shutil import copytree; copytree('outputs/train-fu-s17/adapter', 'results/train-fu-s17/adapter')"
-uv run --extra train python -m scripts.to_gguf
-```
-
-依照 [Docker Compose 說明](deploy/DEPLOY.md) 設定邀請並啟動 [Rust Gateway](gateway/src/routes.rs) 和兩個隔離的模型服務。只有 Gateway 對外開放連接埠。它在記憶體中管理連線與每日額度，兩個模型各自排隊、計算逾時。
 
 ## 核對公開結果與 README
 
