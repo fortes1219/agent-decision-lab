@@ -2,6 +2,9 @@
 
 English | [繁體中文](README_tzh.md)
 
+- **[Explore the demo](https://decision-lab.akasa-lab.dev/)** — Compare each model’s tool choices and arguments with the reference answers. You only need an invitation to try your own questions live.
+- **[View the interactive slides](https://fortes1219.github.io/agent-decision-lab/)** — See how I scored each decision and where the retrained model still chose a tool when it should have asked for clarification. The slides and [speaker notes](slides/speaker.md) are in Traditional Chinese.
+
 **“How much did it go up today?”** The question names no company. In [case te-0121](dashboard/public/data/cases/test/te-0121.json), the base model put the pronoun “it” (它) in the company field and requested a quote. All three fine-tuned models asked which company the user meant. Both decisions passed the JSON schema.
 
 I fine-tuned **Qwen2.5-0.5B-Instruct** with **LoRA** to choose the next action for a financial assistant. The experiment asks how much fine-tuning helps when the decoder already constrains the output to JSON.
@@ -16,7 +19,7 @@ With the same JSON constraint on all 300 test questions, **exact match rose from
 
 The test uses synthetic questions in Traditional Chinese and one zero-shot prompt. It measures tool selection and arguments. The model makes no stock forecasts, and the experiment does not evaluate the assistant's final answer.
 
-**[Interactive talk in Mandarin](slides/README.md)** · [Run the dashboard locally](dashboard/README.md) · [E1 report](results/e1/report.md) · [Inspect a regression](dashboard/public/data/cases/test/te-0243.json)
+[E1 report](results/e1/report.md) · [Inspect a regression](dashboard/public/data/cases/test/te-0243.json) · [Run the dashboard locally](dashboard/README.md)
 
 ## What changed with fine-tuning?
 
