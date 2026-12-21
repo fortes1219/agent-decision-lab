@@ -87,6 +87,7 @@ export const LIVE_TEXT = {
   queued: '排隊中',
   running: (queued: string) => `推論中（排隊 ${queued}）`,
   formatError: '格式錯誤',
+  truncated: (tokens: string) => `輸出寫到 ${tokens} token 上限被截斷，JSON 沒寫完`,
   raw: '原始輸出',
   inputTokens: '輸入 token',
   queuedTime: '排隊時間',

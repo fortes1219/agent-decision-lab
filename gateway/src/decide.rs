@@ -45,6 +45,9 @@ pub enum Line {
         model: String,
         raw: String,
         input_tokens: Option<u64>,
+        output_tokens: Option<u64>,
+        /// The output stopped at the sampling's `max_tokens`, so its JSON may be unfinished.
+        truncated: bool,
         queued_ms: u64,
         infer_ms: u64,
     },
@@ -60,10 +63,12 @@ impl Line {
     }
 }
 
-/// llama-server's answer: the raw output and the prompt's token count.
+/// llama-server's answer: the raw output, the token counts, and whether the length limit cut it.
 struct Answer {
     raw: String,
     input_tokens: Option<u64>,
+    output_tokens: Option<u64>,
+    truncated: bool,
 }
 
 async fn ask(
@@ -104,6 +109,13 @@ async fn ask(
         input_tokens: reply
             .pointer("/usage/prompt_tokens")
             .and_then(Value::as_u64),
+        output_tokens: reply
+            .pointer("/usage/completion_tokens")
+            .and_then(Value::as_u64),
+        truncated: reply
+            .pointer("/choices/0/finish_reason")
+            .and_then(Value::as_str)
+            == Some("length"),
     })
 }
 
@@ -151,6 +163,8 @@ pub async fn run_side(
             model: model.clone(),
             raw: answer.raw,
             input_tokens: answer.input_tokens,
+            output_tokens: answer.output_tokens,
+            truncated: answer.truncated,
             queued_ms,
             infer_ms,
         })

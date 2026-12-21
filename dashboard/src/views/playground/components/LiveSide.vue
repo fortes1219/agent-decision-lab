@@ -15,6 +15,7 @@ const calls = computed(() => doneCallsOf(step.value));
 const missing = computed(() =>
   (missingOf(props.side) ?? []).map(item => labelOf(MissingInfoSchema, MISSING_LABELS, item)).join('、')
 );
+const tokensOf = (count: number | null) => (count === null ? '—' : formatCount(count));
 const ms = (value: number) => LIVE_TEXT.ms(formatCount(Math.round(value)));
 const open = computed(() => isOpen(step.value));
 </script>
@@ -46,7 +47,9 @@ const open = computed(() => isOpen(step.value));
       }}</UButton>
     </div>
     <div v-else-if="step.type === 'done'" class="space-y-2" data-test="live-done">
-      <UBadge v-if="!calls" color="error" variant="subtle">{{ LIVE_TEXT.formatError }}</UBadge>
+      <UBadge v-if="!calls" color="error" variant="subtle" data-test="live-format-error">{{
+        step.truncated ? LIVE_TEXT.truncated(tokensOf(step.output_tokens)) : LIVE_TEXT.formatError
+      }}</UBadge>
       <p v-else class="text-sm">{{ sentencesOf(calls) }}</p>
       <p v-if="missing" class="text-sm">
         <span class="text-muted">{{ LIVE_TEXT.missing }}：</span>{{ missing }}
@@ -57,7 +60,7 @@ const open = computed(() => isOpen(step.value));
       </div>
       <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
         <dt class="text-muted">{{ LIVE_TEXT.inputTokens }}</dt>
-        <dd class="tabular-nums">{{ step.input_tokens === null ? '—' : formatCount(step.input_tokens) }}</dd>
+        <dd class="tabular-nums">{{ tokensOf(step.input_tokens) }}</dd>
         <dt class="text-muted">{{ LIVE_TEXT.queuedTime }}</dt>
         <dd class="tabular-nums">{{ ms(step.queued_ms) }}</dd>
         <dt class="text-muted">{{ LIVE_TEXT.inferTime }}</dt>
