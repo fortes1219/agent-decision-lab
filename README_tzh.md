@@ -2,6 +2,9 @@
 
 [English](README.md) | 繁體中文
 
+- **[開啟 Demo 站](https://decision-lab.akasa-lab.dev/)** — 逐題對照原始模型、微調模型和標準答案，查看哪一步選錯工具或填錯參數。只有在「即時判斷」輸入自己的問題時才需要邀請。
+- **[觀看互動簡報](https://fortes1219.github.io/agent-decision-lab/)** — 從判分方式看到重訓結果，了解為什麼整體命中率提高了，模型卻更常在資訊不足時誤選工具。另附[逐頁講稿](slides/speaker.md)。
+
 **「它今天漲了多少？」** 這句話沒說是哪家公司。在[測試題 te-0121](dashboard/public/data/cases/test/te-0121.json) 中，原始模型把「它」填進公司欄位，選擇查行情。三個微調版本都選擇先追問公司。兩種答案都符合 JSON 格式，只有一種判斷正確。
 
 我用 **LoRA 微調 Qwen2.5-0.5B-Instruct**，讓金融助理判斷下一步該做什麼。如果已經限制模型輸出 JSON，微調還能帶來多少改善？
@@ -16,7 +19,7 @@ cog.outl(readme_headline("zh"))
 
 測試使用模型產生的繁體中文問題和一份零樣本提示詞。評測範圍是工具選擇與參數，沒有預測股價，也沒有衡量最終回覆的品質。
 
-**[互動簡報與講稿](slides/README.md)** · [在本機開啟儀表板](dashboard/README.md) · [E1 報表](results/e1/report.md) · [查看退化案例](dashboard/public/data/cases/test/te-0243.json)
+[E1 報表](results/e1/report.md) · [查看退化案例](dashboard/public/data/cases/test/te-0243.json) · [在本機開啟儀表板](dashboard/README.md)
 
 ## 微調改善了什麼？
 
