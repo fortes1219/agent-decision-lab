@@ -16,7 +16,7 @@ With the same JSON constraint on all 300 test questions, **exact match rose from
 
 The test uses synthetic questions in Traditional Chinese and one zero-shot prompt. It measures tool selection and arguments. The model makes no stock forecasts, and the experiment does not evaluate the assistant's final answer.
 
-**[Run the dashboard locally](dashboard/README.md)** · [E1 report](results/e1/report.md) · [Inspect a regression](dashboard/public/data/cases/test/te-0243.json)
+**[Interactive talk in Mandarin](slides/README.md)** · [Run the dashboard locally](dashboard/README.md) · [E1 report](results/e1/report.md) · [Inspect a regression](dashboard/public/data/cases/test/te-0243.json)
 
 ## What changed with fine-tuning?
 
@@ -143,6 +143,15 @@ npm run dev
 ```
 
 The public views work without model weights or a gateway. The live comparison requires an invitation and two running model servers.
+
+For a guided walkthrough, run the [Slidev talk](slides/README.md) from a separate terminal at the repository root. Each light on slide 8 represents one test question. Switch training runs to see which decisions changed. On slide 11, watch the agent resume a request and skip a completed call, then choose the wrong tool for the remaining task. The [speaker notes](slides/speaker.md) include timings and evidence for each slide.
+
+```sh
+cd slides
+npm ci
+npm run build
+npm run preview
+```
 
 ### 2. Reproduce E1 on a CUDA GPU
 

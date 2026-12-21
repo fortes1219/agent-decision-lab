@@ -1,0 +1,571 @@
+.talk {
+  --ink: #0b111b;
+  --white: #f5f3ed;
+  --orange: #ff8100;
+  --grey: #afc1d2;
+  --rule: #394857;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: var(--white);
+  background: radial-gradient(ellipse at 82% 20%, #1c2c3e 0, transparent 55%), var(--ink);
+  font:
+    500 26px/1.44 'Noto Sans TC',
+    'Microsoft JhengHei UI',
+    'PingFang TC',
+    sans-serif;
+  letter-spacing: 0.005em;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.talk:has(.machine) {
+  background:
+    radial-gradient(ellipse at 71% 29%, #35485c 0, #1a2938 23%, transparent 56%),
+    linear-gradient(120deg, #080f18, #0b111b 58%, #040810);
+}
+.talk header,
+.talk section,
+.talk .replay,
+.talk .line {
+  position: absolute;
+  z-index: 2;
+  left: 64px;
+  right: 64px;
+}
+.talk header {
+  top: 30px;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  font:
+    700 17px/1.2 Arial,
+    sans-serif;
+  letter-spacing: 2px;
+  color: var(--grey);
+}
+.talk header span {
+  color: var(--white);
+  font:
+    900 18px Archivo,
+    sans-serif;
+  letter-spacing: 1.6px;
+}
+.talk header i {
+  height: 1px;
+  background: #85909c;
+  flex: 1;
+}
+.talk header strong {
+  font:
+    900 24px Archivo,
+    sans-serif;
+  color: var(--orange);
+}
+.talk .line {
+  bottom: 16px;
+  height: 3px;
+  background: var(--orange);
+  left: 24px;
+  right: 24px;
+}
+.talk section {
+  top: 109px;
+  bottom: 57px;
+}
+.talk section.hero {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  bottom: 88px;
+}
+.talk h1,
+.talk h2 {
+  font-weight: 900;
+  letter-spacing: -0.018em;
+  margin: 0;
+  -webkit-text-stroke: 0.012em;
+  line-height: 1.14;
+}
+.talk h1 {
+  font-size: 96px;
+}
+.talk h1.logo {
+  font:
+    900 105px/0.92 Archivo,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.054em;
+  -webkit-text-stroke: 0;
+}
+.talk h2 {
+  font-size: 59px;
+}
+.talk em,
+.talk .accent {
+  color: var(--orange);
+  font-style: normal;
+}
+.talk .author {
+  font:
+    600 22px/1.3 Arial,
+    sans-serif;
+  letter-spacing: 0.29em;
+  margin-top: 25px;
+}
+.talk p {
+  margin: 27px 0 0;
+  font-size: 31px;
+  line-height: 1.48;
+  font-weight: 650;
+}
+.talk.p1 p {
+  font-size: 23px;
+  color: var(--grey);
+  letter-spacing: 0.05em;
+  margin-top: 35px;
+}
+.talk .machine {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 880px;
+  pointer-events: none;
+  filter: drop-shadow(0 34px 24px #000a);
+}
+.machine canvas,
+.machine img {
+  position: absolute;
+  inset: 0;
+  height: 720px;
+  width: 880px;
+}
+.machine[data-ready] img {
+  visibility: hidden;
+}
+.talk button {
+  padding: 8px 20px;
+  border: 1px solid #6a7c8d;
+  border-radius: 4px;
+  color: var(--white);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+  background: #111c29;
+}
+.talk button:hover {
+  border-color: var(--orange);
+}
+.talk button[aria-pressed='true'] {
+  color: #121820;
+  background: var(--orange);
+  border-color: var(--orange);
+}
+.talk :focus-visible {
+  outline: 3px solid #f9ebbf;
+  outline-offset: 4px;
+}
+.talk button.replay {
+  top: auto;
+  bottom: 49px;
+  right: 51px;
+  left: auto;
+  background: #0b111bd9;
+}
+.talk .eyebrow,
+.talk .sub {
+  color: var(--grey);
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.talk .sub {
+  margin: 23px 0;
+}
+.talk small {
+  font-size: 20px;
+  color: var(--grey);
+  font-weight: 500;
+}
+.talk .hero small {
+  margin-top: 26px;
+}
+.talk .reveal {
+  transition: opacity 0.22s;
+}
+.talk .waiting {
+  opacity: 0;
+}
+.talk code,
+.talk pre {
+  font:
+    500 28px/1.6 Consolas,
+    monospace;
+  background: none;
+  color: var(--grey);
+  padding: 0;
+  display: block;
+  margin-top: 13px;
+}
+.talk pre {
+  font-size: 32px;
+  color: var(--white);
+  line-height: 1.48;
+}
+.talk .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  margin-top: 66px;
+  gap: 78px;
+}
+.talk footer,
+.talk .detail {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--rule);
+  padding-top: 19px;
+  font-size: 27px;
+  font-weight: 650;
+}
+.talk .bars > div {
+  margin: 16px 0 40px;
+  color: var(--grey);
+  font-size: 25px;
+}
+.talk .bars span {
+  display: inline-block;
+  width: 53%;
+  color: var(--white);
+  font-weight: 700;
+}
+.talk .bars strong,
+.talk .quant strong {
+  font:
+    900 63px/1.1 Archivo,
+    sans-serif;
+  color: var(--white);
+}
+.talk .track {
+  background: #34404d;
+  height: 12px;
+  margin-top: 12px;
+}
+.talk .track i {
+  display: block;
+  background: var(--grey);
+  height: 100%;
+}
+.talk .bars > div:last-child :is(strong, i),
+.talk .quant > div:last-child :is(strong, i) {
+  color: var(--orange);
+}
+.talk .bars > div:last-child i,
+.talk .quant > div:last-child i {
+  background: var(--orange);
+}
+.talk.p5 .machine {
+  mask-image: linear-gradient(to right, transparent 28%, #000 46%);
+}
+.talk.p5 h2 {
+  font-size: 55px;
+}
+.talk .examples {
+  width: 600px;
+  margin-top: 46px;
+}
+.talk .examples > div {
+  display: grid;
+  grid-template-columns: 104px 1fr auto;
+  align-items: center;
+  font-size: 23px;
+  border-top: 1px solid var(--rule);
+  padding: 21px 0;
+}
+.talk.p5 footer {
+  right: auto;
+}
+.talk table {
+  width: 100%;
+  font-size: 26px;
+  line-height: 1.25;
+  border-collapse: collapse;
+}
+.talk th,
+.talk td {
+  padding: 15px 20px;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  background: none;
+}
+.talk table tr:last-child td,
+.talk table tbody tr:last-child th {
+  border-bottom: none;
+}
+.talk thead th {
+  color: var(--grey);
+  font-size: 21px;
+}
+.talk .matrix {
+  margin-top: 37px;
+}
+.talk .matrix td {
+  font:
+    900 61px Archivo,
+    sans-serif;
+  width: 34%;
+}
+.talk .matrix td small {
+  font:
+    900 24px Archivo,
+    sans-serif;
+  margin-right: 26px;
+}
+.talk .matrix th small {
+  display: block;
+  padding-top: 4px;
+}
+.talk .matrix :is(th, td):last-child {
+  background: #ff810013;
+  color: var(--orange);
+}
+.talk .matrix :is(td, th):last-child small {
+  color: var(--orange);
+}
+.talk .matrix tbody tr {
+  height: 108px;
+}
+.talk .controls {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.talk .controls span {
+  margin-left: 17px;
+  color: var(--grey);
+  font-size: 23px;
+}
+.talk .quote {
+  margin: 26px 0;
+  font-weight: 700;
+  font-size: 31px;
+}
+.talk .comparison {
+  margin-top: 25px;
+}
+.talk .comparison :is(th, td) {
+  padding: 12px 18px;
+}
+.talk.p9 footer {
+  font-size: 25px;
+  line-height: 1.6;
+}
+.talk .lamps {
+  display: grid;
+  grid-template-columns: 1fr 563px;
+  gap: 18px;
+  top: 89px;
+}
+.talk .lamps h1 {
+  font:
+    900 93px/1.05 Archivo,
+    Arial,
+    sans-serif;
+  -webkit-text-stroke: 0;
+  letter-spacing: -0.05em;
+}
+.talk .lamps p {
+  margin-top: 19px;
+  font-size: 25px;
+}
+.talk .interval {
+  margin-top: 23px;
+  font-size: 22px;
+  line-height: 1.72;
+  color: var(--grey);
+}
+.talk .interval b {
+  color: var(--white);
+  font-size: 29px;
+}
+.talk .board canvas {
+  width: 540px;
+  height: 405px;
+  background: #111923;
+  box-shadow:
+    0 0 0 6px #283747,
+    0 0 0 8px #627083,
+    0 7px 30px #0009;
+  margin: 18px auto 15px;
+  cursor: crosshair;
+  display: block;
+}
+.talk .board .controls b {
+  margin-left: auto;
+  font:
+    900 26px Archivo,
+    sans-serif;
+}
+.talk .legend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 18px;
+}
+.talk .legend b {
+  font: 900 24px Arial;
+}
+.talk .detail {
+  display: flex;
+  align-items: center;
+  font-size: 21px;
+  gap: 23px;
+  padding-top: 10px;
+}
+.talk .detail span {
+  flex: 1;
+}
+.talk .detail small {
+  font-size: 16px;
+}
+.talk .quant {
+  margin: 40px 0;
+}
+.talk .quant > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 21% 49% auto;
+  gap: 25px;
+  margin: 30px 0;
+}
+.talk .quant b {
+  font:
+    900 36px Archivo,
+    sans-serif;
+}
+.talk .quant > div > div:last-child {
+  text-align: right;
+}
+.talk.p10 :is(footer, .sub) {
+  font-size: 23px;
+}
+.talk .playback .controls {
+  margin: 24px 0;
+}
+.talk .playback button:last-child {
+  margin-left: auto;
+  color: var(--orange);
+}
+.talk .story {
+  display: grid;
+  grid-template-columns: 39% 1fr;
+  gap: 42px;
+}
+.talk .story p {
+  font-size: 29px;
+  margin: 18px 0;
+}
+.talk .outcome {
+  font-size: 26px;
+  color: var(--orange);
+  font-weight: 700;
+  margin: 28px 0;
+}
+.talk .events > div {
+  display: grid;
+  grid-template-columns: 113px 66px 1fr;
+  align-items: center;
+  font-size: 19px;
+  line-height: 1.3;
+  min-height: 37px;
+  border-bottom: 1px solid var(--rule);
+}
+.talk .events small {
+  font-size: 16px;
+}
+.talk .pending {
+  opacity: 0.19;
+}
+.talk .playback footer,
+.talk.p13 footer {
+  font-size: 23px;
+}
+.talk.p12 h1 {
+  font-size: 89px;
+}
+.talk.p12 .author {
+  margin-top: 44px;
+  color: var(--grey);
+  font-size: 17px;
+}
+.talk .metrics {
+  margin-top: 32px;
+}
+.talk .metrics :is(td, th) {
+  padding: 11px 14px;
+  font-size: 24px;
+}
+.talk .train {
+  margin-top: 55px;
+}
+.talk .train p {
+  font-size: 28px;
+}
+.talk .train small {
+  display: block;
+  margin-top: 24px;
+}
+.talk .train td {
+  font:
+    900 35px Archivo,
+    sans-serif;
+}
+.talk .forest {
+  margin-top: 65px;
+}
+.talk .forest > div {
+  display: grid;
+  grid-template-columns: 135px 605px auto;
+  align-items: center;
+  gap: 31px;
+  font-size: 26px;
+}
+.talk .axis {
+  position: relative;
+  height: 86px;
+  border-left: 2px solid #eee;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(33.333% - 1px),
+    #46515e calc(33.333% - 1px) 33.333%
+  );
+}
+.talk .axis i,
+.talk .axis strong {
+  position: absolute;
+  top: 50%;
+  height: 5px;
+  transform: translateY(-50%);
+  background: var(--orange);
+}
+.talk .axis strong {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--white);
+  transform: translate(-50%, -50%);
+}
+.talk .ticks {
+  display: flex;
+  justify-content: space-between;
+  margin: 7px -10px;
+  color: var(--grey);
+  font-size: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .talk * {
+    transition: none !important;
+  }
+}

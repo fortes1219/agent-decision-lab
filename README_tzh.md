@@ -16,7 +16,7 @@ cog.outl(readme_headline("zh"))
 
 測試使用模型產生的繁體中文問題和一份零樣本提示詞。評測範圍是工具選擇與參數，沒有預測股價，也沒有衡量最終回覆的品質。
 
-**[在本機開啟儀表板](dashboard/README.md)** · [E1 報表](results/e1/report.md) · [查看退化案例](dashboard/public/data/cases/test/te-0243.json)
+**[互動簡報與講稿](slides/README.md)** · [在本機開啟儀表板](dashboard/README.md) · [E1 報表](results/e1/report.md) · [查看退化案例](dashboard/public/data/cases/test/te-0243.json)
 
 ## 微調改善了什麼？
 
@@ -143,6 +143,15 @@ npm run dev
 ```
 
 公開畫面不需要模型權重或 Gateway。即時比較需要邀請和兩個運作中的模型服務。
+
+想跟著案例看實驗，可以另開終端機，從專案根目錄啟動 [Slidev 簡報](slides/README.md)。第 8 頁每顆燈代表一道測試題，切換訓練版本就能看到哪些判斷改變。第 11 頁的預錄展示 Agent 如何接續工作、跳過已完成的查詢，卻在下一步選錯工具。[逐頁講稿](slides/speaker.md)列出時間與證據來源。
+
+```sh
+cd slides
+npm ci
+npm run build
+npm run preview
+```
 
 ### 2. 用 CUDA GPU 重跑 E1
 
