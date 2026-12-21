@@ -173,7 +173,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 驗收：`npm run build` 結束碼 0；閘道測試通過；`#playground` 第一屏看得到輸入框（1366 與 390，fixture 資料）；帶入即時判斷再回到原題，位置與焦點還原；部署後點邀請連結落在即時判斷。
   - 範圍：`dashboard/src/constants.ts`、`dashboard/src/views/dashboard/**`、`dashboard/src/views/playground/**`、`dashboard/src/views/cases/**`、`dashboard/tests/**`、`gateway/src/routes.rs`
 
-- [ ] T050 即時判斷的截斷訊息：閘道回傳每一側結果時，多帶模型這次輸出的 token 數與是否因長度上限被截斷（llama-server 的 `finish_reason` 為 `length`）。被截斷時畫面不再只寫「格式錯誤」，改寫「輸出寫到 N token 上限被截斷，JSON 沒寫完」，N 來自回傳的資料。輸出上限不變（64，與評測相同）。
+- [x] T050 即時判斷的截斷訊息：閘道回傳每一側結果時，多帶模型這次輸出的 token 數與是否因長度上限被截斷（llama-server 的 `finish_reason` 為 `length`）。被截斷時畫面不再只寫「格式錯誤」，改寫「輸出寫到 N token 上限被截斷，JSON 沒寫完」，N 來自回傳的資料。輸出上限不變（64，與評測相同）。
   - 驗收：`npm run build` 結束碼 0；閘道測試通過；部署後原始模型遇到會寫爆的句子顯示截斷訊息，正常的句子照舊。
   - 範圍：`gateway/src/**`、`dashboard/src/service/schema/live.ts`、`dashboard/src/views/playground/**`、`dashboard/tests/**`
 

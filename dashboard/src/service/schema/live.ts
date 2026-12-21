@@ -50,6 +50,9 @@ export const LineSchema = z.union([
       model: ModelIdSchema,
       raw: z.string(),
       input_tokens: z.number().int().nullable(),
+      output_tokens: z.number().int().nullable(),
+      /** The output stopped at the token limit, so its JSON may be unfinished. */
+      truncated: z.boolean(),
       queued_ms: z.number(),
       infer_ms: z.number()
     })
