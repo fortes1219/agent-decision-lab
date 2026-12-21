@@ -4,7 +4,10 @@ import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
-const root = fileURLToPath(new URL('../dist/', import.meta.url))
+export const pages = process.argv.includes('--pages')
+export const output = pages ? 'dist-pages' : 'dist'
+const prefix = pages ? '/agent-decision-lab/' : '/'
+const root = fileURLToPath(new URL('../' + output + '/', import.meta.url))
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',
@@ -20,7 +23,8 @@ export function serve(port = 0) {
     const server = createServer(async (req, res) => {
       try {
         const path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
-        const name = resolve(root, '.' + (path === '/' ? '/index.html' : path))
+        if (!path.startsWith(prefix)) throw Error()
+        const name = resolve(root, path.slice(prefix.length) || 'index.html')
         const ext = extname(name)
         if (!name.startsWith(resolve(root) + sep) || !(ext in types)) throw Error()
         let body = await readFile(name)
@@ -38,7 +42,7 @@ export function serve(port = 0) {
     })
     server.once('error', fail)
     server.listen(port, 'localhost', () =>
-      ok({ server, url: 'http://localhost:' + server.address().port + '/' }),
+      ok({ server, url: 'http://localhost:' + server.address().port + prefix }),
     )
   })
 }

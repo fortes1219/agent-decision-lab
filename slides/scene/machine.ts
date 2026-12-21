@@ -1,6 +1,7 @@
 import {
   BufferGeometry,
   CatmullRomCurve3,
+  Color,
   CylinderGeometry,
   ExtrudeGeometry,
   Float32BufferAttribute,
@@ -221,7 +222,7 @@ export function machine() {
     new MeshBasicMaterial({ color: 0x100b07, transparent: true, opacity: 0.62 }),
   )
   shadow.rotation.x = -Math.PI / 2
-  function move(distance: number, branch: number, opening: number) {
+  function move(distance: number, branch: number, opening: number, signal?: number) {
     // Retract the display spindle below the track when the gate closes.
     axle.position.y = -0.76 * (1 - Math.min(1, opening))
     const path = distance < 0 ? entrance : exits[branch]
@@ -233,7 +234,15 @@ export function machine() {
     const tangent = path.getTangentAt(distance < 0 ? 1 + distance / length : distance / length)
     const roll = (crystal.uniforms.roll.value = distance / radius)
     ball.setRotationFromAxisAngle(new Vector3(tangent.z, 0, -tangent.x), roll)
-    lights.forEach((m, i) => m.color.set(i === branch && distance > 0.9 ? 0xff941a : 0x54555a))
+    lights.forEach((m, i) =>
+      m.color
+        .set(0x54555a)
+        .lerp(
+          new Color(signal !== undefined && i === 0 ? 0xff4130 : 0xff941a),
+          i === branch ? (signal ?? Number(distance > 0.9)) : 0,
+        ),
+    )
   }
-  return { root, lid, ring, move }
+  const outlets = exits.map((path) => path.getPoint(1).setY(0.31))
+  return { root, lid, ring, move, outlets }
 }

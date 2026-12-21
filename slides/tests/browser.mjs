@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { cpus, totalmem } from 'node:os'
-import { serve } from '../scripts/preview.mjs'
+import { output, pages, serve } from '../scripts/preview.mjs'
 import { launch } from './chrome.mjs'
 
 const browser = await launch()
@@ -12,8 +12,8 @@ const result = {
   browser: browser.version(),
   cpu: cpus()[0].model,
   ramGiB: Math.round(totalmem() / 2 ** 30),
-  buildBytes: readdirSync('dist', { recursive: true })
-    .map((p) => statSync('dist/' + p))
+  buildBytes: readdirSync(output, { recursive: true })
+    .map((p) => statSync(output + '/' + p))
     .filter((f) => f.isFile())
     .reduce((s, f) => s + f.size, 0),
 }
@@ -129,6 +129,26 @@ try {
   result.afterKiB = await heap()
   result.contexts = await page.evaluate(() => window.contexts.size)
   assert.equal(result.contexts, 1)
+  await go(page, 12)
+  if (!result.staticFallback) {
+    await page.waitForSelector('.p12 .outlet:visible')
+    await page.waitForTimeout(1700)
+    const frames = () => page.evaluate(() => performance.getEntriesByName('draw-12').length)
+    const entry = await frames()
+    assert(entry > 5)
+    await page.locator('.p12 .left-exit').click()
+    await page.waitForTimeout(1900)
+    assert.match(await page.locator('.verdict').innerText(), /查錯/)
+    assert((await frames()) > entry + 5)
+    await page.screenshot({ path: 'artifacts/quote.png' })
+    await page.locator('.p12 .right-exit').click()
+    await page.waitForTimeout(2700)
+    assert.match(await page.locator('.verdict').innerText(), /答對/)
+    await page.screenshot({ path: 'artifacts/ask.png' })
+    await page.getByText('再選一次', { exact: false }).first().click()
+    await page.getByRole('button', { name: '先追問公司' }).click()
+  }
+  await go(page, 1)
   if (!result.staticFallback) {
     await page.evaluate(() => [...window.contexts][0].getExtension('WEBGL_lose_context').loseContext())
     await page.waitForSelector('.p1 .machine img:visible')
@@ -182,11 +202,29 @@ try {
     await p.getByRole('button', { name: '乙 · 42' }).click()
     assert.match(await p.locator('.board').innerText(), /253/)
     await go(p, 9)
+    assert.match(await p.locator('.trade').innerText(), /40.74/)
+    await p.locator('.p9 .swap').click()
     await p.getByRole('button', { name: '丙 · 1234' }).click()
     assert.doesNotMatch(await p.locator('.comparison').innerText(), /time_range/)
     await p.reload()
     await visible(p, 9)
+    await p.locator('.p9 .swap').click()
     assert.match(await p.locator('.comparison').innerText(), /time_range/)
+    await go(p, 12)
+    await p.getByRole('button', { name: '直接查行情' }).focus()
+    await p.keyboard.press('Enter')
+    await p.waitForSelector('.p12 img[src$="/frame-12-quote.webp"]')
+    await p.getByRole('button', { name: '先追問公司' }).click()
+    await p.waitForSelector('.p12 img[src$="/frame-12-ask.webp"]')
+    await p.locator('.p12 a').click()
+    await visible(p, 13)
+    await go(p, 14)
+    await p.locator('.p14 .swap').click()
+    assert.match(await p.locator('.train').innerText(), /234/)
+    await go(p, 15)
+    await p.locator('.p15 a').click()
+    await visible(p, 12)
+    assert.match(await p.locator('.verdict').innerText(), /資訊就夠/)
     await go(p, 11)
     for (const [i, t] of ['略過', '兩個工具', '第二次成功', '上限就停止'].entries()) {
       await p.locator('.playback button').nth(i).click()
@@ -216,7 +254,7 @@ try {
   assert(await noGL.locator('.p6 .reveal:not(.waiting)').isVisible())
   assert.deepEqual(issues, [])
   console.log('Offline and WebGL fallback passed')
-  writeFileSync('artifacts/measurements.json', JSON.stringify(result, null, 2))
+  writeFileSync(pages?'artifacts/pages-measurements.json':'artifacts/measurements.json', JSON.stringify(result, null, 2))
 } finally {
   if (issues.length) console.error(issues.slice(0, 4))
   await browser.close()

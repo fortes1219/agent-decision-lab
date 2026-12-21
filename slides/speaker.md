@@ -4,180 +4,180 @@
 
 ## 1　Agent Decision Lab
 
-0:00–0:20　這個實驗從一次該不該查詢的判斷開始。
+0:00–0:20　工具選擇要同時量答對多少，以及不該查時有沒有停。
 
-假設同事傳來一句「它今天漲了多少？」你不知道對方指的是哪家公司，會直接去查股價嗎？我是 Fortes，今天想用這顆球，帶大家看一個小模型在這個路口做了什麼決定。
+同事傳來一句「它今天漲了多少？」你會直接查股價嗎？我是 Fortes。我想知道，當小模型已經會輸出 JSON，用 LoRA 教它什麼時候該先問，能少犯多少錯？
 
-操作與轉場｜成品待機。停兩秒讓觀眾想答案，翻頁回到原始模型。
+操作與轉場｜停兩秒讓觀眾作答。從裝好橘環的全景切回原始模型。
 
 證據｜[cases/test/te-0121.json](../dashboard/public/data/cases/test/te-0121.json) → prompt、runs.*.output、schema_ok
 
-靜態版｜指向球、轉盤與兩個出口。
+靜態版｜指出一顆球代表一次提問。
 
 ## 2　它今天漲了多少？
 
-0:20–0:55　代名詞被當成公司名稱。
+0:20–0:55　原始模型選對了漲跌欄位，卻把代名詞當成公司。
 
-球代表這句提問，中央轉盤負責決定下一步。現在先拿掉橘環，看原始模型怎麼選。左邊是查行情，右邊是先問清楚。球往左走。它看懂了要查漲跌，卻把公司名稱填成「它」。如果下游只檢查欄位有沒有填，這個要求就會通過。哪裡出了問題？
+先看一次實際預測。球是這句話，中央轉盤選下一步。左邊查行情，右邊先追問。現在原始模型走左邊。它看懂了「漲多少」，卻把公司填成「它」。這個欄位確實是一段字串，所以程式收得到，也讀得懂。但你要查哪家公司？我把這兩件事分成兩個分數。
 
-操作與轉場｜從入口跟拍，球停後才讀公司欄位。翻頁放大輸出。
+操作與轉場｜等球到行情出口，指向 company，切到判分。
 
 證據｜[cases/test/te-0121.json](../dashboard/public/data/cases/test/te-0121.json) → prompt、runs.*.output、schema_ok
 
-靜態版｜對照左出口和 company 值。
+靜態版｜指出左邊的公司欄位。
 
-## 3　格式正確，為什麼還會錯？
+## 3　同一份輸出，兩道檢查
 
-0:55–1:40　結構合規只代表程式能接收這個答案。
+0:55–1:40　一次檢查能不能解析，另一次檢查整題有沒有做對。
 
-先看原始輸出。動作是查行情，公司是一段字串，漲跌也在允許的欄位裡。格式檢查能確認這些事，卻不知道「它」指的是誰。我把同樣的檢查套到 300 題。原始模型在限制 JSON 時，有 287 題合規。再把動作和參數逐一對照標準答案，只剩 55 題完全正確。中間這 232 題，才是我想搞清楚的差距。固定輸出格式之後，再教模型怎麼判斷，有多少幫助？
+我把每個原始輸出按題號對回標準答案。缺一題、重複一題，都先停下來。第一步交給 Pydantic 驗證格式。第二步用程式比對整題，動作、參數和次數都要對，順序可以換。無效輸出算錯，分母不變。這題標準答案要追問公司，模型卻查行情，所以第一關過，第二關零分。原始模型在 300 題裡有 287 題過格式，只有 55 題全對。這個落差讓我想測，教它判斷會改善多少。
 
-操作與轉場｜從 company 移到兩條橫線，讀出落差，再切回轉盤。
+操作與轉場｜先讀左側的模型與標準答案，再比較兩個分子。
 
-證據｜[experiments.json](../dashboard/public/data/experiments.json) → experiments[e1].cells[B].counts、[cases/test/te-0121.json](../dashboard/public/data/cases/test/te-0121.json) → prompt、runs.*.output、schema_ok
+證據｜[src/evaluate.py](../src/evaluate.py) → load_pairs；[src/metrics.py](../src/metrics.py) → Sample.from_texts、tool_call_set_exact_match；[experiments.json](../dashboard/public/data/experiments.json) → experiments[e1].cells[B].counts；[cases/test/te-0121.json](../dashboard/public/data/cases/test/te-0121.json) → prompt、runs.*.output、schema_ok
 
-靜態版｜依序指出合規和整題命中的分母。
+靜態版｜對照公司參數與標準答案要求的追問。
 
 ## 4　為什麼用 LoRA？
 
-1:40–2:35　保留原本權重，另學一組小型參數來調整判斷。
+1:40–2:35　固定模型底座，只讓低秩增量學習動作與參數的映射。
 
-我選了 Qwen2.5-0.5B-Instruct。我要測的是幾種反覆出現、有明確標準答案的判斷，例如資訊缺到什麼程度就該先問。看這個拆開的轉盤。底座代表原本的模型，訓練時權重固定。橘環代表 LoRA，訓練時只更新一組小矩陣，讓它們的乘積去調整原本的投影。這樣可以共用同一個底座，分開保存每次學到的改變。這是個比喻，實際上改變會出現在好幾層。這次沒有把成本和商業 API、加幾個提示範例或完整微調逐一相比，所以我能回答的，是這組設定下，學到的改變有沒有用。
+我選了 Qwen2.5-0.5B-Instruct。這個任務反覆出現的判斷很具體。資訊齊了就選工具，缺了就指出缺什麼。我想保留同一個底座，比較教過和沒教過的差別。底座代表凍結的權重，橘環代表另外學的低秩增量。實作上是在注意力和前饋網路的投影層加上兩個小矩陣，這次 rank 是 16。算 loss 時遮住提示詞，只看模型應該產生的輸出。這樣我能獨立保存每次學到的改變。至於多給幾個提示範例能不能做到同樣的事，這次還沒比過。
 
-操作與轉場｜底座固定，上蓋抬起，待橘環對準後翻頁。
+操作與轉場｜上蓋抬起，指向固定座與橘環。實際計算跨多層，機構僅供比喻。
 
-證據｜[configs/lora-0.5b.yaml](../configs/lora-0.5b.yaml) → model、lora；[src/train.py](../src/train.py)
+證據｜[configs/lora-0.5b.yaml](../configs/lora-0.5b.yaml) → lora；[src/train.py](../src/train.py) → build_trainer
 
-靜態版｜指出上蓋、固定座與橘色增量。
+靜態版｜以橘環區分可訓練參數與底座。
 
 ## 5　500 道教材教了什麼？
 
-2:35–3:20　同一題可以有多個標準動作。
+2:35–3:20　訓練、選模型和最後評分分開做。
 
-看左邊這四題。世芯的股價可以直接查，遠傳的財報得找文件。第三題只說做自行車的那家公司，有好幾種可能，要先問公司。最後，請假信超出這個助理的範圍。這批合成教材有 500 題，其中 90 題一次要求好幾件事，加起來有 595 個標準動作。第三題和開場都缺公司，但用字不同。這能說明我們想教的規則，不能把結果歸功於某一道教材。
+查股價、找財報、追問和超出範圍，各有一個真實標註。第三題只說做自行車的公司，要先問。這批合成教材有 500 題，其中 90 題有多個要求，總共 595 個標準動作。我用三個隨機種子各訓練一次，每版都用另外 100 題選驗證 loss 最低的 checkpoint。最後才拿獨立的 300 題測試。這個設計讓我能檢查，模型換個問法還會不會先問。
 
-操作與轉場｜橘環落座。由上往下讀，停在第三列，再翻回測試題。
+操作與轉場｜橘環嵌合。停在 tr-0241，再切回 te-0121。
 
-證據｜[guide.json](../dashboard/public/data/guide.json) → examples；[training-examples.json](../dashboard/public/data/training-examples.json) → items[].gold、action_counts、multi_action
+證據｜[training-examples.json](../dashboard/public/data/training-examples.json) → items、multi_action、action_counts；[training.json](../dashboard/public/data/training.json) → tabs[e1]；[src/train.py](../src/train.py)
 
-靜態版｜指認四個題號與追問標註。
+靜態版｜指出四類標註與三個資料集的用途。
 
 ## 6　同一題，先追問
 
-3:20–3:50　三次獨立訓練都先問缺少的公司。
+3:20–3:50　只看不該執行工具的題目，量模型誤選查詢的比例。
 
-回到剛才那句話，輸入沒改，格式限制也相同。這次球往右走，模型選了 clarify，缺少的欄位是公司。三個獨立訓練的版本都做出同樣的判斷。看到這裡，我們只知道這一題改善了。如果我挑到的剛好是特例呢？
+同一題，三版都先問公司。再看所有標準答案只要求追問或拒絕的 102 題。只要選了行情或文件就算一次誤查。原始模型有 99 題，微調後三版各 12、7、7 題。這裡量的是選錯工具。模型會不會變得凡事都先問，還要看整批題目。
 
-操作與轉場｜等球到達對話出口，再切到完整實驗。
+操作與轉場｜球抵達右側，讀出限定分母，再進入完整對照。
 
-證據｜[cases/test/te-0121.json](../dashboard/public/data/cases/test/te-0121.json) → prompt、runs.*.output、schema_ok
+證據｜[cases/test/te-0121.json](../dashboard/public/data/cases/test/te-0121.json) → prompt、runs.*.output、schema_ok；[src/metrics.py](../src/metrics.py) → false_tool_call_rate；[cases/index.json](../dashboard/public/data/cases/index.json) → runs.*.false_call
 
-靜態版｜讀出 missing 和三版一致的結果。
+靜態版｜讀原始次數和三版次數。
 
-## 7　怎麼分開格式與微調效果？
+## 7　怎麼分開格式與微調的效果？
 
-3:50–4:45　固定右欄的 JSON 限制，沿著 B 到 D 看微調效果。
+3:50–4:45　固定同一欄看微調，固定同一列看格式限制。
 
-這張表，上下換模型，左右換解碼限制。每格都用相同的零樣本提示詞、相同的 300 道單輪測試題，採用貪婪解碼。先看上排，限制格式確實有幫助。現在固定右欄，比較 B 跟 D。每一題都要選對動作、填對參數，呼叫次數也要吻合。順序可以交換，多做或少做都算錯，無效輸出也留在分母裡。微調跑了三次，各自用驗證集選 checkpoint。下排是三次的平均。這些題目是合成的，我在評測後一個人逐題複核，沒有更動標註。真實客戶的問題還要另外測。
+我用兩個開關做了四組實驗。上下決定有沒有掛 LoRA，左右決定解碼時是否限制 JSON。四組用同一份零樣本提示詞、同一批題目，都是 Transformers、FP16、貪婪解碼，最多 64 個 token。看右欄 B 和 D，這樣能回答限制好格式之後，微調還增加多少。再看下排 C 和 D，這次只切換格式限制。每個微調版本都在兩種解碼方式下測過。單輪題是合成的，評測後我一人逐題複核，沒有改標註。能否推到真實流量還得另外測。
 
-操作與轉場｜沿上排看 A、B，接著固定右欄，翻頁拆成逐題結果。
+操作與轉場｜先沿右欄，再沿下排，讓觀眾記住兩個比較方向。
 
-證據｜[experiments.json](../dashboard/public/data/experiments.json) → experiments[e1].cells → metrics.tool_call_set_exact_match；[src/metrics.py](../src/metrics.py)；[datasets/generation/test/REVIEW.md](../datasets/generation/test/REVIEW.md)
+證據｜[experiments.json](../dashboard/public/data/experiments.json) → experiments[e1].cells；[results/e1/report.md](../results/e1/report.md)；[datasets/generation/test/REVIEW.md](../datasets/generation/test/REVIEW.md)
 
-靜態版｜以右欄的 B、D 為主。
+靜態版｜讀出右欄的原始與微調結果。
 
 ## 8　18.33% → 81.89%
 
-4:45–5:45　每塊燈板只代表一次訓練，平均另算。
+4:45–5:45　逐題配對能看見改善與退步，也能估計換一批題目的變異。
 
-每顆燈固定對應一題。先看甲版，原本答錯、現在答對的有 189 題，反方向有 2 題。切到乙版，題號不動，但有些燈換了顏色。原始模型答對 55 題，三次微調分別答對 242、253、242 題。用未四捨五入的命中率平均，從 18.33% 到 81.89%，差 63.56 個百分點。這是同一批題目，所以重抽樣時，所有版本都抽到相同的題號。百分之九十五信賴區間約從 59.00 到 68.78 個百分點。這個區間只看抽到不同題目的影響。跨訓練版本的標準差另外算。回來看看那幾題退步的。
+每顆燈固定對應一題。甲版有 189 題從錯到對，也有 2 題反過來。換乙版，題號不動，結果卻會變。原始答對 55 題，三版分別 242、253、242 題。先算各版命中率再平均，和原始相減，觀測差是 63.56 個百分點。怎麼知道換一批題目會差多少？每輪有放回地抽 300 個題號，讓所有版本共用，再算一次差值。做 1000 次，取中間百分之九十五，約從 59.00 到 68.78 個百分點。這只反映換題的變異。換訓練種子的標準差另列。再往下問，如果使用者真的回答了，模型接得住嗎？
 
-操作與轉場｜先讀甲，按乙再按甲。燈板聚焦後用方向鍵選題，Esc 離開。翻頁看退化。
+操作與轉場｜選甲、乙，方向鍵可逐題檢查，Esc 回到翻頁。需要反例時到下一頁開啟單輪退化。
 
-證據｜[experiments.json](../dashboard/public/data/experiments.json) → experiments[e1].cells[D].counts、comparisons[e1-B..e1-D].metrics → observed_diff、low、high；[cases/index.json](../dashboard/public/data/cases/index.json) → runs.*.exact
+證據｜[src/metrics.py](../src/metrics.py) → bootstrap；[src/report.py](../src/report.py) → summary；[experiments.json](../dashboard/public/data/experiments.json) → comparisons[e1-B..e1-D].metrics → observed_diff、low、high；[cases/index.json](../dashboard/public/data/cases/index.json)
 
-靜態版｜讀甲版圖例，再讀左下三版命中題數。
+靜態版｜讀甲版圖例及三次訓練的命中數。
 
-## 9　哪些題反而退步？
+## 9　補充後能接著做，卻更常搶答
 
-5:45–6:40　甲版多問時間，乙、丙保留正確動作。
+5:45–6:40　加入補充問答重訓，整體改善與小群退化同時發生。
 
-這位使用者要中保科年報，還要新保現在的股價。原始模型兩件都做對。甲版第一步沒問題，第二步卻追問時間。使用者明明說了現在。換成乙和丙，這一步又對了。是不是因為模型太常學到該追問？光憑這一題沒辦法判斷。另一組補充問答也有類似警訊。在 76 題上重訓後平均提高，但其中 9 題還需要再問，答對題數反而下降。訓練集、驗證集和批次一起改過，還要拆開測。這讓我決定把這一小群題目獨立列出來。
+使用者補了「我是說健鼎」，原本三版還在問公司。我加入 120 題補充問答重訓，三版都改查健鼎成交量。另測 76 題，平均命中率從 16.67% 到 83.33%。但右邊這 9 題，使用者回話了，資料卻還沒給齊。原本沒有誤查，重訓後三版各誤查 4、4、3 題。驗證集和批次也一起變過，還不能把改善全算在新增教材上。下一輪我會固定其他條件，只改這種反例的比例，檢查能不能少誤查，又保住該接續的題目。
 
-操作與轉場｜讀第二步，切換乙、丙。最後指出仍需追問子集，從此頁末改談重訓模型。
+操作與轉場｜先讀健鼎，再讀仍缺資訊的子集。問答時選「看單輪退化」，比較 te-0243 第二個動作，甲多問時間，乙丙正確。
 
-證據｜[cases/test/te-0243.json](../dashboard/public/data/cases/test/te-0243.json) → runs.*.output；[cases/index.json](../dashboard/public/data/cases/index.json) → subsets[still-missing]；[experiments.json](../dashboard/public/data/experiments.json) → followup
+證據｜[results/followup/report.md](../results/followup/report.md)；[cases/index.json](../dashboard/public/data/cases/index.json) → subsets[still-missing]；[configs/lora-0.5b-followup.yaml](../configs/lora-0.5b-followup.yaml)；[training.json](../dashboard/public/data/training.json) → tabs[retrain]；[cases/test_followup/te-0302.json](../dashboard/public/data/cases/test_followup/te-0302.json)；[cases/test_followup/te-0362.json](../dashboard/public/data/cases/test_followup/te-0362.json)；[cases/test/te-0243.json](../dashboard/public/data/cases/test/te-0243.json)
 
-靜態版｜比較原始與甲的第二步，讀出乙丙結果。
+靜態版｜左右兩欄分母不同。仍需追問子集的整題答對數從每版 6 題降至 4、4、5 題。
 
-## 10　從訓練到本地推論
+## 10　模型縮小後，答對幾題？
 
-6:40–7:30　量化只量到一個重訓版本。
+6:40–7:30　用同一個重訓版本比較量化，分開測檔案大小、命中與單次延遲。
 
-這裡已經換成補充問答重訓後的 seed 17。在 llama.cpp 上，F16 的模型檔約 948 MiB，壓到 Q4 後剩 379 MiB。跑同一批單輪題，分別答對 236 和 235 題。總數差一題，不代表只有一題的答案改變。另一個筆電 CPU 測試依序送出 50 次請求，中位延遲約 0.456 秒。線上試玩拿兩個量化模型比較，前面由 Rust Gateway 管邀請、額度和排隊。單機循序測量沒辦法推估多人併發成本，也不能沿用前面 E1 的平均分數。
+接下來只看重訓後的 seed 17。固定 llama.cpp，從 F16 換到 Q4，檔案從 948 縮到 379 MiB。重跑原本單輪題，答對 236 和 235 題。差值區間跨零，不能宣稱等效。延遲另外量。我在筆電依序送出前 50 題驗證題，計時從送出請求到收到回覆。首題約 2.045 秒，後面重用提示詞快取。把首題也算進去，P95 是 0.506 秒。這個數字沒有包含多人排隊，上線前還得量 Gateway 到回覆的尖峰延遲。
 
-操作與轉場｜先指重訓版本，再比較檔案長度與答對題數。翻頁進入本地預錄。
+操作與轉場｜先比較同一後端的兩種精度，再讀另一組 CPU 測量。
 
-證據｜[resources.json](../dashboard/public/data/resources.json) → batch、speed.models；gateway/
+證據｜[resources.json](../dashboard/public/data/resources.json) → batch、speed；[src/infer_llama.py](../src/infer_llama.py) → decide、speed_of；[results/e6a/report.md](../results/e6a/report.md)；[results/q-speed/speed.md](../results/q-speed/speed.md)
 
-靜態版｜讀兩個大小和 CPU 測量條件。
+靜態版｜讀單一版本的差值區間 [-2.33, 1.67]。
 
-## 11　Agent 怎麼接續工作？
+## 11　流程跑完，工具選對了嗎？
 
-7:30–8:30　流程能接續，模型仍可能選錯工具。
+7:30–8:30　流程接續成功，仍應另驗證實際選用的工具。
 
-這段預錄問了兩件事，台積電的股價，還有我關注那家公司的財報。先查得到的，然後暫停。使用者補了聯發科。請看這裡，模型又選了一次台積電，但系統記得這輪已經查過，會跳過。接下來有個容易漏看的錯誤。使用者要財報，模型卻去查聯發科的行情。工作流確實恢復了，最後一步的工具還是錯的。所以我分開驗證流程和決策。這裡還可以看平行查詢、暫時失敗後重試和追問達上限。工具都是測試替身，部分錯誤和延遲有安排。挑出來的片段只能解釋流程，不能拿來估成功率。
+請看這段預錄。使用者要台積電股價，還要他關注那家公司的財報。系統先查台積電，存下已做過的動作，然後暫停。使用者補了聯發科。模型重複選了台積電，但系統記得這輪已經做過，所以略過。接著它去查聯發科的股價。原本要的是財報，這一步選錯了。只數流程有沒有跑完，這種錯誤就會漏掉。下一輪我會把每段預期的工具和參數也放進回歸測試，分開檢查有沒有重做和有沒有選對。這四段都是挑選過的紀錄，工具用測試替身，部分錯誤和延遲有安排，無法估成功率。
 
-操作與轉場｜按播放。補充後看略過和下一次執行。留在接續案例，翻頁回到分岔。
+操作與轉場｜按播放，在略過和第二次執行之間停頓，指出原始要求的文件類型。
 
 證據｜[traces/clarify-resume.json](../dashboard/public/data/traces/clarify-resume.json) → events[].data.calls、call、reason；[src/agent/graph.py](../src/agent/graph.py)
 
-靜態版｜直接讀事件列的補充、略過和最後一次查行情。
+靜態版｜對照「財報」、略過與最後的查行情。
 
 ## 12　什麼時候不該出手？
 
-8:30–9:10　能驗證的例行判斷可以先試，資訊不足要停。
+8:30–9:10　補充資訊要能消除歧義，才能繼續查詢。
 
-回到這顆球。哪些工作值得交給小模型？我會先挑每天重複、可以明確驗證、做錯也能攔下的判斷。缺公司就追問，超出能力就停，高風險的動作留給人確認。這次量到的是合成題上的工具選擇和參數。下一步，我會拿真實提問檢查退化，再量尖峰延遲、成本和最後回覆的品質。面對「它今天漲了多少」，我最希望模型學會的第一件事，就是先問是哪家公司。謝謝。
+最後換你選。使用者問「它現在多少錢？」你問哪家公司，他說「我也忘了」。這時候要查，還是再問？三個重訓版本都去查了「它」。這就是平均進步，卻還不能直接放行的原因。我會把能驗證、錯了能攔下的例行判斷交給小模型。缺資料就先問，高風險由人確認。謝謝，歡迎提問。
 
-操作與轉場｜球回到入口，停在結尾。問答時才往後翻。
+操作與轉場｜球停住後，點行情出口看實測錯誤，再點追問出口對照標準答案。主講在此結束，有問題才開技術問答。
 
-證據｜[experiments.json](../dashboard/public/data/experiments.json) → experiments[e1]；[traces/clarify-resume.json](../dashboard/public/data/traces/clarify-resume.json)
+證據｜[cases/test_followup/te-0362.json](../dashboard/public/data/cases/test_followup/te-0362.json) → gold、runs.*.output；[results/followup/report.md](../results/followup/report.md)；[cases/index.json](../dashboard/public/data/cases/index.json) → subsets[still-missing]
 
-靜態版｜停留在分岔全景。
+靜態版｜三次重訓都把「它」當成公司。標準答案仍要追問公司。
 
-## 13　不同指標的分母
+## 13　一題兩個動作，怎麼給分？
 
-附錄　先確認分母，再比較百分比。
+附錄　整題命中、動作正確和參數正確使用不同分母。
 
-動作正確率計入多做和漏做。參數只看動作配對正確的項目。誤選工具只看應追問或超出範圍的 102 題，越低越好。選了工具不表示執行交易或產生成本。
+公司名稱先做 NFKC 正規化、移除空白，缺少欄位排序。整題比較保留次數，順序不影響結果。診斷錯誤時，先配對動作與公司相同的項目，再找相同動作、相同公司，最後依位置配對。動作分母逐題取兩邊較大的數量再相加。參數只看動作配對正確的項目。例如年報正確，行情變追問，動作對一半，配對正確的參數全對，整題仍然零分。
 
-操作與轉場｜先讀分母 B、甲、乙、丙，再看兩組百分比。
+操作與轉場｜比較動作與參數兩列。誤查只看標準答案全屬追問或超出範圍的題目。
 
-證據｜[experiments.json](../dashboard/public/data/experiments.json) → experiments[e1].cells → metrics.*.runs[].denominator；[src/metrics.py](../src/metrics.py)
+證據｜[src/metrics.py](../src/metrics.py) → key、pairing、action_accuracy、argument_exact_match、false_tool_call_rate；[cases/test/te-0243.json](../dashboard/public/data/cases/test/te-0243.json)；[experiments.json](../dashboard/public/data/experiments.json) → experiments[e1].cells
 
-靜態版｜逐列比較。
+靜態版｜依序讀出各列分母。
 
-## 14　如何選擇 checkpoint？
+## 14　重訓後，哪裡還要改？
 
-附錄　用驗證集選步數，保留獨立測試。
+附錄　固定訓練條件改變資料配比，回測原題，另留獨立題確認誤查風險。
 
-只讓模型應輸出的部分參與 loss。以驗證 loss 最低的 checkpoint 評測。單輪測試題於評測後由我一人複核。訓練、驗證、補充問答與示範題均未經人工複核。
+補充問答平均增加 66.67 個百分點。但仍缺資訊的小群，誤查率也增加 40.74 個百分點。回測原來的 300 題，變化是 -0.33 個百分點，區間跨零。這批反例已經看過，下一輪只拿來做回歸檢查。固定模型、訓練總數、批次、驗證集和三個種子，把一部分教材換成成對的例子。一組真的給了公司，另一組只有回話。另收一批未看過的題目，檢查誤查能否下降，以及補齊後接續和單輪命中有沒有退步。
 
-操作與轉場｜讀三次訓練的差別，對照固定的 LoRA 設定。
+操作與轉場｜逐列讀分母與區間。按「看訓練設定」核對兩輪選用的步數。這是待測方案，尚未跑資料配比實驗。
 
-證據｜[training.json](../dashboard/public/data/training.json) → tabs[e1].runs[].best_step；[configs/lora-0.5b.yaml](../configs/lora-0.5b.yaml)；[src/train.py](../src/train.py)
+證據｜[results/followup/report.md](../results/followup/report.md)；[cases/index.json](../dashboard/public/data/cases/index.json) → subsets[still-missing]；[results/followup-regression/report.md](../results/followup-regression/report.md)；[configs/lora-0.5b-followup.yaml](../configs/lora-0.5b-followup.yaml)；[training.json](../dashboard/public/data/training.json) → tabs[retrain]；[experiments.json](../dashboard/public/data/experiments.json) → not_run
 
-靜態版｜讀出 seed 與步數。
+靜態版｜三列依序是補充問答、仍需追問的子集與原單輪題。
 
-## 15　加上格式限制還有幫助嗎？
+## 15　用 LoRA 改善判斷，用 JSON 管格式
 
-附錄　區間碰零，無法確認差異，也不能宣稱等效。
+附錄　固定格式，LoRA 提升整題命中。固定 LoRA，格式限制改善合規，整題增益未確認。
 
-比較 C 和 D，觀測差值是 0.33 個百分點。這裡以題目為單位做配對重抽樣。報表中的重抽樣平均差與原始觀測差是兩個數字。D 的跨版本標準差是 2.12 個百分點。
+看右欄的比較，LoRA 讓整題命中增加 63.56 個百分點。換個問題，微調後還要不要限制 JSON？我會留著。合規率增加 1.00 個百分點，區間高於零，對需要解析的下游有幫助。但整題只增加 0.33 個百分點，區間碰到零，不能宣稱改善或等效。接下來我會優先驗證缺資訊時的誤查。謝謝。
 
-操作與轉場｜對照兩條區間與零線，結束後回到第 12 頁。
+操作與轉場｜最後讀出保留 JSON 的理由。問答結束可回到第 12 頁。
 
-證據｜[experiments.json](../dashboard/public/data/experiments.json) → comparisons[].metrics → observed_diff、bootstrap_mean_diff、low、high
+證據｜[results/e1/report.md](../results/e1/report.md)；[experiments.json](../dashboard/public/data/experiments.json) → comparisons[e1-B..e1-D、e1-C..e1-D] → observed_diff、low、high；[src/metrics.py](../src/metrics.py) → bootstrap
 
-靜態版｜讀出兩組上下界。
+靜態版｜保留表中三個比較，區別格式合規與決策正確。

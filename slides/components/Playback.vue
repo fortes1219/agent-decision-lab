@@ -32,7 +32,7 @@ onBeforeUnmount(stop)
 </script>
 <template>
   <section class="playback">
-    <h2>Agent 怎麼<em>接續工作？</em></h2>
+    <h2>流程跑完，<em>工具選對了嗎？</em></h2>
     <div class="controls">
       <button
         v-for="(t, i) of traces"

@@ -9,9 +9,11 @@
     "data": "node scripts/prepare.mjs",
     "dev": "npm run data && slidev slides.md",
     "build": "npm run data && slidev build slides.md && node scripts/cover.mjs",
+    "build:pages": "npm run data && slidev build slides.md --base /agent-decision-lab/ --out dist-pages && node scripts/cover.mjs --pages",
     "preview": "node scripts/preview.mjs",
     "check": "npm run data && vue-tsc --noEmit && node --test tests/*.test.mjs",
     "qa": "node tests/browser.mjs",
+    "qa:pages": "node tests/browser.mjs --pages",
     "proof": "node tests/proof.mjs",
     "frames": "node tests/frames.mjs"
   },

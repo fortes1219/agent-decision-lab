@@ -20,19 +20,21 @@ try {
   page.on('console', (msg) => console.log(msg.text().slice(0, 450)))
   await page.goto(vite.resolvedUrls.local[0] + '?frames')
   mkdirSync('public', { recursive: true })
-  for (const n of [1, 2, 4, 5, 6]) {
-    const result = await page.evaluate(async (n) => {
+  const ending = ['12-hold', '12-quote', '12-ask']
+  for (const name of process.argv.includes('--ending') ? ending : ['1', '2', '4', '5', '6', ...ending]) {
+    const result = await page.evaluate(async (name) => {
+      const [n, route] = name.split('-')
       const { mount } = await import('/scene/stage.ts')
-      const release = mount(document.querySelector('#stage'), n, () => {})
+      const release = mount(document.querySelector('#stage'), +n, () => {}, route)
       const canvas = document.querySelector('canvas')
       const url = canvas.toDataURL('image/webp', 0.82)
       release()
       return url
-    }, n)
+    }, name)
     const bytes = Buffer.from(result.split(',')[1], 'base64')
     if (bytes.length < 10000) throw Error('Empty render')
-    writeFileSync('public/frame-' + n + '.webp', bytes)
-    console.log(n, bytes.length)
+    writeFileSync('public/frame-' + name + '.webp', bytes)
+    console.log(name, bytes.length)
   }
 } finally {
   await browser.close()

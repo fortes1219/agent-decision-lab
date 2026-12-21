@@ -84,3 +84,20 @@ test('Separate follow-up, quantized model and recorded agent evidence', () => {
   assert.match(traces[2].events[1].text, /失敗/)
   assert.equal(traces[3].events.at(-2).type, '上限')
 })
+test('The follow-up improvement and the cost of acting too soon use different denominators', () => {
+  assert.deepEqual(
+    follow.cases.map((c) => [c.id, c.before.correct, c.after.correct, c.after.company]),
+    [
+      ['te-0302', false, true, '健鼎'],
+      ['te-0362', true, false, '它'],
+    ],
+  )
+  assert.equal(follow.cases[1].text[1], '補充：我也忘了')
+  assert.deepEqual(follow.wrongTool, [4, 4, 3])
+  assert.deepEqual(follow.risk, ['0.00', '40.74'])
+  assert.deepEqual(follow.original, ['81.89', '81.56'])
+  assert.deepEqual([follow.train, follow.validation, ...follow.batch], [620, 124, 4, 2])
+  assert.deepEqual([follow.gain.gain, follow.harm.gain, follow.retest.gain], ['66.67', '40.74', '-0.33'])
+  assert.deepEqual([data.schema.gain, data.schema.low, data.schema.high], ['1.00', '0.33', '1.78'])
+  assert.deepEqual([data.quantChange.low, data.quantChange.high], ['-2.33', '1.67'])
+})

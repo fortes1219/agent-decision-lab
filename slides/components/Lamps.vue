@@ -105,12 +105,13 @@ watch(
         {{ grid.B }}%<br /><em>→ {{ grid.D }}%</em>
       </h1>
       <p>
-        原始 {{ b.exact }} 題 → 三版平均<br /><small
+        原始 {{ b.exact }} / {{ b.total }} → 三版命中率平均<br /><small
           >甲、乙、丙各答對 {{ seeds.map((s) => s.hits).join('、') }} 題</small
         >
       </p>
       <div class="interval">
         <b>+{{ main.gain }} 個百分點</b><br />
+        所有版本共用抽出的題號，重抽 {{ main.draws }} 次<br />
         配對 95% 信賴區間　+{{ main.low }} 至 +{{ main.high }}<br />
         跨版本標準差　{{ sd }} 個百分點
       </div>

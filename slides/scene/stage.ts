@@ -10,7 +10,25 @@ const views: Record<number, typeof home> = {
   4: close,
   5: { ...close, ty: 0.65, fov: 31, shift: 118 },
   6: { x: 1.25, y: 11, z: 6.2, tx: 0.2, ty: 0.16, tz: -2, fov: 35, shift: 0 },
-  12: home,
+  12: { x: 2.8, y: 11.8, z: 10.2, tx: 0, ty: 0, tz: -1.14, fov: 31, shift: 63 },
+}
+export type Route = 'hold' | 'quote' | 'ask'
+function finale(route: Route) {
+  const sign = route === 'quote' ? -1 : 1
+  return route === 'hold'
+    ? { ...views[12], distance: -1.91, angle: 0, signal: 0 }
+    : {
+        ...views[12],
+        x: -sign * 2.6,
+        y: 10,
+        z: 8.8,
+        tz: -2,
+        ty: 0.1,
+        fov: 30,
+        distance: 3.91,
+        angle: sign * 1.02,
+        signal: 1,
+      }
 }
 const still = (page: number) => ({
   ...views[page],
@@ -18,6 +36,7 @@ const still = (page: number) => ({
   cap: page === 4 ? 1.03 : 0,
   lift: page === 4 ? 2.36 : 0,
   angle: 0,
+  signal: 0,
 })
 type View = ReturnType<typeof still>
 type Finish = (ready: boolean) => void
@@ -25,17 +44,18 @@ let singleton: ReturnType<typeof createStage> | undefined
 let slow = false
 const capture = new URLSearchParams(location.search).has('frames')
 const measure = new URLSearchParams(location.search).has('measure')
-export function mount(host: HTMLElement, page: number, finish: Finish) {
+export function mount(host: HTMLElement, page: number, finish: Finish, route: Route = 'hold') {
   if (slow) return
   singleton ??= createStage()
-  return singleton.play(host, page, finish)
+  return singleton.play(host, page, finish, route)
 }
 function createStage() {
   const scene = new Scene(),
     camera = new PerspectiveCamera(32, 880 / 720, 0.1, 80)
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: capture })
   const canvas = renderer.domElement
-  const { root, move, lid, ring } = machine()
+  const { root, move, lid, ring, outlets } = machine()
+  let branch = 1
   scene.add(root)
   let owner: HTMLElement | undefined,
     page = 0,
@@ -58,8 +78,16 @@ function createStage() {
     ring.position.y = lift
     lid.rotation.y = ring.rotation.y = angle
     ring.visible = page !== 2
-    move(distance, page === 2 ? 0 : 1, cap)
+    move(distance, branch, cap, page === 12 ? pose.signal : undefined)
     renderer.render(scene, camera)
+    if (page === 12) {
+      // Project each selectable outlet, including while the camera is orbiting.
+      outlets.forEach((p, i) => {
+        const screen = p.clone().project(camera)
+        owner!.style.setProperty('--x' + i, (screen.x + 1) * 440 + 'px')
+        owner!.style.setProperty('--y' + i, (1 - screen.y) * 360 + 'px')
+      })
+    }
     canvas.dataset.calls = String(renderer.info.render.calls)
     if (measure) performance.mark('draw-' + page)
     // A software renderer can make navigation unusable. Keep the final still.
@@ -89,7 +117,7 @@ function createStage() {
     }
   }
   function pointer(e: PointerEvent) {
-    if (!owner || ![1, 12].includes(page) || e.pointerType !== 'mouse') return
+    if (!owner || page !== 1 || e.pointerType !== 'mouse') return
     offset = (e.clientX / innerWidth - 0.5) * 0.55
     if (!raf)
       raf = requestAnimationFrame(() => {
@@ -140,15 +168,61 @@ function createStage() {
   window.addEventListener('resize', resize)
   document.addEventListener('visibilitychange', pause)
   window.addEventListener('pagehide', hide)
-  function play(host: HTMLElement, n: number, finish: Finish) {
+  function choose(route: Route) {
+    if (!owner || page !== 12 || disposed) return
+    timeline?.kill()
+    const target = finale(route)
+    const endBranch = route === 'quote' ? 0 : 1
+    if (capture) {
+      branch = endBranch
+      Object.assign(pose, target)
+      draw()
+      done(true)
+      return
+    }
+    done(false)
+    frames = 0
+    started = performance.now()
+    const { distance, angle, signal, ...cameraView } = target
+    // Return through the hub before changing tracks, even on rapid clicks.
+    const rewind = pose.distance > 0 ? 0.78 : 0
+    timeline = gsap.timeline({ onUpdate: draw, onComplete: () => done(true) })
+    if (rewind)
+      timeline.to(pose, { distance: 0, signal: 0, angle: 0, duration: rewind, ease: 'sine.inOut' }, 0)
+    timeline
+      .call(
+        () => {
+          branch = endBranch
+        },
+        [],
+        rewind,
+      )
+      .to(pose, { ...cameraView, duration: rewind + 1.45, ease: 'power2.inOut' }, 0)
+      .to(pose, { angle, duration: 0.72, ease: 'back.out(1.35)' }, rewind)
+      .to(pose, { signal, duration: 0.32 }, rewind + 0.18)
+      .to(pose, { distance, duration: route === 'hold' ? 1 : 1.62, ease: 'sine.inOut' }, rewind + 0.12)
+  }
+  function play(host: HTMLElement, n: number, finish: Finish, route: Route) {
     release()
     owner = host
     page = n
+    branch = n === 2 ? 0 : 1
     done = finish
     offset = frames = 0
     const roll = n === 2 || n === 6
     const animate = !capture && (roll || n === 4 || n === 5)
     pose = still(animate ? (n === 5 ? 4 : 1) : n)
+    if (n === 12)
+      Object.assign(pose, {
+        ...home,
+        x: 6.7,
+        y: 7.4,
+        z: 12.4,
+        tz: 0.5,
+        shift: 65,
+        distance: -4.85,
+        angle: -0.78,
+      })
     if (n === 4 || n === 5) pose.distance = -7.5
     if (n === 4 && animate) {
       pose.lift = 3.65
@@ -160,6 +234,7 @@ function createStage() {
     performance.mark('machine-frame-' + n)
     done(!animate)
     started = performance.now()
+    if (n === 12) choose(route)
     if (animate) {
       const end = views[n]
       timeline = gsap.timeline({ onUpdate: draw, onComplete: () => done(true) })
@@ -174,9 +249,12 @@ function createStage() {
           .to(pose, { lift: n === 4 ? 2.36 : 0, angle: 0, duration: 1.23, ease: 'power2.inOut' }, 0.58)
       }
     }
-    return () => {
-      if (owner === host) release()
-    }
+    return Object.assign(
+      () => {
+        if (owner === host) release()
+      },
+      { choose },
+    )
   }
   return { play }
 }

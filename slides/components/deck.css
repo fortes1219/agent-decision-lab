@@ -492,14 +492,6 @@
 .talk.p13 footer {
   font-size: 23px;
 }
-.talk.p12 h1 {
-  font-size: 89px;
-}
-.talk.p12 .author {
-  margin-top: 44px;
-  color: var(--grey);
-  font-size: 17px;
-}
 .talk .metrics {
   margin-top: 32px;
 }
@@ -522,47 +514,253 @@
     900 35px Archivo,
     sans-serif;
 }
-.talk .forest {
-  margin-top: 65px;
+
+.talk.p3 .pair {
+  margin-top: 37px;
 }
-.talk .forest > div {
-  display: grid;
-  grid-template-columns: 135px 605px auto;
-  align-items: center;
-  gap: 31px;
+.score-example small {
+  display: block;
+  margin-bottom: 4px;
+}
+.talk .score-example code {
+  font-size: 25px;
+  color: var(--white);
+  margin: 5px 0 30px;
+}
+.talk.p6 h1 {
+  font-size: 82px;
+}
+.talk.p6 .reveal p {
+  margin-top: 14px;
+}
+.talk.p6 code {
+  font-size: 22px;
+}
+.risk-result {
+  margin-top: 26px;
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+}
+.risk-result b {
+  display: block;
   font-size: 26px;
+  margin: 6px 0;
 }
-.talk .axis {
-  position: relative;
-  height: 86px;
-  border-left: 2px solid #eee;
-  background: repeating-linear-gradient(
-    to right,
-    transparent 0 calc(33.333% - 1px),
-    #46515e calc(33.333% - 1px) 33.333%
-  );
+.talk .risk-result small {
+  margin: 0;
+  font-size: 19px;
 }
-.talk .axis i,
-.talk .axis strong {
+.talk .lamps h1 {
+  font-size: 86px;
+}
+.talk .interval {
+  font-size: 21px;
+  line-height: 1.55;
+}
+.talk button.swap {
   position: absolute;
-  top: 50%;
-  height: 5px;
-  transform: translateY(-50%);
-  background: var(--orange);
+  right: 0;
+  top: 12px;
+  font-size: 19px;
 }
-.talk .axis strong {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--white);
-  transform: translate(-50%, -50%);
+.talk.p9 h2 {
+  font-size: 53px;
 }
-.talk .ticks {
-  display: flex;
-  justify-content: space-between;
-  margin: 7px -10px;
+.talk.p9 .sub {
+  font-size: 22px;
+}
+.talk .trade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 45px;
+  margin-top: 48px;
+}
+.talk .trade > div {
+  border-top: 1px solid var(--rule);
+  padding-top: 19px;
+  font-size: 22px;
+}
+.trade b,
+.trade strong,
+.trade small {
+  display: block;
+}
+.trade strong {
+  font:
+    900 52px/1.2 Archivo,
+    sans-serif;
+  letter-spacing: -0.045em;
+  margin: 13px 0 28px;
+}
+.talk .trade > div:nth-child(2) strong em {
+  color: #ff8976;
+}
+.talk .trade small {
+  font-size: 18px;
+  margin-top: 10px;
+}
+.talk.p10 .quant {
+  margin: 32px 0;
+}
+.talk.p10 .quant > div {
+  margin: 20px 0;
+}
+.talk.p10 :is(footer, .sub) {
+  font-size: 22px;
+}
+.talk.p12 .hero {
+  right: auto;
+  top: 82px;
+  bottom: 40px;
+  justify-content: flex-start;
+  width: 520px;
+  pointer-events: none;
+}
+.talk.p12 h1 {
+  font-size: 75px;
+}
+.talk.p12 p {
+  margin: 25px 0;
+  font-size: 30px;
+}
+.talk.p12 p span {
   color: var(--grey);
+}
+.talk.p12 .controls,
+.talk a {
+  pointer-events: auto;
+}
+.talk.p12 .controls button {
+  font-size: 22px;
+  padding: 12px 20px;
+}
+.talk.p12 .controls button:last-child:nth-child(3) {
+  font-size: 18px;
+  border: 0;
+  color: var(--grey);
+  background: none;
+}
+.talk.p12 .verdict {
+  margin-top: 28px;
+  padding-top: 17px;
+  border-top: 1px solid var(--rule);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.65;
+}
+.talk.p12 .endnote {
+  position: absolute;
+  bottom: 13px;
+  font:
+    600 18px Arial,
+    sans-serif;
+  letter-spacing: 1.5px;
+  color: var(--grey);
+}
+.talk a {
+  color: var(--orange);
   font-size: 20px;
+  text-decoration: none;
+  letter-spacing: 0;
+  border-bottom: 1px solid currentColor;
+}
+.talk a:hover {
+  color: white;
+}
+.talk .machine .outlet {
+  display: none;
+}
+.talk .machine[data-ready] .outlet {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  background: none;
+  width: 122px;
+  height: 94px;
+  border-radius: 50%;
+  border: 0;
+}
+.talk .machine .left-exit {
+  left: var(--x0);
+  top: var(--y0);
+}
+.talk .machine .right-exit {
+  left: var(--x1);
+  top: var(--y1);
+}
+.talk .machine .outlet:hover {
+  box-shadow:
+    0 0 0 3px var(--orange),
+    0 0 28px #ff810070;
+}
+.talk.p13 .sub {
+  font-size: 22px;
+  margin: 19px 0 12px;
+}
+.talk.p13 .metrics {
+  margin-top: 12px;
+}
+.talk.p13 .metrics :is(th, td) {
+  font-size: 22px;
+  padding: 9px 12px;
+}
+.talk.p13 footer {
+  font-size: 22px;
+}
+.talk .retest {
+  margin-top: 43px;
+}
+.talk .retest :is(th, td) {
+  padding: 17px 12px;
+}
+.talk.p14 footer,
+.talk.p15 footer {
+  font-size: 25px;
+  line-height: 1.7;
+}
+.talk .train {
+  gap: 35px;
+}
+.talk .train th {
+  white-space: nowrap;
+}
+.talk.p15 h2 {
+  font-size: 55px;
+}
+.talk.p15 .sub {
+  font-size: 22px;
+}
+.talk .effect-list {
+  margin-top: 34px;
+}
+.effect-list > div {
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 22% 15% 16% 21% 26%;
+  align-items: center;
+  font-size: 24px;
+  padding: 17px 0;
+}
+.talk .effect-list small {
+  display: block;
+  font-size: 17px;
+}
+.effect-list strong {
+  color: var(--orange);
+  font:
+    900 42px Archivo,
+    sans-serif;
+}
+.effect-list b {
+  font-size: 22px;
+  text-align: right;
+}
+.talk.p15 a {
+  position: absolute;
+  bottom: 4px;
+  right: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .talk * {
