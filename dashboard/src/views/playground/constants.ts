@@ -108,7 +108,6 @@ export const LIVE_TEXT = {
 export const SIDES_LAYOUT = 'grid gap-4 md:grid-cols-2 [&>*]:min-w-0';
 
 export const PLAYGROUND_TEXT = {
-  live: '即時判斷',
   from: (item: string) => `問題從 ${item} 的示範題帶入`,
   back: '回到原題',
   trace: 'Agent 執行紀錄',

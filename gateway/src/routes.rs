@@ -22,8 +22,8 @@ use tower_http::services::{ServeDir, ServeFile};
 const SESSION_COOKIE: &str = "adl_session";
 /// Why the last invite link did not work, read once by `GET /api/session`.
 const INVITE_COOKIE: &str = "adl_invite";
-/// Where an invite link sends the reader: the analysis screen, with the live comparison on it.
-const LANDING: &str = "/#analysis";
+/// Where an invite link sends the reader: the live comparison's screen.
+const LANDING: &str = "/#playground";
 const HEALTH_TIMEOUT: Duration = Duration::from_secs(1);
 /// Up to the two sides' four lines each, plus the first, wait without blocking a side.
 const LINE_BUFFER: usize = 16;

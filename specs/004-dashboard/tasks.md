@@ -165,9 +165,13 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
 - [x] T047 乾淨的匯出：T046 commit 之後，從沒有未提交變更的工作目錄重新匯出一次，頂列不再顯示「匯出時有未提交的變更」。
   - 驗收：`manifest.json` 的 `uncommitted_changes` 為 `false`，`exporter_commit` 等於當時的 HEAD；`git diff` 只有 `manifest.json`。
   - 範圍：`dashboard/public/data/**`
-- [ ] T048 第一版 README：`README.md`（英文）與 `README_tzh.md`（繁體中文）。第一屏：一句話結論、E1 2×2 結果表、混淆矩陣（LoRA＋CD，seed 17）、loss 曲線（mermaid `xychart-beta`），都由 `src/report.py` 的函式產生，用 cog（`cogapp`）寫進 README 的標記區塊，不手抄數字；結論與結果表讀 `results/e1/report.json`，混淆矩陣與 loss 讀已提交的 `dashboard/public/data/`。before / after 對照要 test 題目原文，這一版改連到線上逐題評分畫面。其後依序是：線上頁的入口（不放 key，即時判斷要邀請連結）、資料集怎麼產生（train 與 test 由不同模型產生、分組隔離、test 雜湊凍結、人工複核的範圍與限制）、怎麼重現（安裝、訓練 notebook、評測、產生報表、重跑 cog、重建儀表板、本機開頁面、模型檔不在 git 與怎麼建）、部署（連到 `deploy/DEPLOY.md`）、限制、授權。不連 gitignore 的檔。文字之後交給潤飾接手。
+- [x] T048 第一版 README：`README.md`（英文）與 `README_tzh.md`（繁體中文）。第一屏：一句話結論、E1 2×2 結果表、混淆矩陣（LoRA＋CD，seed 17）、loss 曲線（mermaid `xychart-beta`），都由 `src/report.py` 的函式產生，用 cog（`cogapp`）寫進 README 的標記區塊，不手抄數字；結論與結果表讀 `results/e1/report.json`，混淆矩陣與 loss 讀已提交的 `dashboard/public/data/`。before / after 對照要 test 題目原文，這一版改連到線上逐題評分畫面。其後依序是：線上頁的入口（不放 key，即時判斷要邀請連結）、資料集怎麼產生（train 與 test 由不同模型產生、分組隔離、test 雜湊凍結、人工複核的範圍與限制）、怎麼重現（安裝、訓練 notebook、評測、產生報表、重跑 cog、重建儀表板、本機開頁面、模型檔不在 git 與怎麼建）、部署（連到 `deploy/DEPLOY.md`）、限制、授權。不連 gitignore 的檔。文字之後交給潤飾接手。
   - 驗收：`uv run --no-sync cog --check README.md README_tzh.md` 通過；兩份 README 沒有本機路徑、伺服器 IP 或內部用語；`uv run --no-sync python -m pytest tests/test_report.py -q` 通過。
   - 範圍：`README.md`、`README_tzh.md`、`src/report.py`、`tests/test_report.py`、`pyproject.toml`、`uv.lock`
+
+- [x] T049 即時判斷提到最前面：上方選單第一項是「即時判斷」，網址 `#playground`，畫面只放即時判斷與執行紀錄；深入分析不再放。邀請連結點開直接落在這個畫面（閘道的 `LANDING` 改成 `/#playground`），第一眼就是輸入框。沒有邀請連結時，不帶網址的預設畫面仍是實驗導覽。從逐題評分「帶入即時判斷」與回到原題照舊。
+  - 驗收：`npm run build` 結束碼 0；閘道測試通過；`#playground` 第一屏看得到輸入框（1366 與 390，fixture 資料）；帶入即時判斷再回到原題，位置與焦點還原；部署後點邀請連結落在即時判斷。
+  - 範圍：`dashboard/src/constants.ts`、`dashboard/src/views/dashboard/**`、`dashboard/src/views/playground/**`、`dashboard/src/views/cases/**`、`dashboard/tests/**`、`gateway/src/routes.rs`
 
 ## 之後再說
 
