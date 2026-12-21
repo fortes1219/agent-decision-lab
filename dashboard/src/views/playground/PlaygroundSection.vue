@@ -15,7 +15,6 @@ const { origin, back } = useOrigin();
 <template>
   <div class="space-y-8" data-test="playground">
     <div class="space-y-2">
-      <p class="font-semibold">{{ PLAYGROUND_TEXT.live }}</p>
       <div
         v-if="origin"
         class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-elevated px-4 py-2"

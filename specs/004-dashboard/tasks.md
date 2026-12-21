@@ -169,7 +169,7 @@ Phase 2 先打通「首屏 → 逐題評分 → 返回」（T019–T023），再
   - 驗收：`uv run --no-sync cog --check README.md README_tzh.md` 通過；兩份 README 沒有本機路徑、伺服器 IP 或內部用語；`uv run --no-sync python -m pytest tests/test_report.py -q` 通過。
   - 範圍：`README.md`、`README_tzh.md`、`src/report.py`、`tests/test_report.py`、`pyproject.toml`、`uv.lock`
 
-- [ ] T049 即時判斷提到最前面：上方選單第一項是「即時判斷」，網址 `#playground`，畫面只放即時判斷與執行紀錄；深入分析不再放。邀請連結點開直接落在這個畫面（閘道的 `LANDING` 改成 `/#playground`），第一眼就是輸入框。沒有邀請連結時，不帶網址的預設畫面仍是實驗導覽。從逐題評分「帶入即時判斷」與回到原題照舊。
+- [x] T049 即時判斷提到最前面：上方選單第一項是「即時判斷」，網址 `#playground`，畫面只放即時判斷與執行紀錄；深入分析不再放。邀請連結點開直接落在這個畫面（閘道的 `LANDING` 改成 `/#playground`），第一眼就是輸入框。沒有邀請連結時，不帶網址的預設畫面仍是實驗導覽。從逐題評分「帶入即時判斷」與回到原題照舊。
   - 驗收：`npm run build` 結束碼 0；閘道測試通過；`#playground` 第一屏看得到輸入框（1366 與 390，fixture 資料）；帶入即時判斷再回到原題，位置與焦點還原；部署後點邀請連結落在即時判斷。
   - 範圍：`dashboard/src/constants.ts`、`dashboard/src/views/dashboard/**`、`dashboard/src/views/playground/**`、`dashboard/src/views/cases/**`、`dashboard/tests/**`、`gateway/src/routes.rs`
 

@@ -18,7 +18,7 @@ import { SectionSchema } from '@/service/schema/findings';
 import type { HumanReview } from '@/service/schema/runs';
 
 /** The page shows one screen at a time; the hash names it (spec section 3). */
-export const ScreenSchema = z.enum(['overview', 'examples', 'tests', 'cases', 'results', 'analysis']);
+export const ScreenSchema = z.enum(['playground', 'overview', 'examples', 'tests', 'cases', 'results', 'analysis']);
 export type Screen = z.infer<typeof ScreenSchema>;
 
 /**
@@ -26,6 +26,7 @@ export type Screen = z.infer<typeof ScreenSchema>;
  * leads to a screen with nothing on it.
  */
 export const ShownScreenSchema = ScreenSchema.extract([
+  'playground',
   'overview',
   'examples',
   'tests',
@@ -35,11 +36,15 @@ export const ShownScreenSchema = ScreenSchema.extract([
 ]);
 export type ShownScreen = z.infer<typeof ShownScreenSchema>;
 
-/** The screen without a hash, or with a hash that names no shown screen. */
+/**
+ * The screen without a hash, or with a hash that names no shown screen. The live comparison comes
+ * first in the menu, but without an invite it has no input box, so a bare address opens the guide.
+ */
 export const FIRST_SCREEN: ShownScreen = 'overview';
 
 /** The top menu's labels. */
 export const SCREEN_LABELS: Record<Screen, string> = {
+  playground: '即時判斷',
   overview: '實驗導覽',
   examples: '訓練題庫',
   tests: '測試題庫',
@@ -65,7 +70,7 @@ export const SCREEN_OF: Record<PageSection, Screen> = {
   ablation: 'analysis',
   resources: 'analysis',
   cases: 'cases',
-  playground: 'analysis',
+  playground: 'playground',
   config: 'analysis',
   caselist: 'tests'
 };
